@@ -1,0 +1,34 @@
+name: Suggest something to add
+description: A mechanic card, a starter loop, an example, a check or anything else. English or 繁體中文.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options:
+        - A mechanic card
+        - A starter loop
+        - An example
+        - A check
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Describe it
+      description: For a mechanic, write the rule as you would read it aloud. For a design, you can paste the file from the playground.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where have you seen it work?
+      description: A game, a book, a study or your own playtest. Leave it empty if it is a new idea.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to add it yourself?
+      options:
+        - label: Yes, I would like to open a pull request.

@@ -152,6 +152,8 @@ The Core Drives explain motivation. The checks on loops and economies come from 
 
 ## Contribute
 
-New checks, cards, starters and translations are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
+You can add a mechanic card, an example or a translation in your browser, without programming. [Your first pull request](docs/first-pull-request.md) shows how, and the [good first issues](https://github.com/kj-huang/game-loop-forge/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) are a place to start. [CONTRIBUTING.md](CONTRIBUTING.md) is for changes to the code.
+
+Thank you to [everyone who has contributed](https://github.com/kj-huang/game-loop-forge/graphs/contributors). If the forge helped you, a star helps others find it.
 
 The code and text in this repository are under the [MIT Licence](LICENSE). That licence does not cover the Octalysis Framework or the Nationcraft Framework. See [NOTICE.md](NOTICE.md).

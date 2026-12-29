@@ -7,13 +7,15 @@ const ids = drives.map((drive) => drive.id);
 
 test('every starter with every pair of drives gives a design that works', () => {
   const wishes = [[], ...ids.map((id) => [id]), ...ids.flatMap((a) => ids.filter((b) => b !== a).map((b) => [a, b]))];
+  assert.deepEqual(libraryProblems({ starters: archetypes }), []);
   for (const { id: starter } of archetypes) {
     for (const wanted of wishes) {
+      const label = `${starter} with ${wanted.join(' and ') || 'no drives'}`;
       const design = forge({ title: 'Test', starter, drives: wanted });
       const { findings } = checkDesign(design, { trials: 20 });
       const broken = findings.filter((finding) => finding.level !== 'question');
-      assert.deepEqual(broken.map((f) => f.message), [], `${starter} with ${wanted}`);
-      assert.ok(!findings.some((f) => f.check === 'aim-missed'), `${starter} with ${wanted} misses its own aim`);
+      assert.deepEqual(broken.map((f) => f.message), [], label);
+      assert.ok(!findings.some((f) => f.check === 'aim-missed'), `${label} misses its own aim`);
       assert.ok(phases.every(({ id }) => design.journey[id].cards.length));
     }
   }
@@ -67,16 +69,15 @@ test('every drive has a card for every phase', () => {
 });
 
 test('cards only use known drives, phases and rule types', () => {
-  const ruleTypes = ['setup', 'turn', 'limit', 'score', 'care'];
-  for (const card of cards) {
-    const { also = [] } = card;
-    assert.ok([card.drive, ...also].every((id) => ids.includes(id)), card.id);
-    assert.ok(!also.includes(card.drive), card.id);
-    assert.ok(card.phases.every((id) => phases.some((phase) => phase.id === id)), card.id);
-    assert.ok(ruleTypes.includes(card.ruleType), card.id);
-    assert.ok(card.what && card.rule, card.id);
-  }
-  assert.equal(new Set(cards.map((card) => card.id)).size, cards.length);
+  // Only the built-in cards say which kind of pressure they use, so that field is checked here.
+  const problems = libraryProblems({ cards: cards.map(({ pressure, ...card }) => card) })
+    .map((text) => text.replace(/^cards\[(\d+)\]\.?\s*/, (_, i) => `card "${cards[i].id}": `));
+  cards.forEach(({ id, drive, also = [], pressure }, i) => {
+    if (also.includes(drive)) problems.push(`card "${id}": take "${drive}" out of "also", because it is already the drive`);
+    if (![undefined, 'time', 'absence'].includes(pressure)) problems.push(`card "${id}": pressure should be "time" or "absence", or left out`);
+    if (cards.findIndex((card) => card.id === id) !== i) problems.push(`two cards have the id "${id}"`);
+  });
+  assert.deepEqual(problems, [], `data/cards.json needs fixing:\n${problems.join('\n')}`);
 });
 
 test('the report names things instead of showing ids', () => {

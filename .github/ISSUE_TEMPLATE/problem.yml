@@ -1,0 +1,28 @@
+name: Report a problem
+description: Something does not work, or the forge says something wrong about a design. English or 繁體中文.
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: The steps, or the command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: The design file, if it is about one
+      description: Issues are public, so leave out anything you want to keep to yourself.
+      render: json
+  - type: input
+    id: system
+    attributes:
+      label: Browser, or Node.js version and system
+      placeholder: Safari on an iPhone, or Node.js 24 on Windows

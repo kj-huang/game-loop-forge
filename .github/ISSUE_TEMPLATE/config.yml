@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try the playground
+    url: https://kj-huang.github.io/game-loop-forge/
+    about: Design and test a game in your browser.
+  - name: Your first pull request
+    url: https://github.com/kj-huang/game-loop-forge/blob/main/docs/first-pull-request.md
+    about: How to add a card, an example or a translation. No programming needed.

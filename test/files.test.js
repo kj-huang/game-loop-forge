@@ -67,7 +67,7 @@ test('the conditions and goals in the data and in the format are the same', () =
 });
 
 test('links between files in the repository work', () => {
-  const documents = ['README.md', 'README.zh-TW.md', 'CONTRIBUTING.md', 'NOTICE.md', ...readdirSync(new URL('../docs/', import.meta.url)).filter((n) => n.endsWith('.md')).map((n) => `docs/${n}`)];
+  const documents = ['README.md', 'README.zh-TW.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'NOTICE.md', ...readdirSync(new URL('../docs/', import.meta.url)).filter((n) => n.endsWith('.md')).map((n) => `docs/${n}`)];
   for (const path of documents) {
     const base = new URL(`../${path}`, import.meta.url);
     const text = readFileSync(base, 'utf8');

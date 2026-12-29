@@ -171,6 +171,8 @@ npm run try
 
 ## 參與貢獻
 
-歡迎新增檢查項目、機制卡、起始循環和翻譯，作法請見 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+不會寫程式，也能直接在瀏覽器裡新增機制卡、範例或翻譯。作法請見[你的第一個 Pull Request](docs/first-pull-request.zh-TW.md)，也可以從 [good first issue](https://github.com/kj-huang/game-loop-forge/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)（英文）開始。要修改程式碼，請看 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+
+感謝[每一位貢獻者](https://github.com/kj-huang/game-loop-forge/graphs/contributors)。如果這個工具對你有幫助，歡迎按顆星星，讓更多人看到它。
 
 本專案的程式碼與文字採用 [MIT 授權](LICENSE)。這份授權不包含八角框架與 Nationcraft Framework，詳見 [NOTICE.md](NOTICE.md)。

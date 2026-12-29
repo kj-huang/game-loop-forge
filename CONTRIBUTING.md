@@ -2,6 +2,8 @@
 
 Issues and pull requests are welcome in English or 繁體中文.
 
+**New here?** [Your first pull request](docs/first-pull-request.md) ([繁體中文](docs/first-pull-request.zh-TW.md)) shows how to add a card, an example or a translation in your browser, without programming. The rest of this page is for changes to the code.
+
 ## Run it
 
 ```bash
@@ -46,6 +48,6 @@ The forge itself needs no packages. `npm install` only fetches what the MCP test
 
 ## Translations
 
-`README.md` and `README.zh-TW.md` say the same things. If you change one and cannot write the other, mention that in the pull request and someone will help.
+`README.md` and `README.zh-TW.md` say the same things, and so do the two versions of `docs/first-pull-request.md`. If you change one and cannot write the other, mention that in the pull request and someone will help.
 
-Be kind. Criticise designs and code, never people.
+Be kind. The [code of conduct](CODE_OF_CONDUCT.md) says what that means here.
