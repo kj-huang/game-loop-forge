@@ -127,6 +127,12 @@ test('check, play, test and report reject extra files', () => {
   }
 });
 
+test('compare accepts a field and multiple values after the design file', () => {
+  const { status, stdout, stderr } = run('compare', 'examples/slow-reader.json', 'sitting.cap', '20', '40');
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /^sitting\.cap +20 +40$/m);
+});
+
 test('mistakes get a message and no stack trace', () => {
   const mistakes = [['check'], ['check', 'missing.json'], ['nope'], ['new'], ['new', join(folder, 'a.json')], ['cards', 'fun'],
     ['explain', 'nope'], ['explain'], ['play', 'examples/night-market.json', '--sessions', '0'], ['--nope'],
