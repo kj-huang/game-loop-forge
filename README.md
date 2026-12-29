@@ -106,7 +106,7 @@ This part is optional. If your players are the people of a country, region or ci
 node bin/forge.js new my-programme.json --starter join-see-shape --nation "Name of the place"
 ```
 
-The forge then also asks which goals come first, which conditions could stop you, who tried this before, who is easiest to leave out, and what happens to people who say no. The conditions and goals come from the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/), also by Yu-kai Chou. [How it works](docs/nation.md).
+The forge then also asks which goals come first, which conditions could stop you, who tried this before, and who is easiest to leave out. It adds a rule that taking part is voluntary. The conditions and goals come from the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/), also by Yu-kai Chou. [How it works](docs/nation.md).
 
 ## Build your own MCP server
 

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkDesign, compareValues, findFileProblems, runTests, suggestTests } from '../src/index.js';
+import { describeResult } from '../src/describe.js';
 import { MEASURES } from '../src/harness.js';
 import { changeDesign } from '../src/model.js';
 import { simulate } from '../src/simulate.js';
@@ -89,6 +90,66 @@ test('players differ in the ways a test can say', () => {
   assert.ok(simulate(paid, { player: { pays: 2 } }).endings.dressed.session < simulate(paid).endings.dressed.session);
 });
 
+test('skipping a step costs that step and nothing else', () => {
+  const walk = { id: 'walk', name: 'Walk', does: 'x' };
+  const often = (loops, player, more) => simulate({ resources: [], rules: [], actions: [walk, { ...walk, id: 'stretch' }], loops, ...more }, { player, sessions: 20 });
+  const day = (steps, repeat, id = 'day', scale = 'session') => ({ id, name: id, scale, steps, ...(repeat && { repeat }) });
+
+  const { perSession } = often([day(['walk?'], 10)], { skips: 0.2 }).actions.walk;
+  assert.ok(Math.abs(perSession - 8) < 0.2, `eight of ten walks, not ${perSession}`);
+
+  const nested = often([day(['morning', 'walk']), day(['stretch?'], 1, 'morning', 'moment')], { skips: 1 });
+  assert.equal(nested.actions.walk.perSession, 1, 'a required step after a skipped one still happens');
+
+  const optionalLoop = often([day(['shift?']), day(['walk'], 3, 'shift', 'moment')], { skips: 1 });
+  assert.equal(optionalLoop.stuck, null, 'skipping a whole loop is a choice too');
+
+  const deep = often([day(['b'], 1000, 'a'), day(['c'], 1000, 'b', 'moment'), day(['walk?'], 1000, 'c', 'moment')], { skips: 1 });
+  assert.equal(deep.cutShort, true, 'a typo cannot hang the page');
+});
+
+test('the end of a play is when it is over, also for those who finish early', () => {
+  const lucky = shop({
+    resources: [{ id: 'hat', name: 'Hats', kind: 'progress' }],
+    actions: [{ id: 'find', name: 'Find', does: 'x', gains: { hat: { amount: 10, chance: 0.25 } } }],
+    loops: [{ id: 'day', name: 'Day', scale: 'session', steps: ['find'] }],
+    rules: [{ id: 'dressed', type: 'win', text: 'x', when: { hat: 10 } }],
+    tests: [{ id: 't', name: 'T', expect: [{ of: 'hat', amount: [10, 10] }] }],
+  });
+  assert.equal(runTests(lucky)[0].passed, true);
+});
+
+test('"first" is about all players, not only those it happens to', () => {
+  const rare = shop({
+    actions: [{ id: 'spark', name: 'Spark', does: 'x', gains: { coin: { amount: 1, chance: 0.02 } } }, { id: 'light', name: 'Light', does: 'x', costs: { coin: 1 } }],
+    loops: [{ id: 'day', name: 'Day', scale: 'session', steps: ['spark', 'light?'] }],
+    rules: [],
+    tests: [{ id: 't', name: 'T', sessions: 10, expect: [{ of: 'light', first: [1, 10] }] }],
+  });
+  const [{ passed, results }] = runTests(rare);
+  assert.equal(passed, false);
+  assert.match(describeResult(rare, results[0]), /does not come up in most plays/);
+});
+
+test('a failing line never shows a number that looks fine', () => {
+  const line = (measure, value, wanted) => describeResult(shop(), { of: 'work', measure, value, wanted });
+  assert.match(line('perSession', 0.99958, [1, 50]), /comes up 0\.9996 times/);
+  assert.match(line('perSession', 3.033, [0, 3]), /comes up 3\.03 times/);
+  assert.match(line('perSession', 3.033, [0, 4]), /comes up 3 times/);
+  assert.match(line('share', 0.8996, [0.9, 1]), /in 89\.96% of plays, wanted 90% to 100%/);
+  assert.match(line('share', 0.297, [0, 1]), /in 29\.7% of plays/);
+});
+
+test('what a player pays is a total', () => {
+  const paid = shop();
+  paid.resources.push({ id: 'euro', name: 'Euros', kind: 'money', resets: true });
+  paid.actions.push({ id: 'pay', name: 'Pay', does: 'x', costs: { euro: 1 } });
+  find(paid.loops, 'day').steps.push('pay?');
+  paid.rules = [];
+  const { flow, sessions } = simulate(paid, { player: { pays: 5 } });
+  assert.equal(Math.round(flow.euro.spent * sessions), 5);
+});
+
 test('a change touches a copy, and a wrong one is explained', () => {
   const design = cleanDesign();
   const before = structuredClone(design);
@@ -97,6 +158,9 @@ test('a change touches a copy, and a wrong one is explained', () => {
   assert.equal(find(changed.resources, 'ember').cap, 40);
   assert.deepEqual(find(changed.actions, 'walk').gains.ember, [0, 3]);
   assert.ok(!('cap' in find(changed.resources, 'light')));
+  assert.doesNotThrow(() => changeDesign(design, { 'voice.cap': null }), 'comparing with no cap makes sense when there is none');
+  for (const field of ['ember.capp', 'walk.gains.embers']) assert.throws(() => changeDesign(design, { [field]: null }), /cannot be taken away/);
+  assert.throws(() => changeDesign(design, { 'ember.id': 'other' }), /would change an id/);
   for (const field of ['nope.cap', 'ember', '__proto__.x', 'ember.__proto__.x']) {
     assert.throws(() => changeDesign(design, { [field]: 1 }), Error, field);
   }
@@ -115,6 +179,7 @@ test('mistakes in tests are errors that say where', () => {
   const broken = {
     'something of "nope"': { expect: [{ of: 'nope', share: [0, 1] }] },
     'A resource has "amount"': { expect: [{ of: 'ember', share: [0, 1] }] },
+    'win, lose or end rule': { expect: [{ of: 'goodnight', share: [0, 0] }] },
     'nope.cap': { change: { 'nope.cap': 1 } },
     'smaller number first': { expect: [{ of: 'walk', share: [1, 0] }] },
     'only 5 are played': { sessions: 5, expect: [{ of: 'ember', amount: [0, 1], at: 9 }] },

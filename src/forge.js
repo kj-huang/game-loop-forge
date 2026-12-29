@@ -74,7 +74,7 @@ export function forge({ title, starter, drives: wanted = [], pitch, who, minors,
   const { session, lasts, players, resources, actions, loops, rules, accept, ownCards = [] } = structuredClone(archetype.design);
   // A card given twice counts once, and the first one wins.
   const cards = [...new Map([...(own.cards ?? []), ...ownCards, ...builtIn].reverse().map((card) => [card.id, card])).values()].reverse();
-  const nationwide = nation !== undefined || archetype.nationwide;
+  const nationwide = Boolean(nation?.trim()) || archetype.nationwide;
   if (nationwide && !rules.some((rule) => rule.id === VOLUNTARY.id)) rules.push(VOLUNTARY);
   const people = { ...players, ...(who && { who }), ...(minors !== undefined && { minors }) };
   const design = {

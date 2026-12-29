@@ -234,10 +234,10 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-              "stopsAfter": { "description": "Ends each session after this many actions.", "type": "integer", "minimum": 1 },
+              "stopsAfter": { "description": "Ends the sitting after this many actions. Long loops still go on.", "type": "integer", "minimum": 1 },
               "skips": { "description": "The chance of skipping an optional step, 0 to 1.", "$ref": "#/$defs/chance" },
-              "avoids": { "description": "Ids of actions this player never does.", "type": "array", "items": { "$ref": "#/$defs/id" } },
-              "pays": { "description": "Real money this player has to spend. Without it, nobody pays.", "type": "number", "minimum": 0 }
+              "avoids": { "description": "Ids of actions this player never does. A step without ? then ends the round.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+              "pays": { "description": "Real money this player spends in total, for each kind of money. Without it, nobody pays.", "type": "number", "minimum": 0 }
             }
           },
           "change": { "description": "What if a number were different? An id and a field, with the new value: {\"coin.cap\": 40}. Null takes the field away.", "type": "object" },
@@ -251,12 +251,12 @@
               "required": ["of"],
               "additionalProperties": false,
               "properties": {
-                "of": { "description": "The id of an action, a resource, or a rule with a \"when\".", "$ref": "#/$defs/id" },
+                "of": { "description": "The id of an action, a resource, or a win, lose or end rule with a \"when\".", "$ref": "#/$defs/id" },
                 "share": { "description": "Action or rule: the share of plays in which it happens at all, 0 to 1.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/chance" } },
-                "first": { "description": "Action or rule: the session in which it typically happens for the first time.", "$ref": "#/$defs/range" },
+                "first": { "description": "Action or rule: the session by which it has happened in half of all plays.", "$ref": "#/$defs/range" },
                 "perSession": { "description": "Action or rule: how often it happens in a session, on average.", "$ref": "#/$defs/range" },
                 "amount": { "description": "Resource: how much a typical player holds.", "$ref": "#/$defs/range" },
-                "at": { "description": "Resource: after which session. Default: the last one most players reach.", "type": "integer", "minimum": 1, "maximum": 365 }
+                "at": { "description": "Resource: after which session, among plays still going. Default: when the play is over.", "type": "integer", "minimum": 1, "maximum": 365 }
               }
             }
           }

@@ -84,7 +84,7 @@ test('losing a session does not stop the long game', () => {
   const play = simulate(run, { sessions: 10 });
   assert.equal(play.actions.earn.perSession, 1);
   assert.equal(play.endings.dead.perSession, 1);
-  assert.deepEqual(play.endings.strong, { share: 1, session: 4, perSession: 0.25 });
+  assert.deepEqual(play.endings.strong, { share: 1, session: 4, halfBy: 4, perSession: 0.25 });
   assert.equal(play.resources.power.length, 4);
 });
 

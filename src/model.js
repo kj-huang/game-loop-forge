@@ -1,10 +1,17 @@
 // Turns a design file into maps and answers structural questions about it.
 
+import { schema } from './data.js';
+
 /** "upgrade?" -> { id: "upgrade", optional: true } */
 export const parseStep = (step) => ({ id: step.replace(/\?$/, ''), optional: step.endsWith('?') });
 
 /** Every {id} mentioned in a rule's text. */
 export const mentions = (text) => [...text.matchAll(/\{([^{}]*)\}/g)].map((match) => match[1]);
+
+export const isEnding = (rule) => ['win', 'lose', 'end'].includes(rule.type);
+
+/** The rules the simulation watches for. */
+export const endingsOf = (design) => design.rules.filter((rule) => rule.when && isEnding(rule));
 
 export const isRandomGain = (gain) =>
   Array.isArray(gain)
@@ -83,13 +90,17 @@ export function changeDesign(design, change) {
   for (const [path, value] of Object.entries(change)) {
     const [id, ...fields] = path.split('.');
     if (!fields.length || !fields.every(isFieldName)) throw new Error(`"${path}" should be an id and a field, such as "coin.cap".`);
-    let holder = [...next.resources, ...next.actions, ...next.loops, ...next.rules].find((item) => item.id === id);
+    if (fields.join() === 'id') throw new Error(`"${path}" would change an id, and other parts of the design point at it. Name another field, such as "coin.cap".`);
+    const kind = ['resources', 'actions', 'loops', 'rules'].find((list) => next[list].some((item) => item.id === id));
+    let holder = next[kind]?.find((item) => item.id === id);
     if (!holder) throw new Error(`"${path}" starts with "${id}", and there is no resource, action, loop or rule with that id.`);
     const last = fields.pop();
+    const known = !fields.length && Object.hasOwn(schema.properties[kind].items.properties, last);
     for (const field of fields) {
       if (!(Object.hasOwn(holder, field) && isObject(holder[field]))) holder[field] = {};
       holder = holder[field];
     }
+    if (value === null && !known && !Object.hasOwn(holder, last)) throw new Error(`"${path}" is not in the design, so it cannot be taken away.`);
     if (value === null) delete holder[last];
     else holder[last] = structuredClone(value);
   }

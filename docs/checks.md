@@ -354,7 +354,7 @@ These only run when the design has a `nation` part.
 
 A player can delete a game. Nobody can delete their country, so saying no has to be safe by design.
 
-**What to do:** Add a care rule: taking part is voluntary, saying no costs nothing, and people can see and delete what is stored about them.
+**What to do:** Add a care rule with the id "voluntary": taking part is voluntary, saying no costs nothing, and people can see and delete what is stored about them.
 
 **Where this comes from:** This project's own rule.
 
@@ -362,7 +362,7 @@ A player can delete a game. Nobody can delete their country, so saying no has to
 
 `nation-goals` · question
 
-Goals for a country compete for the same money and attention. Without an order, every argument starts again from the beginning.
+Goals for a country compete for the same money and attention. Two teams with the same budget build different things if nobody has said which goal wins.
 
 **What to do:** List at least two of the eight goals in "nation.goals", most important first.
 
@@ -396,7 +396,7 @@ Conditions near either end of the scale shape the design most. Low ones slow it 
 
 **What to do:** Write what the design does about it in "so".
 
-**Where this comes from:** The Nation Variables and their scale come from the Nationcraft Framework, Yu-kai Chou. The questions are this project's own.
+**Where this comes from:** The Nation Variables, their scale and its low and high bands come from the Nationcraft Framework, Yu-kai Chou. The wording of the questions is this project's own.
 
 ### Nobody has looked at who tried this before
 
@@ -412,7 +412,7 @@ Something similar has usually been tried. What differed there tells you more tha
 
 `nation-one-citizen` · question
 
-A pensioner, a night-shift worker and a newcomer meet the same programme in three different ways.
+What is easy for someone with a car and free weekends can be impossible for someone who works nights.
 
 **What to do:** List at least two groups in "nation.groups", with what could keep each of them out.
 

@@ -388,7 +388,7 @@
       ],
       "rules": [
         { "id": "start", "type": "setup", "text": "The first task takes under five minutes and needs no account, no phone and no equipment." },
-        { "id": "order", "type": "turn", "text": "{join-in} comes first. After the first of the {result}, everyone may also {have-say}." },
+        { "id": "order", "type": "turn", "text": "Before anyone starts, an open vote picks the place where the first {result} should appear. {join-in} comes next. After that, everyone may also {have-say}." },
         { "id": "one-voice", "type": "limit", "text": "Each person has one vote, however much {effort} they gave." },
         { "id": "handed-over", "type": "end", "text": "After 8 {result} the town runs the programme itself and decides whether to go on.", "when": { "result": 8 } }
       ]

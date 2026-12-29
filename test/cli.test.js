@@ -70,6 +70,8 @@ test('test says what holds, and fails a build when something does not', () => {
   writeFileSync(file, JSON.stringify(design));
   const none = run('test', file);
   assert.equal(none.status, 0);
+  assert.deepEqual(JSON.parse(run('test', file, '--json').stdout), []);
+  assert.match(run('play', file).stdout, /win "all-lit": never/);
   assert.ok(Array.isArray(JSON.parse(`{${none.stdout.slice(none.stdout.indexOf('"tests"'))}}`).tests), 'the suggestion can be pasted');
 });
 
@@ -79,6 +81,7 @@ test('compare puts values side by side', () => {
   assert.match(stdout, /ember\.cap +40 +80\nwin "all-lit" +never +100%, session 22/);
   const guide = readFileSync(join(root, 'docs/simulation.md'), 'utf8').replaceAll('\r', '');
   assert.ok(guide.includes(run('compare', 'examples/lantern-keepers.json', 'ember.cap', '40', '60', '80').stdout.trimEnd()), 'docs/simulation.md shows the real output');
+  assert.match(run('compare', 'examples/lantern-keepers.json', 'ember.cap', '20', '30').stdout, /win "all-lit" +never +never/);
   const broken = run('compare', 'examples/lantern-keepers.json', 'ember.cap', '80', 'true');
   assert.equal(broken.status, 1);
   assert.match(broken.stdout, /ember\.cap cannot be true/);
@@ -110,7 +113,7 @@ test('exit codes suit a build', () => {
   const file = join(folder, 'broken.json');
   writeFileSync(file, '{"format": 1}');
   assert.equal(run('check', file).status, 1);
-  assert.equal(JSON.parse(run('check', file, '--json').stdout).findings[0].level, 'error');
+  for (const command of ['check', 'test']) assert.equal(JSON.parse(run(command, file, '--json').stdout).findings[0].level, 'error', command);
 });
 
 test('mistakes get a message and no stack trace', () => {

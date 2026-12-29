@@ -1,7 +1,7 @@
 // Runs the checks in the only order that makes sense: is the file well formed,
 // do its ids line up, and only then, does the design work.
 
-import { buildModel, changeDesign, findNestingCycle, mentions, parseStep } from './model.js';
+import { buildModel, changeDesign, endingsOf, findNestingCycle, mentions, parseStep } from './model.js';
 import { readDrives } from './drives.js';
 import { simulate } from './simulate.js';
 import { validate } from './schema.js';
@@ -97,7 +97,7 @@ function findTestProblems({ tests = [], ...design }) {
   const problems = [];
   const resources = new Set(design.resources.map(({ id }) => id));
   const actions = new Set(design.actions.map(({ id }) => id));
-  const endings = new Set(design.rules.filter((rule) => rule.when).map(({ id }) => id));
+  const endings = new Set(endingsOf(design).map(({ id }) => id));
   const ids = tests.map(({ id }) => id);
   new Set(ids.filter((id, i) => ids.indexOf(id) !== i))
     .forEach((id) => problems.push(problem('duplicate-id', null, `"tests" has more than one test called "${id}".`)));
@@ -112,7 +112,7 @@ function findTestProblems({ tests = [], ...design }) {
     for (const { of, at, ...wanted } of expect) {
       const isResource = resources.has(of);
       if (!isResource && !actions.has(of) && !endings.has(of)) {
-        wrong('unknown-id', `expects something of "${of}", and there is no resource, action or rule with a "when" that has that id.`);
+        wrong('unknown-id', `expects something of "${of}", and that is not the id of a resource, an action, or a win, lose or end rule with a "when".`);
         continue;
       }
       const measured = isResource ? ['amount'] : ['share', 'first', 'perSession'];

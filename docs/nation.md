@@ -4,7 +4,7 @@
 
 This part is for people who design something that a whole country, region or city takes part in: a health programme, a recycling scheme, a drill, a public consultation. For an ordinary game you can skip it.
 
-It uses the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/) by Yu-kai Chou. His framework starts from the conditions a country already has and works towards goals that the country has put in order. It asks which places had similar conditions and what they did, where the usual question is which policy to copy. The explanations and questions on this page are this project's own words.
+It uses the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/) by Yu-kai Chou. His framework starts from the conditions a country already has and works towards goals that the country has put in order. The names and the scale are his. The explanations on this page are worded by this project.
 
 ## Start
 
@@ -12,7 +12,7 @@ It uses the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/
 node bin/forge.js new my-programme.json --starter join-see-shape --nation "Name of the place"
 ```
 
-Any other starter works too. `--nation` adds an empty `nation` part to the file and a rule that taking part is voluntary. In the playground, the starter "Join in, see it work, have a say" does the same and gives you a form to fill in.
+Any other starter works too. `--nation` adds an empty `nation` part to the file and a rule that taking part is voluntary. In the playground, the starter "Join in, see it work, have a say" does the same and gives you a form for the place, the goals and the conditions. Precedent and groups go into the file.
 
 Then run `check`. It asks about whatever is still open:
 
@@ -21,7 +21,7 @@ Then run `check`. It asks about whatever is still open:
 3. **Precedent.** Find something similar that was tried elsewhere, and write down what was different there.
 4. **Groups.** Name the different people it has to work for and what could keep each of them out. A group can point at a [test](simulation.md) that plays as someone like them.
 
-[Ready Together](../examples/ready-together.md) is a finished example. Its country is invented, so its scores say nothing about a real one.
+[How to write each part](format.md#nation). [Ready Together](../examples/ready-together.md) is a finished example, and [its file](../examples/ready-together.json) has every part filled in. Its country is invented, so its scores say nothing about a real one.
 
 ## The 18 conditions
 
@@ -33,7 +33,7 @@ Each is scored from 1 to 10. The score says how easily a government can carry ou
 | --- | --- | --- | --- |
 | `authority-dynamics` | Authority Dynamics | People question orders and expect to be asked first. | People tend to go along with what those in charge decide. |
 | `collectivism-individualism` | Collectivism vs. Individualism | People decide for themselves. | People act as a group and expect others to do the same. |
-| `achievement-harmony` | Achievement vs. Harmony | Getting along matters more than getting ahead. | Winning and standing out are admired. |
+| `achievement-harmony` | Achievement vs. Harmony | Getting along matters more than getting ahead. | People like to compete, and they look up to those who come first. |
 | `time-orientation` | Time Orientation | Today counts for more than a promise about later. | People accept effort now for a result that is years away. |
 | `uncertainty-adaptability` | Uncertainty & Adaptability | Change worries people, and they want to see it work first. | People try new things easily and put up with rough edges. |
 | `specialization-equity` | Specialization vs. Equity | Everyone is expected to get the same chance and a fair share. | The best qualified are expected to lead, and to get more for it. |
@@ -75,8 +75,8 @@ Each is scored from 1 to 10. The score says how easily a government can carry ou
 
 ## Before you use this on real people
 
-- A player can delete a game. Nobody can delete their country. The forge warns when a nationwide design has no `care` rule, and asks about every score or status that people can lose.
+- A player can delete a game. Nobody can delete their country. The forge warns when a nationwide design has no `care` rule with the id `voluntary`, and asks about points or levels that an action can take away. It cannot judge what a rule says, so a penalty that is only written in a rule goes unnoticed.
 - One number for a whole country hides the people who differ from it. That is what the groups are for.
-- We found no independent evaluation of the Nationcraft Framework. [What we know about the evidence](theory.md#designing-for-a-whole-country).
+- We found no independent evaluation of the Nationcraft Framework. [What we know about the evidence](theory.md#how-strong-is-the-evidence).
 - The simulation follows amounts through a loop. It says nothing about whether a real country would take part. Try it in one street first.
-- His site asks for a licence for commercial use of his frameworks. Read [NOTICE.md](../NOTICE.md).
+- We found no licence terms for the Nationcraft Framework. Ask him before you use it in paid work. Read [NOTICE.md](../NOTICE.md).

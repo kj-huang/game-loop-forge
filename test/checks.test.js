@@ -25,6 +25,11 @@ const nation = (patch) => ({
   ...patch,
 });
 
+const makeNationwide = (design, patch) => {
+  design.nation = nation(patch);
+  design.rules.push({ id: 'voluntary', type: 'care', text: 'Taking part is voluntary. Losing {ember} costs nobody anything outside the game.' });
+};
+
 /** For each check: how to break a clean design, and the id the finding should name. */
 const cases = {
   'impossible-action': [(d) => { find(d.actions, 'light-home').costs.ember = 500; }, 'light-home'],
@@ -108,19 +113,21 @@ const cases = {
     find(d.resources, 'light').kind = 'spend';
     d.rules = d.rules.filter((rule) => rule.type !== 'care');
   }, null],
-  'nation-no-way-out': [(d) => { d.nation = nation(); d.rules = d.rules.filter((rule) => rule.type !== 'care'); }, null],
-  'nation-goals': [(d) => { d.nation = nation({ goals: ['social-harmony'] }); }, null],
-  'nation-conditions': [(d) => { d.nation = nation({ variables: {} }); }, null],
-  'nation-evidence': [(d) => { d.nation = nation(); d.nation.variables['labor-force'].because = ' '; }, 'labor-force'],
-  'nation-condition-open': [(d) => { d.nation = nation(); delete d.nation.variables['time-orientation'].so; }, 'time-orientation'],
-  'nation-precedent': [(d) => { d.nation = nation(); delete d.nation.precedent; }, null],
-  'nation-one-citizen': [(d) => { d.nation = nation({ groups: [{ who: 'Everyone' }] }); }, null],
-  'nation-slow-start': [(d) => { d.nation = nation(); find(d.actions, 'light-home').costs.voice = 6; }, null],
-  'nation-penalty': [(d) => { d.nation = nation(); find(d.actions, 'walk').risk = { chance: 0.01, lose: { home: 1 } }; }, 'home'],
+  'nation-no-way-out': [(d) => { d.nation = nation(); /* its care rule is about something else */ }, null],
+  'nation-goals': [(d) => { makeNationwide(d, { goals: ['social-harmony'] }); }, null],
+  'nation-conditions': [(d) => { makeNationwide(d, { variables: {} }); }, null],
+  'nation-evidence': [(d) => { makeNationwide(d); d.nation.variables['labor-force'].because = ' '; }, 'labor-force'],
+  'nation-condition-open': [(d) => { makeNationwide(d); delete d.nation.variables['time-orientation'].so; }, 'time-orientation'],
+  'nation-precedent': [(d) => { makeNationwide(d); delete d.nation.precedent; }, null],
+  'nation-one-citizen': [(d) => { makeNationwide(d, { groups: [{ who: 'Everyone' }] }); }, null],
+  'nation-slow-start': [(d) => { makeNationwide(d); find(d.actions, 'light-home').costs.voice = 6; }, null],
+  'nation-penalty': [(d) => { makeNationwide(d); find(d.actions, 'walk').risk = { chance: 0.01, lose: { home: 1 } }; }, 'home'],
 };
 
 test('a complete nation has nothing to report', () => {
-  assert.deepEqual(checkDesign({ ...cleanDesign(), nation: nation() }).findings, []);
+  const design = cleanDesign();
+  makeNationwide(design);
+  assert.deepEqual(checkDesign(design).findings, []);
 });
 
 test('the clean design has nothing to report', () => {
@@ -141,6 +148,17 @@ for (const [id, [breakIt, on]] of Object.entries(cases)) {
     assert.doesNotMatch(hit.message, /undefined|NaN|\[object/);
   });
 }
+
+test('points that can be taken away are asked about, and health is not', () => {
+  const asks = (kind) => {
+    const design = cleanDesign();
+    makeNationwide(design);
+    design.resources.push({ id: 'points', name: 'Citizen points', kind, start: 10 });
+    find(design.actions, 'walk').risk = { chance: 0.01, lose: { points: 1 } };
+    return idsOf(checkDesign(design)).includes('nation-penalty');
+  };
+  assert.deepEqual(['progress', 'spend', 'limit'].map(asks), [true, true, false]);
+});
 
 const quiet = {
   'a loop where one action feeds another feeds itself': ['open-loop', (d) => {

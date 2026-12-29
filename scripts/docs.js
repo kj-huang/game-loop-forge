@@ -46,16 +46,16 @@ function cardsPage() {
 function nationPage() {
   const out = [generated, '# Designing for a whole country\n',
     'This part is for people who design something that a whole country, region or city takes part in: a health programme, a recycling scheme, a drill, a public consultation. For an ordinary game you can skip it.\n',
-    'It uses the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/) by Yu-kai Chou. His framework starts from the conditions a country already has and works towards goals that the country has put in order. It asks which places had similar conditions and what they did, where the usual question is which policy to copy. The explanations and questions on this page are this project\'s own words.\n',
+    'It uses the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/) by Yu-kai Chou. His framework starts from the conditions a country already has and works towards goals that the country has put in order. The names and the scale are his. The explanations on this page are worded by this project.\n',
     '## Start\n',
     '```bash\nnode bin/forge.js new my-programme.json --starter join-see-shape --nation "Name of the place"\n```\n',
-    'Any other starter works too. `--nation` adds an empty `nation` part to the file and a rule that taking part is voluntary. In the playground, the starter "Join in, see it work, have a say" does the same and gives you a form to fill in.\n',
+    'Any other starter works too. `--nation` adds an empty `nation` part to the file and a rule that taking part is voluntary. In the playground, the starter "Join in, see it work, have a say" does the same and gives you a form for the place, the goals and the conditions. Precedent and groups go into the file.\n',
     'Then run `check`. It asks about whatever is still open:\n',
     '1. **Goals.** Put at least two of the eight in order. They compete for the same money and attention.',
     '2. **Conditions.** Score the ones that could stop this design, and write down how you know. A score of 3 or less, or 8 or more, gets a question about what the design does about it.',
     '3. **Precedent.** Find something similar that was tried elsewhere, and write down what was different there.',
     '4. **Groups.** Name the different people it has to work for and what could keep each of them out. A group can point at a [test](simulation.md) that plays as someone like them.\n',
-    '[Ready Together](../examples/ready-together.md) is a finished example. Its country is invented, so its scores say nothing about a real one.\n',
+    '[How to write each part](format.md#nation). [Ready Together](../examples/ready-together.md) is a finished example, and [its file](../examples/ready-together.json) has every part filled in. Its country is invented, so its scores say nothing about a real one.\n',
     '## The 18 conditions\n',
     'Each is scored from 1 to 10. The score says how easily a government can carry out change here, and 10 is easiest. **High is not better.** A country where people go along with every decision scores high on the first condition, and that is a danger of its own. The forge never adds the scores up.\n'];
   for (const group of nationcraft.groups) {
@@ -67,11 +67,11 @@ function nationPage() {
   out.push('## The eight goals\n', '| Id | Name | In plain words |', '| --- | --- | --- |',
     ...nationcraft.goals.map(({ id, name, plain }) => `| \`${id}\` | ${name} | ${plain} |`), '',
     '## Before you use this on real people\n',
-    '- A player can delete a game. Nobody can delete their country. The forge warns when a nationwide design has no `care` rule, and asks about every score or status that people can lose.',
+    '- A player can delete a game. Nobody can delete their country. The forge warns when a nationwide design has no `care` rule with the id `voluntary`, and asks about points or levels that an action can take away. It cannot judge what a rule says, so a penalty that is only written in a rule goes unnoticed.',
     '- One number for a whole country hides the people who differ from it. That is what the groups are for.',
-    '- We found no independent evaluation of the Nationcraft Framework. [What we know about the evidence](theory.md#designing-for-a-whole-country).',
+    '- We found no independent evaluation of the Nationcraft Framework. [What we know about the evidence](theory.md#how-strong-is-the-evidence).',
     '- The simulation follows amounts through a loop. It says nothing about whether a real country would take part. Try it in one street first.',
-    '- His site asks for a licence for commercial use of his frameworks. Read [NOTICE.md](../NOTICE.md).');
+    '- We found no licence terms for the Nationcraft Framework. Ask him before you use it in paid work. Read [NOTICE.md](../NOTICE.md).');
   return `${out.join('\n').trimEnd()}\n`;
 }
 

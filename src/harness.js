@@ -2,7 +2,7 @@
 // changes, and compares what happens with what the designer wants.
 
 import { findFileProblems } from './check.js';
-import { changeDesign } from './model.js';
+import { changeDesign, endingsOf } from './model.js';
 import { simulate } from './simulate.js';
 
 /** Every test is played with each of these seeds. When they disagree, the result is a close call. */
@@ -12,16 +12,15 @@ const EPSILON = 1e-9;
 
 export const MEASURES = ['share', 'first', 'perSession', 'amount'];
 
-/** What one simulation says about one thing. Null means it never happened, or too few plays were still going. */
+/** What one simulation says about one thing. Null means it does not happen in most plays, or too few plays were still going. */
 function measure(play, { of, at }, what) {
   if (what === 'amount') {
-    const held = play.resources[of];
-    return (at ? held[at - 1] : held.at(-1))?.mid ?? null;
+    return at ? play.resources[of][at - 1]?.mid ?? null : play.atEnd[of];
   }
   const action = play.actions[of];
   const ending = play.endings[of];
   if (what === 'share') return action?.reached ?? ending?.share ?? 0;
-  if (what === 'first') return (action ? action.first : ending?.session) ?? null;
+  if (what === 'first') return (action ?? ending)?.halfBy ?? null;
   return (action ?? ending)?.perSession ?? 0;
 }
 
@@ -33,9 +32,9 @@ function judge(values, [low, high]) {
   return { value, passed, close: values.some((other) => fits(other) !== passed) };
 }
 
-function runTest(design, { id, name, player, change = {}, sessions, stuck = 0, expect = [] }) {
+function runTest(design, { id, name, player, change = {}, sessions, stuck = 0, expect = [] }, seeds = SEEDS) {
   const changed = changeDesign(design, change);
-  const plays = SEEDS.map((seed) => simulate(changed, { sessions, player, seed, trials: PLAYS_PER_SEED }));
+  const plays = seeds.map((seed) => simulate(changed, { sessions, player, seed, trials: PLAYS_PER_SEED }));
   const results = expect.flatMap((wish) => MEASURES.filter((what) => wish[what]).map((what) => ({
     of: wish.of, measure: what, ...(wish.at && { at: wish.at }), wanted: wish[what],
     ...judge(plays.map((play) => measure(play, wish, what)), wish[what]),
@@ -53,7 +52,8 @@ function runTest(design, { id, name, player, change = {}, sessions, stuck = 0, e
 export const runTests = (design) => (design.tests ?? []).map((test) => runTest(design, test));
 
 /**
- * Plays the design once for each value of one field, to see what that number does.
+ * Plays the design for each value of one field, to see what that number does. The tests are
+ * played with one seed here, so with many values the count is a quick look and not a verdict.
  * @param {string} field an id and a field, such as "coin.cap" or "walk.gains.coin"
  */
 export function compareValues(design, field, values, { sessions } = {}) {
@@ -61,7 +61,7 @@ export function compareValues(design, field, values, { sessions } = {}) {
     const changed = changeDesign(design, { [field]: value });
     const [problem] = findFileProblems(changed);
     if (problem) return { value, problem: problem.message };
-    const tests = runTests(changed);
+    const tests = (changed.tests ?? []).map((test) => runTest(changed, test, SEEDS.slice(0, 1)));
     return { value, play: simulate(changed, { sessions }), tests: { passed: tests.filter((test) => test.passed).length, of: tests.length } };
   });
 }
@@ -77,20 +77,20 @@ export function suggestTests(design) {
       ? [{ id: 'paying', name: 'Someone who pays', player: { pays: 20 } }] : []),
   ];
   const near = (value, room, most = Infinity) => [Math.max(0, Math.round((value - room) * 20) / 20), Math.min(most, Math.round((value + room) * 20) / 20)];
-  const aims = design.rules.filter((rule) => rule.when && ['win', 'lose', 'end'].includes(rule.type));
+  const aims = endingsOf(design);
   // Without an ending to aim for, what piles up is the next best thing.
   const piles = aims.length ? [] : design.resources.filter((resource) => resource.kind === 'progress');
   return players.map((person) => {
     const play = simulate(design, { player: person.player });
     const expect = aims.map(({ id, ends }) => {
-      const { share = 0, session, perSession: often } = play.endings[id] ?? {};
+      const { share = 0, halfBy, perSession: often } = play.endings[id] ?? {};
       if (ends === 'session') return { of: id, perSession: near(often ?? 0, 0.1) };
-      return { of: id, share: near(share, 0.1, 1), ...(session && { first: [Math.max(1, Math.floor(session * 0.8)), Math.ceil(session * 1.2)] }) };
+      return { of: id, share: near(share, 0.1, 1), ...(halfBy && { first: [Math.max(1, Math.floor(halfBy * 0.8)), Math.ceil(halfBy * 1.2)] }) };
     });
     piles.forEach(({ id }) => {
-      const end = play.resources[id].at(-1)?.mid ?? 0;
+      const end = play.atEnd[id];
       expect.push({ of: id, amount: [Math.floor(end * 0.8), Math.ceil(end * 1.2)] });
     });
-    return { ...person, ...(play.stuck && { stuck: Math.min(1, Math.ceil(play.stuck.share * 20) / 20) }), expect };
+    return { ...person, ...(play.stuck && { stuck: near(play.stuck.share, 0.1, 1)[1] }), expect };
   });
 }

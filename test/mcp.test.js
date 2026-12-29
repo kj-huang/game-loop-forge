@@ -120,6 +120,20 @@ describe('a running server', { skip: !installed && 'run npm install first' }, ()
     assert.match((await call('forge_run_tests', { name: 'lantern' })).text, /No tests yet/);
   });
 
+  test('a damaged file can be replaced, and the person hears about it', async () => {
+    for (const damage of ['null', '{"tests": null}', '{"tests": {"a": 1}}', '{"tests": [null]}', '{"title":']) {
+      writeFileSync(join(folder, 'designs/damaged.json'), damage);
+      const { text, failed } = await call('forge_save_design', { name: 'damaged', design: cleanDesign(), replace: true });
+      assert.ok(!failed, `${damage}: ${text}`);
+      assert.match(text, /Saved as "damaged"[\s\S]*could not be read/, damage);
+    }
+  });
+
+  test('a design with tests is not called finished before they are run', async () => {
+    await call('forge_save_design', { name: 'tested', design: readJson('examples/lantern-keepers.json') });
+    assert.match((await call('forge_check_design', { name: 'tested' })).text, /Nothing to fix\. What is left are its tests, see forge_run_tests/);
+  });
+
   test('a nationwide design starts from its conditions', async () => {
     assert.match((await call('forge_list_conditions')).text, /- time-orientation[\s\S]*- societal-safety/);
     const { text } = await call('forge_new_design', { name: 'ready', title: 'Ready', starter: 'join-see-shape', nation: 'Halvora' });
@@ -171,7 +185,7 @@ describe('a running server', { skip: !installed && 'run npm install first' }, ()
     design.kind = 'gamee';
     assert.match((await call('forge_save_design', { name: 'bad', design })).text, /forge_describe_format lists every field/);
     await call('forge_new_design', { name: 'no-when', title: 'x', starter: 'draft-play-score' });
-    assert.match((await call('forge_play_design', { name: 'no-when' })).text, /No rule has a "when"/);
+    assert.match((await call('forge_play_design', { name: 'no-when' })).text, /No win, lose or end rule has a "when"/);
     assert.match((await call('forge_explain_check', { check: 'unused-accept' })).text, /Delete the entry/);
   });
 

@@ -10,7 +10,7 @@
       "id": "authority-dynamics", "number": 1, "group": "culture", "name": "Authority Dynamics",
       "low": "People question orders and expect to be asked first.",
       "high": "People tend to go along with what those in charge decide.",
-      "askLow": "Who else has to be seen agreeing before people join in?",
+      "askLow": "Whom have you asked so far, and what did you change because of their answer?",
       "askHigh": "People may go along with this even when it is wrong for them. How do you hear from those who disagree?"
     },
     {
@@ -23,7 +23,7 @@
     {
       "id": "achievement-harmony", "number": 3, "group": "culture", "name": "Achievement vs. Harmony",
       "low": "Getting along matters more than getting ahead.",
-      "high": "Winning and standing out are admired.",
+      "high": "People like to compete, and they look up to those who come first.",
       "askLow": "Does anything here rank people in public? What could they build together instead?",
       "askHigh": "What is in it for people who will never be near the top?"
     },

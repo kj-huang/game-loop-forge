@@ -4,6 +4,7 @@ import { checkDesign } from './check.js';
 import { cardsFor, credit, drives, nationcraft, phases } from './data.js';
 import { conditionRows, describeAmounts, describeLoop, describeOdds, describeResult, goalNames, ruleParts, ruleTypes } from './describe.js';
 import { runTests } from './harness.js';
+import { endingsOf } from './model.js';
 
 const cell = (text) => String(text ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
@@ -125,9 +126,10 @@ export function writeReport(design, options) {
     const { reached, first, perSession } = play.actions[action.id];
     return [action.name, reached ? first : 'never', Math.round(perSession * 10) / 10];
   })));
-  const endings = design.rules.filter((rule) => play.endings[rule.id]);
+  const endings = endingsOf(design);
   if (endings.length) {
     add(...endings.map((rule) => {
+      if (!play.endings[rule.id]) return `- \`${rule.id}\` (${rule.type}) never comes true.`;
       const { share, session, perSession } = play.endings[rule.id];
       return rule.ends === 'session'
         ? `- \`${rule.id}\` (${rule.type}) ends ${Math.round(perSession * 100)}% of sessions.`

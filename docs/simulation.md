@@ -8,7 +8,7 @@ The forge can play your design hundreds of times before anyone builds it. You sa
 node bin/forge.js play my-game.json
 ```
 
-This plays the design 200 times and shows the typical amounts after each session, and how often each ending comes up. The simulated player follows the loops exactly. [How loops run](format.md#loops).
+This plays the design 200 times and shows the typical amounts at a few points along the way, and how often each ending comes up. The simulated player follows the loops exactly. [How loops run](format.md#loops).
 
 ## Say what should happen
 
@@ -18,7 +18,7 @@ Run `test` on a design that has no tests yet, and it prints some that describe h
 node bin/forge.js test my-game.json
 ```
 
-Copy them into the file and change the numbers to what you **want**. Here are two of the tests in [Lantern Keepers](../examples/lantern-keepers.md):
+Paste them just before the last `}` of the file, put a comma after the line above them, and change the numbers to what you **want**. In the playground, paste them into the box under "The file", and a button to run them appears. Here are two of the tests in [Lantern Keepers](../examples/lantern-keepers.md):
 
 ```json
 "tests": [
@@ -37,7 +37,7 @@ Copy them into the file and change the numbers to what you **want**. Here are tw
 ]
 ```
 
-The first one says that the first home should be lit in one of the first five sessions, and that at least 90% of plays should be won, typically between session 15 and session 28. Run `test` again, and each line shows what was measured next to what you wanted.
+The first one says that half of all players should have lit a home by session five at the latest. At least 90% of plays should be won, and the session by which half of them are won should lie between 15 and 28. Run `test` again, and each line shows what was measured next to what you wanted.
 
 [Every field of a test](format.md#tests).
 
@@ -53,6 +53,8 @@ A design usually works for the person its designer had in mind. These players fi
 | Pays | `"player": { "pays": 20 }` |
 | Has less than others | `"change": { "evening.start": 1 }` |
 
+A player who avoids a step without `?` stops the round there. Add `?` to the step if the rest can go on without it.
+
 If your game sells something, test a player who pays and one who does not, and write down how far apart you want them to be.
 
 Every test also fails when a player runs out of things to do. If that is meant to happen, say how often with `stuck`.
@@ -67,13 +69,13 @@ node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
 ember.cap                 40       60                80
 win "all-lit"             never    99%, session 22   100%, session 22
 Light at the end          0        0                 0
-Embers at the end         40       13                25
-Voices found at the end   10       5                 4
-Homes lit at the end      9        11                11
+Embers at the end         40       5                 18
+Voices found at the end   10       3                 2
+Homes lit at the end      9        12                12
 Tests that hold           1 of 3   3 of 3            3 of 3
 ```
 
-A field is an id and a name, such as `coin.cap`, `walk.gains.ember` or `steps.repeat`. Write a range in quotation marks: `"[1,6]"`. Nothing in the file is changed.
+A field is an id and a name, such as `coin.cap`, `walk.gains.ember` or `steps.repeat`. Write a range in quotation marks: `"[1,6]"`. Nothing in the file is changed. The tests are played with less repetition here than by `test`, so take the last row as a quick look.
 
 ## How sure is a result?
 
@@ -102,7 +104,7 @@ jobs:
       - run: node bin/forge.js test my-game.json
 ```
 
-This assumes your design is in a copy of this repository. `test --json` prints the results for other programs.
+This assumes your design is in a copy of this repository. `test --json` prints the results for other programs. When the file has problems, it prints the same as `check --json`.
 
 ## With an AI
 

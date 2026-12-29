@@ -6,7 +6,7 @@ import { parseArgs, styleText } from 'node:util';
 import { writeMcpServer } from '../src/scaffold.js';
 import {
   archetypes, cards, checkDesign, compareValues, describeComparison, describePlay, describeTests, drives, explanations,
-  findFileProblems, forge, nationcraft, phases, runTests, suggestTests, writeReport,
+  findFileProblems, forge, nationcraft, phases, runTests, suggestTests, writeReport, writeTests,
 } from '../src/index.js';
 
 const HELP = `Usage: node bin/forge.js <command>
@@ -98,7 +98,9 @@ function readPlayable() {
   const design = readDesign();
   const problems = findFileProblems(design);
   if (!problems.length) return design;
-  printFindings({ findings: problems, accepted: [] });
+  const result = { findings: problems, accepted: [] };
+  if (options.json) console.log(JSON.stringify(result, null, 2));
+  else printFindings(result);
   process.exitCode = 1;
   return null;
 }
@@ -181,9 +183,9 @@ const commands = {
   test() {
     const design = readPlayable();
     if (!design) return;
-    if (!design.tests?.length) {
-      console.log('This design has no tests yet. These describe how it plays now. Copy them into the file and change the numbers to what you want.\n');
-      console.log(`"tests": ${JSON.stringify(suggestTests(design), null, 2)}`);
+    if (!design.tests?.length && !options.json) {
+      console.log('This design has no tests yet. These describe how it plays now. Paste them just before the last } of the file,\nput a comma after the line above them, and change the numbers to what you want.\n');
+      console.log(`"tests": ${writeTests(suggestTests(design))}`);
       return;
     }
     const tests = runTests(design);

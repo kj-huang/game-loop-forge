@@ -58,13 +58,13 @@ warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 s
 
 ## 用不同的玩家來測試
 
-先寫下你希望趕時間的人、常常忘東忘西的人，或是會付費的人玩起來是什麼情況。工具會扮演每一種玩家各玩 1,000 次，再告訴你哪些符合預期：
+趕時間的人、常常忘東忘西的人、會付費的人，玩起來應該各是什麼情況？先寫進設計檔，工具就會分別扮演這幾種玩家，各玩 1,000 次，再告訴你哪些符合預期：
 
 ```bash
 node bin/forge.js test examples/lantern-keepers.json
 ```
 
-想調整某個數字之前，也可以先把幾種數值放在一起比較：
+調整某個數字之前，也可以先把幾種數值放在一起比較：
 
 ```bash
 node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
@@ -108,7 +108,7 @@ node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
 node bin/forge.js new my-programme.json --starter join-see-shape --nation "地方名稱"
 ```
 
-工具會多問你幾件事：哪些目標優先、哪些條件可能讓計畫失敗、有誰做過類似的事、哪些人最容易被忽略，以及不想參加的人會怎麼樣。這些條件與目標來自周郁凱的 [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/)。[使用方式](docs/nation.md)（英文）。
+工具會多問你幾件事：哪些目標優先、哪些條件可能讓計畫失敗、有誰做過類似的事，以及哪些人最容易被忽略。設計檔裡也會先附上一條「自願參加」的規則。這些條件與目標來自周郁凱的 [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/)。[使用方式](docs/nation.md)（英文）。
 
 ## 打造你自己的 MCP 伺服器
 

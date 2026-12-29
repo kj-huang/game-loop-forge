@@ -1,6 +1,6 @@
 import { archetypes, checkDesign, drives, forge, nationcraft, runTests, writeReport } from '../src/index.js';
 import { describeAmounts, describeLoop, describeResult, ruleTypes } from '../src/describe.js';
-import { parseStep } from '../src/model.js';
+import { endingsOf, parseStep } from '../src/model.js';
 
 const STORE = 'game-loop-forge';
 const $ = (id) => document.getElementById(id);
@@ -159,7 +159,8 @@ function drawPlay() {
   const drawn = single ? [] : design.resources.filter((resource) => !resource.resets && play.resources[resource.id].some((point) => point.high > 0));
   $('play-note').textContent = `${play.trials} simulated plays${single ? ' of one session' : `, up to ${play.sessions} sessions each`}. The simulated player follows the loops exactly, does nothing clever and never pays.${single ? '' : ' Lines show the middle play, shading shows most of the others.'}`;
   $('charts').replaceChildren(...drawn.map((resource) => h('div', {}, h('h3', {}, resource.name), drawChart(resource))));
-  $('endings').replaceChildren(...design.rules.filter((rule) => play.endings[rule.id]).map((rule) => {
+  $('endings').replaceChildren(...endingsOf(design).map((rule) => {
+    if (!play.endings[rule.id]) return h('li', {}, `“${rule.id}” never comes true`);
     const { share, session, perSession } = play.endings[rule.id];
     return h('li', {}, rule.ends === 'session'
       ? `“${rule.id}” ends ${Math.round(perSession * 100)}% of sessions`
@@ -205,7 +206,8 @@ function findingRow(finding) {
 function showFindings({ findings, accepted }) {
   const count = (level) => findings.filter((finding) => finding.level === level).length;
   const parts = ['error', 'warning', 'question'].filter(count).map((level) => plural(count(level), level));
-  $('verdict').textContent = parts.length ? parts.join(', ') : 'Nothing to fix. Now playtest it with real people.';
+  $('verdict').textContent = parts.length ? parts.join(', ')
+    : design.tests?.length ? 'Nothing to fix. Now run the tests.' : 'Nothing to fix. Now playtest it with real people.';
   $('findings').replaceChildren(...findings.map(findingRow));
   const box = $('accepted');
   box.hidden = !accepted.length;
@@ -221,6 +223,16 @@ function showFindings({ findings, accepted }) {
 }
 
 function showTests() {
+  // Long designs take a moment, so say so before the page stops answering.
+  $('run-tests').disabled = true;
+  $('test-results').replaceChildren(h('li', {}, h('span', {}), 'Playing…'));
+  setTimeout(() => {
+    if (design.tests?.length && !locked) showResults();
+    $('run-tests').disabled = locked;
+  }, 30);
+}
+
+function showResults() {
   const lines = (test) => test.results.map((result) => h('li', { className: result.passed ? '' : 'failed' },
     `${result.passed ? '' : 'Not as wanted: '}${describeResult(design, result)}${result.close ? ' (close call)' : ''}`));
   $('test-results').replaceChildren(...runTests(design).map((test) => h('li', {},
@@ -251,26 +263,37 @@ const pick = (label, options, value, change) => {
   return [h('label', { htmlFor: id }, label), select];
 };
 
+/** Scores someone took away, with their reasons, in case the score comes back. */
+const keptScores = new WeakMap();
+
 /** The part about the country, for designs that have one. */
 function nationWords({ nation }) {
-  const redraw = (id) => {
-    refresh();
-    document.querySelector(`[data-keep="${id}"] select`).focus();
-  };
-  const goals = [0, 1, 2].map((n) => h('div', { 'data-keep': `goal-${n}` }, pick(['What matters most', 'Then', 'Then'][n],
+  // Arrow keys pass through every option on the way to the right one. Each step starts
+  // from the order as it was before, so nothing gets lost along the way.
+  let ranked = nation.goals ?? [];
+  const goalPicks = [0, 1, 2].map((n) => pick(['What matters most', 'Then', 'Then'][n],
     [['', 'Not decided'], ...nationcraft.goals.map((goal) => [goal.id, `${goal.name}. ${goal.plain}`])], nation.goals?.[n] ?? '', (id) => {
-      const others = (nation.goals ?? []).filter((goal, i) => i !== n && goal !== id);
-      nation.goals = id ? others.toSpliced(n, 0, id) : others;
-      redraw(`goal-${n}`);
-    })));
+      const next = [...ranked];
+      if (id && next.includes(id)) next[next.indexOf(id)] = next[n];
+      next[n] = id;
+      nation.goals = next.filter(Boolean);
+      refresh({ words: false });
+      goalPicks.forEach(([, select], i) => { select.value = nation.goals[i] ?? ''; });
+    }));
+  goalPicks.forEach(([, select]) => select.addEventListener('focus', () => { ranked = nation.goals ?? []; }));
+  const goals = goalPicks.map((parts) => h('div', {}, parts));
   const scores = [['', 'Not scored'], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)])];
   const variables = nationcraft.variables.map((variable) => {
     const scored = nation.variables?.[variable.id];
     return h('div', { 'data-keep': variable.id }, pick(variable.name, scores, String(scored?.score ?? ''), (value) => {
       nation.variables ??= {};
-      if (value) nation.variables[variable.id] = { ...scored, score: Number(value) };
+      const kept = keptScores.get(nation) ?? {};
+      keptScores.set(nation, kept);
+      if (scored) kept[variable.id] = scored;
+      if (value) nation.variables[variable.id] = { ...kept[variable.id], score: Number(value) };
       else delete nation.variables[variable.id];
-      redraw(variable.id);
+      refresh();
+      document.querySelector(`[data-keep="${variable.id}"] select`).focus();
     }), h('p', { className: 'numbers' }, `1: ${variable.low} 10: ${variable.high}`),
     scored ? [...field('How you know', scored, 'because'), ...field('What the design does about it', scored, 'so')] : null);
   });

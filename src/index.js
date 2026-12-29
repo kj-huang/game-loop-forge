@@ -5,5 +5,5 @@ export { checks, checksById } from './checks.js';
 export { simulate } from './simulate.js';
 export { readDrives } from './drives.js';
 export { writeReport, flowDiagram } from './report.js';
-export { describeComparison, describePlay, describeTests } from './describe.js';
+export { describeComparison, describePlay, describeTests, writeTests } from './describe.js';
 export { archetypes, cards, drives, nationcraft, phases, schema } from './data.js';

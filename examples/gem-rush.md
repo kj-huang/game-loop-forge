@@ -127,6 +127,8 @@ The third column counts what is written in the actions and phases. It shows emph
 | Refill stamina | never | 0 |
 | Summon a hero | never | 0 |
 
+- `winning` (win) never comes true.
+
 ## Probably will not work as written
 
 - **A loop does not feed itself** (`open-loop`). Nothing gained in "Grind" ever changes the next round of it. Let something this loop produces make its own actions cheaper, stronger or newly possible.

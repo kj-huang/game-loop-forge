@@ -162,16 +162,16 @@ What should happen when different people play. [How to use them](simulation.md).
 ```
 
 - `player` describes who is playing. Leave it out for someone who follows the loops exactly.
-  - `stopsAfter`: the number of actions after which they stop for the day.
+  - `stopsAfter`: the number of actions after which their session ends. `long` loops still go on, as they do when a rule ends a session.
   - `skips`: the chance, from 0 to 1, that they skip a step marked `?`.
-  - `avoids`: ids of actions they never do.
-  - `pays`: how much real money they spend in total. Without it, nobody pays.
+  - `avoids`: ids of actions they never do. A step without `?` then ends the round, as if they could not afford it. Add `?` if the rest can go on without it.
+  - `pays`: how much real money they have to spend in total, for each kind of money. Without it, nobody pays.
 - `change` tries the design with other numbers, for example `{ "ember.cap": 40 }`. The field starts with the id of a resource, action, loop or rule. `null` takes the field away.
 - `sessions` is how many sessions to play. Default: `lasts`.
 - `stuck` is the share of plays that may run out of things to do, from 0 to 1. Default 0.
 - `expect` lists what should happen. `of` is an id, and every range is written as `[lowest, highest]`.
-  - For an action or a rule with a `when`: `share` of plays in which it happens (0 to 1), the session in which it `first` happens, and how often it happens `perSession`.
-  - For a resource: the `amount` held at the end, or after the session given in `at`.
+  - For an action, or a win, lose or end rule with a `when`: the `share` of plays in which it happens (0 to 1), the session by which it has `first` happened in half of all plays, and how often it happens `perSession`.
+  - For a resource: the `amount` a typical player holds when the play is over. With `at`, it is the amount after that session, among plays still going.
 
 ## Nation
 
@@ -187,6 +187,11 @@ Where a nationwide design starts from and who it is for. [The conditions, the go
       "because": "One home in five has no reliable internet.",
       "so": "Everything works on paper. The website only repeats it."
     }
+  },
+  "precedent": {
+    "what": "A yearly earthquake drill in another country.",
+    "alike": "The same risk, and many languages side by side.",
+    "differs": "Most homes there are online. Here the drill has to work on paper."
   },
   "groups": [{ "who": "People who work nights", "barrier": "They have one free evening in a week.", "test": "one-evening" }]
 }

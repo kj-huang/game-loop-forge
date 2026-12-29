@@ -21,7 +21,7 @@ Scores run from 1 to 10 and say how easily a government can carry out change her
 | Condition | Score | Which means | How we know | What the design does |
 | --- | --- | --- | --- | --- |
 | Authority Dynamics | 3 | People question orders and expect to be asked first. | In this invented country, the last two evacuation orders were followed by fewer than half of the people. | The invitation comes from the street's own fire volunteers and is never an order. |
-| Time Orientation | 3 | Today counts for more than a promise about later. | Household savings are low, and long campaigns lose people after a month. | Something is finished on the very first evening. |
+| Time Orientation | 3 | Today counts for more than a promise about later. | Two earlier campaigns lost most people within a month. | Something is finished on the very first evening. |
 | Stability vs. Turmoil | 5 |  | The last deadly earthquake was 19 years ago. |  |
 | Homogeneity vs. Diversity | 2 | There are many languages, faiths or regional ways of life. | Four languages are spoken, and the northern villages have their own councils. | The card exists in all four languages, and each council may change up to three of the ten items. |
 | Governance Transparency | 7 |  | Budgets are public, and the auditor's reports are read. |  |
@@ -31,9 +31,9 @@ Scores run from 1 to 10 and say how easily a government can carry out change her
 
 The Great ShakeOut, an earthquake drill first held in Southern California on 13 November 2008. It was planned as a single event and became a yearly one.
 
-- **Alike:** A known earthquake risk, and people who have to learn what to do before it happens.
-- **Different:** It is one drill on one day of the year. Halvora also needs paper, four languages and something to do between drills.
-- **Source:** https://shakeout.org/history
+- **Alike:** A known earthquake risk, and many languages side by side (Homogeneity vs. Diversity). In Los Angeles County, 55% of people speak a language other than English at home.
+- **Different:** 93% of households in Los Angeles County have broadband (Utility Infrastructure), so Halvora has to work on paper as well. The ShakeOut is also one drill a year, and Halvora needs something to do in between.
+- **Source:** https://shakeout.org/history and https://www.census.gov/quickfacts/fact/table/losangelescountycalifornia (2020 to 2024)
 
 ### Who it has to work for
 
@@ -46,7 +46,7 @@ The Great ShakeOut, an earthquake drill first held in Southern California on 13 
 
 ## Loops
 
-- **Ten minutes** (moment to moment): Get one thing ready (if possible) → Knock on a door (if possible) → again
+- **Ten minutes** (moment to moment): Knock on a door (if possible) → Get one thing ready (if possible) → again
 - **One week** (one session): Ten minutes → again
 - **The street gets ready** (long term): Hold a street drill → again
 
@@ -64,6 +64,7 @@ flowchart LR
   r_ready -. needed .-> a_visit
   a_visit --> r_trust
   r_street -. boosts .-> a_visit
+  a_visit --> r_ready
   a_drill["Hold a street drill"]
   r_trust --> a_drill
   a_drill --> r_street
@@ -82,11 +83,11 @@ Store water, fix a shelf to the wall or agree on a meeting point.
 
 ### Knock on a door
 
-Ask a neighbour what they would need if the lights went out.
+Ask a neighbour what they would need if the lights went out, and get one thing ready together.
 
 - **Needs:** 1 Things ready at home
 - **Costs:** 1 Free evenings
-- **Gives:** 1 Neighbours who would knock for each Street readiness (80% of the time)
+- **Gives:** 1 Neighbours who would knock for each Street readiness (80% of the time), 1 Things ready at home
 - **Choice:** Visit someone you already know, or the door nobody has knocked on.
 - **Feedback:** They tell you one thing you did not know, or that now is a bad time.
 
@@ -97,17 +98,17 @@ Everyone who agreed steps outside, finds the meeting point and counts who is mis
 - **Costs:** 3 Neighbours who would knock for each Street readiness
 - **Gives:** 1 Street readiness
 - **Choice:** Practise at noon when it is easy, or at night when it is real.
-- **Feedback:** You hear how many minutes it took and who still has nobody to check on them.
+- **Feedback:** You hear how many minutes it took, and how many doors still have nobody to knock on them.
 
 ## Rules
 
 ### Setting up
 
-1. Every household gets a printed card by post, in its own language, with ten things to get ready. It needs no phone and no account.
+1. A fire volunteer from the street brings every household a printed card, in its own language, with ten things to get ready. Each council may change up to three of them. It needs no phone and no account.
 
 ### Playing
 
-1. Start with one thing at home. After that you may **Knock on a door** in any week.
+1. Start with one thing at home. After that you may **Knock on a door** in any week. Go to people who have just moved in first. A volunteer they already know visits people who live alone.
 
 ### Limits
 
@@ -164,11 +165,11 @@ The third column counts what is written in the actions and phases. It shows emph
 
 | Action | First done in session | Times per session |
 | --- | --- | --- |
-| Get one thing ready | 1 | 0.8 |
-| Knock on a door | 1 | 1.2 |
-| Hold a street drill | 3 | 0.3 |
+| Get one thing ready | 1 | 0.5 |
+| Knock on a door | 1 | 1.5 |
+| Hold a street drill | 3 | 0.4 |
 
-- `street-ready` (end) comes true in 100% of plays, typically in session 13.
+- `street-ready` (end) comes true in 100% of plays, typically in session 11.
 
 ## Tests
 
@@ -177,13 +178,15 @@ The third column counts what is written in the actions and phases. It shows emph
 - "Get one thing ready" first comes up in session 1, wanted 1
 - "Hold a street drill" first comes up in session 3, wanted 2 to 8
 - The rule "street-ready" comes up in 100% of plays, wanted 80% to 100%
-- The rule "street-ready" first comes up in session 13, wanted 12 to 26
+- The rule "street-ready" first comes up in session 11, wanted 9 to 26
 - 0% of plays run out of things to do, wanted none
 
 ### Someone who works nights and has one evening: holds
 
-- "Things ready at home" after session 12: 10, wanted 8 to 10
+- "Knock on a door" first comes up in session 2, wanted 1 to 4
 - "Hold a street drill" comes up in 100% of plays, wanted 80% to 100%
+- "Hold a street drill" first comes up in session 4, wanted 2 to 8
+- "Things ready at home" after session 12: 10, wanted 8 to 10
 - 0% of plays run out of things to do, wanted none
 
 ### A family that misses every third step: holds

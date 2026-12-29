@@ -4,7 +4,7 @@ import * as z from 'zod/v4';
 import { isDeepStrictEqual } from 'node:util';
 import {
   archetypes, cards as builtInCards, checkDesign, compareValues, describeComparison, describePlay, describeTests, drives,
-  explanations, findFileProblems, forge, nationcraft, phases, runTests, schema, suggestTests, writeReport,
+  explanations, findFileProblems, forge, nationcraft, phases, runTests, schema, suggestTests, writeReport, writeTests,
 } from 'game-loop-forge';
 
 const text = (value) => ({ content: [{ type: 'text', text: value }] });
@@ -18,8 +18,9 @@ const name = z.string().describe('File name of the design without .json, for exa
 const replace = z.boolean().default(false).describe('Overwrite a design that already has this name');
 const driveIds = drives.map((drive) => `${drive.id} (${drive.name})`).join(', ');
 
-function describeFindings({ findings, accepted }) {
-  if (!findings.length) return `Nothing to fix${accepted.length ? `, ${accepted.length} accepted on purpose` : ''}. The next step is a playtest with real people.`;
+function describeFindings({ findings, accepted }, tests) {
+  const next = tests?.length ? 'What is left are its tests, see forge_run_tests.' : 'The next step is a playtest with real people.';
+  if (!findings.length) return `Nothing to fix${accepted.length ? `, ${accepted.length} accepted on purpose` : ''}. ${next}`;
   const lines = findings.map((finding) => `- ${finding.level}: ${finding.message}\n  What to do: ${finding.fix} [${finding.check}]`);
   return `${findings.length} to look at${accepted.length ? `, ${accepted.length} accepted on purpose` : ''}:\n${lines.join('\n')}`
     .replaceAll('docs/format.md', 'forge_describe_format');
@@ -39,14 +40,20 @@ function save(store, designName, design, options) {
   if (result.findings.some((finding) => finding.group === 'file' && finding.level === 'error')) {
     return failed(`Not saved, because the design cannot be read.\n${describeFindings(result)}`);
   }
-  const before = options.replace && store.hasDesign(designName) ? store.readDesign(designName) : design;
-  const moved = changedTests(before.tests, design.tests);
+  let moved = [];
+  let unread = false;
+  try {
+    if (options.replace && store.hasDesign(designName)) moved = changedTests(store.readDesign(designName).tests, design.tests);
+  } catch {
+    unread = true; // A damaged file is a good reason to replace it, so it must not get in the way.
+  }
   store.writeDesign(designName, design, options);
   return text([
     `Saved as "${designName}".`,
-    describeFindings(result),
+    describeFindings(result, design.tests),
     ...(design.tests?.length ? ['', 'Tests:', ...describeTests(design, runTests(design))] : []),
     ...(moved.length ? ['', `The tests themselves are different now: ${moved.join(', ')}. Tell the person.`] : []),
+    ...(unread ? ['', 'The file it replaced could not be read, so nobody can say whether its tests were the same. Tell the person.'] : []),
   ].join('\n'));
 }
 
@@ -132,7 +139,10 @@ export function registerForgeTools(server, store) {
     description: 'Look for contradictions, dead ends, runaway amounts, unclear rules and pressure on the player. Errors must be fixed. Questions are for the person to answer.',
     inputSchema: z.strictObject({ name }),
     annotations: readOnly,
-  }, async ({ name: designName }) => text(describeFindings(checkDesign(store.readDesign(designName)))));
+  }, async ({ name: designName }) => {
+    const design = store.readDesign(designName);
+    return text(describeFindings(checkDesign(design), design.tests));
+  });
 
   server.registerTool('forge_play_design', {
     title: 'Simulate a design',
@@ -147,14 +157,11 @@ export function registerForgeTools(server, store) {
     const result = checkDesign(design, sessions ? { sessions } : {});
     if (!result.play) return failed(describeFindings(result));
     const table = describePlay(design, result.play);
-    const noEnding = design.rules.some((rule) => rule.when)
-      ? 'No win, lose or end rule came true.'
-      : 'No rule has a "when", so the simulation cannot tell how the game ends.';
     return text([
       `Held at the end of session | ${table.sessions.join(' | ')}`,
       ...table.rows.map((row) => `${row.name} | ${row.amounts.join(' | ')}`),
       '',
-      ...(table.endings.length ? table.endings : [noEnding]),
+      ...(table.endings.length ? table.endings : ['No win, lose or end rule has a "when", so the simulation cannot tell how the game ends.']),
     ].join('\n'));
   });
 
@@ -168,12 +175,12 @@ export function registerForgeTools(server, store) {
     const problems = findFileProblems(design);
     if (problems.length) return failed(describeFindings({ findings: problems, accepted: [] }));
     if (design.tests?.length) return text(describeTests(design, runTests(design)).join('\n'));
-    return text(`No tests yet. These describe how the design plays now. Ask the person what should happen instead, then add them as "tests".\n${JSON.stringify(suggestTests(design), null, 2)}`);
+    return text(`No tests yet. These describe how the design plays now. Ask the person what should happen instead, then add them as "tests".\n${writeTests(suggestTests(design))}`);
   });
 
   server.registerTool('forge_compare_values', {
     title: 'Try several values for one number',
-    description: 'Play a design once for each value of one field and put the results side by side. Use it before changing a number. Nothing is saved.',
+    description: 'Play a design once for each value of one field and put the results side by side. Use it before changing a number. Nothing is saved. The count of tests that hold is a quick look: run forge_run_tests before relying on it.',
     inputSchema: z.strictObject({
       name,
       field: z.string().describe('An id and a field, for example "coin.cap", "walk.gains.ember" or "steps.repeat"'),

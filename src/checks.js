@@ -7,7 +7,7 @@
 // run(context) returns a list of { on, message }. `on` is the id the finding is
 // about, or null for the whole design. Context: { design, model, play, reading }.
 
-import { mentions, isRandomGain } from './model.js';
+import { isEnding, isRandomGain, mentions } from './model.js';
 import { PITCH_TO_WRITE, PLACE_TO_WRITE, cardsById, cardsFor, conditionsOf, drives, drivesById, phases } from './data.js';
 
 const list = (items) => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
@@ -24,7 +24,6 @@ const isPaid = (action, model) => Object.keys(action.costs ?? {}).some((id) => m
 /** Something only money can buy, such as a costume, is not earned. */
 const isEarned = (c, id) => givenBy(c, id).some((action) => !isPaid(action, c.model));
 const placeOf = (design) => (design.nation.place === PLACE_TO_WRITE ? 'this country' : design.nation.place);
-const isEnding = (rule) => ['win', 'lose', 'end'].includes(rule.type);
 
 /** Everything real money can turn into or multiply, each with the chain of names that leads there. */
 function boughtWithMoney({ design, model }) {
@@ -481,14 +480,14 @@ export const checks = [
       id: 'nation-no-way-out', level: 'warning',
       title: 'Nothing protects people who say no',
       why: 'A player can delete a game. Nobody can delete their country, so saying no has to be safe by design.',
-      fix: 'Add a care rule: taking part is voluntary, saying no costs nothing, and people can see and delete what is stored about them.',
+      fix: 'Add a care rule with the id "voluntary": taking part is voluntary, saying no costs nothing, and people can see and delete what is stored about them.',
       basis: 'This project\'s own rule.',
-      run: ({ design }) => about(!careRules(design).length, `No care rule says what happens to people in ${placeOf(design)} who do not want to take part.`),
+      run: ({ design }) => about(!careRules(design).some((rule) => rule.id === 'voluntary'), `No care rule called "voluntary" says that people in ${placeOf(design)} are free to say no.`),
     },
     {
       id: 'nation-goals', level: 'question',
       title: 'The goals are not ranked',
-      why: 'Goals for a country compete for the same money and attention. Without an order, every argument starts again from the beginning.',
+      why: 'Goals for a country compete for the same money and attention. Two teams with the same budget build different things if nobody has said which goal wins.',
       fix: 'List at least two of the eight goals in "nation.goals", most important first.',
       basis: 'The ranked Nation Goals of the Nationcraft Framework, Yu-kai Chou.',
       run: ({ design }) => about((design.nation.goals?.length ?? 0) < 2, `What matters most for ${placeOf(design)}, and what comes second?`),
@@ -515,7 +514,7 @@ export const checks = [
       title: 'A strong condition has no answer yet',
       why: 'Conditions near either end of the scale shape the design most. Low ones slow it down. High ones make it easy to push through something that is wrong.',
       fix: 'Write what the design does about it in "so".',
-      basis: 'The Nation Variables and their scale come from the Nationcraft Framework, Yu-kai Chou. The questions are this project\'s own.',
+      basis: 'The Nation Variables, their scale and its low and high bands come from the Nationcraft Framework, Yu-kai Chou. The wording of the questions is this project\'s own.',
       run: ({ design }) => conditionsOf(design.nation).filter(({ side, so }) => side && !so?.trim())
         .map(({ id, name, score, ask }) => ({ on: id, message: `${name} is ${score}. ${ask}` })),
     },
@@ -530,7 +529,7 @@ export const checks = [
     {
       id: 'nation-one-citizen', level: 'question',
       title: 'Everyone is treated as the same person',
-      why: 'A pensioner, a night-shift worker and a newcomer meet the same programme in three different ways.',
+      why: 'What is easy for someone with a car and free weekends can be impossible for someone who works nights.',
       fix: 'List at least two groups in "nation.groups", with what could keep each of them out.',
       basis: 'Yu-kai Chou\'s article on applying the Octalysis Framework to public policy, on citizens not being one average person.',
       run: ({ design }) => about((design.nation.groups?.length ?? 0) < 2, 'Who are the different people this has to work for, and who is easiest to leave out?'),
@@ -556,8 +555,11 @@ export const checks = [
       fix: 'Take the penalty out, or write a care rule: what can be lost, who decides, and how to appeal.',
       basis: 'This project\'s own rule.',
       run: ({ design, model }) => {
-        const lasting = (id) => model.resources.get(id).kind === 'progress';
-        const lost = new Set(design.actions.flatMap((action) => [...Object.keys(action.risk?.lose ?? {}), ...Object.keys(action.costs ?? {})]).filter(lasting));
+        const isKind = (...kinds) => (id) => kinds.includes(model.resources.get(id).kind);
+        const lost = new Set(design.actions.flatMap((action) => [
+          ...Object.keys(action.risk?.lose ?? {}).filter(isKind('progress', 'spend')),
+          ...Object.keys(action.costs ?? {}).filter(isKind('progress')),
+        ]));
         return [...lost].filter((id) => !careRules(design).some((rule) => mentions(rule.text).includes(id)))
           .map((id) => ({ on: id, message: `People can lose ${model.resources.get(id).name}. What does that cost them in real life, who decides it, and how do they appeal?` }));
       },

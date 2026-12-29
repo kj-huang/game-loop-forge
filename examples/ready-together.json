@@ -23,8 +23,8 @@
       "cards": ["visible-progress"]
     },
     {
-      "id": "visit", "name": "Knock on a door", "does": "Ask a neighbour what they would need if the lights went out.",
-      "needs": { "ready": 1 }, "costs": { "evening": 1 }, "gains": { "trust": { "amount": 1, "chance": 0.8, "per": "street" } },
+      "id": "visit", "name": "Knock on a door", "does": "Ask a neighbour what they would need if the lights went out, and get one thing ready together.",
+      "needs": { "ready": 1 }, "costs": { "evening": 1 }, "gains": { "trust": { "amount": 1, "chance": 0.8, "per": "street" }, "ready": 1 },
       "choice": "Visit someone you already know, or the door nobody has knocked on.",
       "feedback": "They tell you one thing you did not know, or that now is a bad time.",
       "cards": ["bring-a-friend"]
@@ -33,18 +33,18 @@
       "id": "drill", "name": "Hold a street drill", "does": "Everyone who agreed steps outside, finds the meeting point and counts who is missing.",
       "costs": { "trust": { "amount": 3, "per": "street" } }, "gains": { "street": 1 },
       "choice": "Practise at noon when it is easy, or at night when it is real.",
-      "feedback": "You hear how many minutes it took and who still has nobody to check on them.",
+      "feedback": "You hear how many minutes it took, and how many doors still have nobody to knock on them.",
       "cards": ["shared-total", "team-goal"]
     }
   ],
   "loops": [
-    { "id": "an-evening", "name": "Ten minutes", "scale": "moment", "steps": ["prepare?", "visit?"] },
+    { "id": "an-evening", "name": "Ten minutes", "scale": "moment", "steps": ["visit?", "prepare?"] },
     { "id": "week", "name": "One week", "scale": "session", "steps": ["an-evening"], "repeat": 2 },
     { "id": "season", "name": "The street gets ready", "scale": "long", "steps": ["drill"] }
   ],
   "rules": [
-    { "id": "first-card", "type": "setup", "text": "Every household gets a printed card by post, in its own language, with ten things to get ready. It needs no phone and no account." },
-    { "id": "order", "type": "turn", "text": "Start with one thing at home. After that you may {visit} in any week." },
+    { "id": "first-card", "type": "setup", "text": "A fire volunteer from the street brings every household a printed card, in its own language, with ten things to get ready. Each council may change up to three of them. It needs no phone and no account." },
+    { "id": "order", "type": "turn", "text": "Start with one thing at home. After that you may {visit} in any week. Go to people who have just moved in first. A volunteer they already know visits people who live alone." },
     { "id": "one-drill", "type": "limit", "text": "Nobody can be signed up for a {drill} by someone else. The street picks the day." },
     { "id": "street-ready", "type": "end", "text": "After four drills your street is ready. From then on it helps a new street begin.", "when": { "street": 5 } },
     { "id": "voluntary", "type": "care", "text": "Taking part is voluntary. No list of who did or did not join is kept, and help after an earthquake never depends on it." }
@@ -60,7 +60,7 @@
     "goals": ["societal-safety", "social-harmony", "citizen-wellness"],
     "variables": {
       "authority-dynamics": { "score": 3, "because": "In this invented country, the last two evacuation orders were followed by fewer than half of the people.", "so": "The invitation comes from the street's own fire volunteers and is never an order." },
-      "time-orientation": { "score": 3, "because": "Household savings are low, and long campaigns lose people after a month.", "so": "Something is finished on the very first evening." },
+      "time-orientation": { "score": 3, "because": "Two earlier campaigns lost most people within a month.", "so": "Something is finished on the very first evening." },
       "stability-turmoil": { "score": 5, "because": "The last deadly earthquake was 19 years ago." },
       "homogeneity-diversity": { "score": 2, "because": "Four languages are spoken, and the northern villages have their own councils.", "so": "The card exists in all four languages, and each council may change up to three of the ten items." },
       "governance-transparency": { "score": 7, "because": "Budgets are public, and the auditor's reports are read." },
@@ -68,9 +68,9 @@
     },
     "precedent": {
       "what": "The Great ShakeOut, an earthquake drill first held in Southern California on 13 November 2008. It was planned as a single event and became a yearly one.",
-      "alike": "A known earthquake risk, and people who have to learn what to do before it happens.",
-      "differs": "It is one drill on one day of the year. Halvora also needs paper, four languages and something to do between drills.",
-      "source": "https://shakeout.org/history"
+      "alike": "A known earthquake risk, and many languages side by side (Homogeneity vs. Diversity). In Los Angeles County, 55% of people speak a language other than English at home.",
+      "differs": "93% of households in Los Angeles County have broadband (Utility Infrastructure), so Halvora has to work on paper as well. The ShakeOut is also one drill a year, and Halvora needs something to do in between.",
+      "source": "https://shakeout.org/history and https://www.census.gov/quickfacts/fact/table/losangelescountycalifornia (2020 to 2024)"
     },
     "groups": [
       { "who": "People who work nights", "barrier": "They have one free evening in a week.", "so": "Either evening will do, and the street picks the day of the drill.", "test": "one-evening" },
@@ -85,15 +85,16 @@
       "expect": [
         { "of": "prepare", "first": [1, 1] },
         { "of": "drill", "first": [2, 8] },
-        { "of": "street-ready", "share": [0.8, 1], "first": [12, 26] }
+        { "of": "street-ready", "share": [0.8, 1], "first": [9, 26] }
       ]
     },
     {
       "id": "one-evening", "name": "Someone who works nights and has one evening",
       "change": { "evening.start": 1 },
       "expect": [
-        { "of": "ready", "at": 12, "amount": [8, 10] },
-        { "of": "drill", "share": [0.8, 1] }
+        { "of": "visit", "first": [1, 4] },
+        { "of": "drill", "share": [0.8, 1], "first": [2, 8] },
+        { "of": "ready", "at": 12, "amount": [8, 10] }
       ]
     },
     {

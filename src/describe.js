@@ -1,7 +1,7 @@
 // Puts the numbers and ids of a design file into words.
 
 import { conditionsOf, nationcraft } from './data.js';
-import { mentions, parseStep } from './model.js';
+import { endingsOf, mentions, parseStep } from './model.js';
 
 const nameOf = (design, id) => [...design.resources, ...design.actions, ...design.loops].find((thing) => thing.id === id)?.name ?? id;
 const range = (amount) => (Array.isArray(amount) ? (amount[0] === amount[1] ? `${amount[0]}` : `${amount[0]} to ${amount[1]}`) : `${amount}`);
@@ -57,6 +57,17 @@ export const ruleTypes = {
 
 const round = (amount) => Math.round(amount * 10) / 10;
 const percent = (share) => `${Math.round(share * 1000) / 10}%`;
+const exactPercent = (share) => `${Number((share * 100).toFixed(4))}%`;
+
+/** Rounds a measurement, with as many digits as it takes to show on which side of a limit it is. */
+function roundNear(value, [low, high], digits = 1) {
+  const fits = (number) => number >= low - 1e-9 && number <= high + 1e-9;
+  for (let more = digits; more < 6; more += 1) {
+    const short = Number(value.toFixed(more));
+    if (fits(short) === fits(value)) return short;
+  }
+  return value;
+}
 
 /** One measurement of the harness in words: "Homes lit after session 10: 3, wanted 2 to 5". */
 export function describeResult(design, { of, measure, at, wanted, value }) {
@@ -64,11 +75,11 @@ export function describeResult(design, { of, measure, at, wanted, value }) {
   const [low, high] = wanted;
   const span = (show, unit = '') => (low === high ? `${show(low)}${unit}` : `${show(low)} to ${show(high)}${unit}`);
   const says = {
-    share: () => `${name} comes up in ${percent(value)} of plays, wanted ${span(percent)}`,
-    first: () => (value === null ? `${name} never comes up, wanted by session ${span(String)}` : `${name} first comes up in session ${value}, wanted ${span(String)}`),
-    perSession: () => `${name} comes up ${round(value)} times per session, wanted ${span(String)}`,
-    amount: () => `${name} ${at ? `after session ${at}` : 'at the end'}: ${value === null ? 'too few plays get that far' : round(value)}, wanted ${span(String)}`,
-    stuck: () => `${percent(value)} of plays run out of things to do, wanted ${high === 0 ? 'none' : `at most ${percent(high)}`}`,
+    share: () => `${name} comes up in ${exactPercent(roundNear(value, wanted, 3))} of plays, wanted ${span(exactPercent)}`,
+    first: () => (value === null ? `${name} does not come up in most plays, wanted in session ${span(String)}` : `${name} first comes up in session ${value}, wanted ${span(String)}`),
+    perSession: () => `${name} comes up ${roundNear(value, wanted)} times per session, wanted ${span(String)}`,
+    amount: () => `${name} ${at ? `after session ${at}` : 'at the end'}: ${value === null ? 'too few plays get that far' : roundNear(value, wanted)}, wanted ${span(String)}`,
+    stuck: () => `${exactPercent(roundNear(value, wanted, 3))} of plays run out of things to do, wanted ${high === 0 ? 'none' : `at most ${exactPercent(high)}`}`,
   };
   return says[measure]();
 }
@@ -87,6 +98,9 @@ export function describeTests(design, tests) {
   return lines;
 }
 
+/** Tests as JSON for a person to read and edit, with each range on one line. */
+export const writeTests = (tests) => JSON.stringify(tests, null, 2).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]');
+
 export const goalNames = (nation) => (nation.goals ?? []).map((id) => nationcraft.goals.find((goal) => goal.id === id).name);
 
 /** Scored conditions as rows: name, score, what it means, how we know, what the design does. */
@@ -96,14 +110,14 @@ export const conditionRows = (nation) => conditionsOf(nation).map(({ name, score
 export function describeComparison(design, runs) {
   const good = runs.filter((run) => run.play);
   const row = (name, show) => ({ name, cells: runs.map((run) => (run.play ? show(run) : '–')) });
-  const endings = design.rules.filter((rule) => good.some(({ play }) => play.endings[rule.id])).map((rule) => row(`${rule.type} "${rule.id}"`, ({ play }) => {
+  const endings = endingsOf(design).map((rule) => row(`${rule.type} "${rule.id}"`, ({ play }) => {
     const hit = play.endings[rule.id];
     if (!hit) return 'never';
     return rule.ends === 'session' ? `${percent(hit.perSession)} of sessions` : `${percent(hit.share)}, session ${hit.session}`;
   }));
   return [
     ...endings,
-    ...design.resources.map(({ id, name }) => row(`${name} at the end`, ({ play }) => String(round(play.resources[id].at(-1).mid)))),
+    ...design.resources.map(({ id, name }) => row(`${name} at the end`, ({ play }) => String(round(play.atEnd[id])))),
     ...(good.some(({ play }) => play.stuck) ? [row('Nothing left to do', ({ play }) => percent(play.stuck?.share ?? 0))] : []),
     ...(good.some(({ tests }) => tests.of) ? [row('Tests that hold', ({ tests }) => `${tests.passed} of ${tests.of}`)] : []),
   ];
@@ -116,7 +130,8 @@ export function describePlay(design, play) {
   return {
     sessions: marks.map((i) => i + 1),
     rows: design.resources.map(({ id, name }) => ({ name, amounts: marks.map((i) => round(play.resources[id][i]?.mid ?? 0)) })),
-    endings: design.rules.filter((rule) => play.endings[rule.id]).map((rule) => {
+    endings: endingsOf(design).map((rule) => {
+      if (!play.endings[rule.id]) return `${rule.type} "${rule.id}": never`;
       const { share, session, perSession } = play.endings[rule.id];
       return rule.ends === 'session'
         ? `${rule.type} "${rule.id}": ends ${Math.round(perSession * 100)}% of sessions`

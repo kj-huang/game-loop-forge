@@ -25,7 +25,7 @@ test('a nationwide design asks about the country and starts out voluntary', () =
   assert.ok(named.rules.some((rule) => rule.id === 'voluntary' && rule.type === 'care'));
   const asked = checkDesign(named).findings.filter((finding) => finding.group === 'nation');
   assert.ok(asked.length >= 4 && asked.every((finding) => finding.level === 'question'));
-  assert.equal(forge({ title: 'Test', starter: 'explore-learn-open' }).nation, undefined);
+  for (const nation of [undefined, '', ' ']) assert.equal(forge({ title: 'Test', starter: 'explore-learn-open', nation }).nation, undefined);
   assert.ok(forge({ title: 'Test', starter: 'join-see-shape' }).nation);
 });
 
