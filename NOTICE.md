@@ -1,0 +1,33 @@
+# Notice
+
+[繁體中文](#聲明)
+
+## The Octalysis Framework
+
+The eight Core Drives, White Hat and Black Hat, Left Brain and Right Brain, and the four phases of the player's journey come from the Octalysis Framework by Yu-kai Chou, described at [yukaichou.com](https://yukaichou.com/) and in his book *Actionable Gamification: Beyond Points, Badges, and Leaderboards*.
+
+- This is not an official Octalysis project. Yu-kai Chou and The Octalysis Group have not reviewed or approved it.
+- Octalysis and related names are claimed as trademarks by their respective owners. They are used here only to say where the ideas come from.
+- The explanations, mechanic cards, checks and point values in this repository are this project's own. They are not his texts, his game techniques or his scoring method.
+
+## Using this in commercial work
+
+The [MIT Licence](LICENSE) covers the code and text of this repository, and nothing else. It gives you no rights in the Octalysis Framework.
+
+His site and The Octalysis Group say that commercial use of the framework needs a licence from them. If you plan to use the Core Drives in paid work, in a product or in client projects, ask them first: [The Octalysis Group on licensing](https://octalysisgroup.com/2018/05/octalysis-gamification-licensing/).
+
+This page is information and not legal advice.
+
+---
+
+## 聲明
+
+八大核心驅動力、白帽與黑帽、左腦與右腦，以及玩家旅程的四個階段，都來自周郁凱（Yu-kai Chou）的八角框架（Octalysis Framework）。
+
+- 本專案不是八角框架的官方專案，未經周郁凱或 The Octalysis Group 審閱或認可。
+- Octalysis 及相關名稱由各自的權利人主張商標權。本專案使用這些名稱，只是為了說明概念的來源。
+- 本專案的說明文字、機制卡、檢查項目和計分方式都是自行撰寫，並非周郁凱的原文、遊戲技巧或評分方法。
+
+[MIT 授權](LICENSE)只涵蓋本專案的程式碼與文字，並未授予八角框架的任何權利。周郁凱的網站與 The Octalysis Group 表示，將框架用於商業用途需要取得授權。如果打算用在收費工作、產品或客戶專案，請先向他們確認：[The Octalysis Group 的授權說明](https://octalysisgroup.com/2018/05/octalysis-gamification-licensing/)。
+
+本頁僅供參考，不構成法律意見。

@@ -1,0 +1,48 @@
+# Contributing
+
+Issues and pull requests are welcome in English or 繁體中文.
+
+## Run it
+
+```bash
+npm install
+```
+
+```bash
+npm test
+```
+
+The forge itself needs no packages. `npm install` only fetches what the MCP tests use.
+
+## Where things are
+
+| To change | Edit |
+| --- | --- |
+| A mechanic card | `data/cards.json` |
+| A starter loop | `data/archetypes.json` |
+| The words that explain a drive or phase | `data/octalysis.json` |
+| A check | `src/checks.js`, and add a case to `test/checks.test.js` |
+| The file format | `src/design.schema.json` and `docs/format.md` |
+| What a new MCP server contains | `templates/mcp/` |
+
+`docs/checks.md`, `docs/cards.md` and the Markdown files in `examples/` are generated. After changing data or checks, run `npm run docs`.
+
+## What makes a good check
+
+- **An error** is a contradiction in the file. If anyone could reasonably disagree, it is not an error.
+- **A warning** is a structural problem that a player would run into.
+- **A question** is everything that comes from theory or taste. Phrase it as a question the designer can answer.
+- Every check says where the idea comes from. "This project's own rule" is an honest answer.
+- Every starter with every pair of drives must still come out without errors or warnings. The tests check this.
+
+## Writing about other people's work
+
+- Use your own words. Do not paste text, technique lists or images from Yu-kai Chou's site or books, or from anyone else's. The [notice](NOTICE.md) explains why.
+- Link to a source you have read.
+- Say what the evidence is. A designer's advice and a controlled study are both useful, and they are different things.
+
+## Translations
+
+`README.md` and `README.zh-TW.md` say the same things. If you change one and cannot write the other, mention that in the pull request and someone will help.
+
+Be kind. Criticise designs and code, never people.

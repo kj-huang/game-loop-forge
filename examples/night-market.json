@@ -1,0 +1,73 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Night Market",
+  "kind": "game",
+  "pitch": "You run a food stall in a Taiwanese night market. Over ten turns, build the stall that the whole street queues for.",
+  "players": { "who": "Families and friends who like light strategy", "min": 2, "max": 4 },
+  "session": "One game at the table, 45 minutes",
+  "lasts": 1,
+  "drives": { "creativity": 8, "scarcity": 6, "social": 5 },
+  "resources": [
+    { "id": "turn", "name": "Turns", "kind": "limit", "start": 10, "resets": true, "notes": "The evening. Tracked on a paper lantern dial." },
+    { "id": "recipe", "name": "Recipes in hand", "kind": "spend", "start": 2, "cap": 6, "resets": true },
+    { "id": "coin", "name": "Coins", "kind": "spend", "start": 3, "resets": true },
+    { "id": "dish", "name": "Dishes on the grill", "kind": "progress", "start": 1, "cap": 8, "resets": true },
+    { "id": "fame", "name": "Fame", "kind": "progress", "resets": true }
+  ],
+  "actions": [
+    {
+      "id": "pick-recipe", "name": "Pick a recipe",
+      "does": "Take one recipe from the five on the street, then slide the rest along.",
+      "costs": { "turn": 1 }, "gains": { "recipe": 1 },
+      "choice": "Take the recipe you need, or take the one your neighbour is clearly waiting for.",
+      "feedback": "The gap on the street closes and everyone sees what you took.",
+      "cards": ["limited-moves"]
+    },
+    {
+      "id": "cook", "name": "Put it on the grill",
+      "does": "Pay for the ingredients and place the recipe next to your other dishes.",
+      "costs": { "recipe": 1, "coin": 2 }, "gains": { "dish": 1 },
+      "choice": "Dishes that share a flavour boost each other, but customers get bored of a stall with only one flavour.",
+      "feedback": "Matching flavour symbols join up across the two cards.",
+      "cards": ["combine-tools"]
+    },
+    {
+      "id": "serve", "name": "Serve the queue",
+      "does": "Earn one coin for each dish on your grill.",
+      "gains": { "coin": { "amount": 1, "per": "dish" } },
+      "feedback": "Coins cross the table from the bank to your stall."
+    },
+    {
+      "id": "invite-critic", "name": "Invite a food critic",
+      "does": "Pay a critic to review your stall. Each critic visits only once.",
+      "costs": { "coin": 6 }, "gains": { "fame": 3 },
+      "choice": "Invite the easy critic now, or save for the famous one and hope nobody gets there first.",
+      "feedback": "The critic leaves the street and sits down at your stall for the rest of the game.",
+      "cards": ["small-league"]
+    }
+  ],
+  "loops": [
+    { "id": "one-turn", "name": "One turn", "scale": "moment", "steps": ["pick-recipe", "cook?", "serve", "invite-critic?"], "repeat": 10 },
+    { "id": "one-evening", "name": "One evening", "scale": "session", "steps": ["one-turn"] }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "Each player takes a stall with 1 dish already on it, 2 {recipe} and 3 {coin}. Lay five recipes along the street." },
+    { "id": "turn-order", "type": "turn", "text": "On your turn: {pick-recipe}, then you may {cook}, then {serve}, then you may {invite-critic}. Play passes to the left." },
+    { "id": "grill-space", "type": "limit", "text": "The grill holds 8 dishes. To cook a ninth, first remove one." },
+    { "id": "odd-pairs", "type": "turn", "text": "Two neighbouring dishes that share a flavour pay 1 extra coin when you {serve}.", "from": "combine-tools" },
+    { "id": "locked-critic", "type": "setup", "text": "Place the famous critic face up at the end of the street. She costs 12 coins and is worth 8 {fame}.", "from": "locked-door" },
+    { "id": "counting", "type": "score", "text": "At the end, add 1 {fame} for each different flavour on your grill." },
+    { "id": "last-order", "type": "win", "text": "The evening ends when every player has used 10 {turn}. The most {fame} wins. If players are level, the one with fewer dishes wins." },
+    { "id": "quiet-stall", "type": "care", "text": "The player with the least {fame} takes the first turn in every round, so nobody is shut out early." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The box shows the famous critic and the lit street, and people want to sit down.", "cards": ["locked-door"] },
+    "onboarding": { "goal": "By the end of turn two, everyone has cooked something and been paid for it.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "Players start to watch each other's grills and pick recipes to deny them.", "cards": ["many-routes"] },
+    "endgame": { "goal": "After a few games, the group invents its own recipes.", "cards": ["player-made"] }
+  },
+  "accept": [
+    { "check": "missing-scale", "because": "Each evening stands alone. The long game is the group getting better at reading each other." }
+  ]
+}

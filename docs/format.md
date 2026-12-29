@@ -1,0 +1,144 @@
+# The design file
+
+One JSON file holds one design. The [schema](../src/design.schema.json) is the exact definition, and editors such as VS Code will complete field names if you point `$schema` at it.
+
+Every resource, action, loop, rule and card has an `id`. Ids use lower-case letters, digits and hyphens. Resources, actions, loops and rules share one set of ids, and cards have their own. Everything except a rule also has a `name`, which is what people read.
+
+## The top level
+
+| Field | | |
+| --- | --- | --- |
+| `format` | required | Always `1`. |
+| `title` | required | What the game is called. |
+| `kind` | required | `game`, or `product` for something useful that borrows from games. |
+| `pitch` | required | Who the player is, what they do, and why they care. |
+| `resources`, `actions`, `loops`, `rules` | required | See below. |
+| `players` | | `who` it is for, `min` and `max` players, and `minors`: `true` when children or teenagers are likely to play. |
+| `session` | | What one sitting looks like, in words. |
+| `lasts` | | How many sessions the whole game should last. The simulation plays this many. Default 30. |
+| `drives` | | How strongly each Core Drive should pull, from 0 to 10. See below. |
+| `journey` | | What carries the player through each phase. |
+| `ownCards` | | Mechanic cards you wrote yourself. |
+| `accept` | | Checks you have read and decided against. |
+
+## Resources
+
+Everything the rules count: coins, health, cards, turns, trust.
+
+```json
+{ "id": "coin", "name": "Coins", "kind": "spend", "start": 3, "cap": 20 }
+```
+
+- `kind` is one of:
+  - `spend`: earned in order to be used up
+  - `progress`: meant to pile up, such as score or level
+  - `limit`: caps how much you can do, such as energy, turns or health
+  - `money`: real money
+- `start` is the amount at the very beginning. Default 0.
+- `cap` is the most a player can hold.
+- `resets` is `true` when it returns to `start` at the beginning of every session.
+- `notes` is for you. The forge ignores it.
+
+## Actions
+
+What the player does. Think of verbs.
+
+```json
+{
+  "id": "serve", "name": "Serve the queue",
+  "does": "Earn one coin for each dish on your grill.",
+  "costs": { "turn": 1 },
+  "gains": { "coin": { "amount": 1, "per": "dish" } },
+  "choice": "Serve now, or cook one more dish first.",
+  "feedback": "Coins cross the table to your stall."
+}
+```
+
+- `does` is what happens, in one plain sentence.
+- `needs` are amounts the player must have. They are not used up.
+- `costs` are used up. An amount is a number, or `amount` with `per` to multiply it by how much of another resource the player holds.
+- `gains` are received. An amount can also be a range such as `[1, 6]`, or have a `chance` from 0 to 1.
+- `risk` is what can go wrong: a `chance`, and what you `lose`. For example `{ "chance": 0.2, "lose": { "health": 1 } }`.
+- `choice` is the trade-off the player weighs. Leave it out if there is none.
+- `feedback` is what the player sees, hears or feels straight away.
+- `cards` lists ids of [mechanic cards](cards.md) this action uses.
+
+## Loops
+
+The order in which things repeat. A step is the id of an action or of another loop.
+
+```json
+{ "id": "one-turn", "name": "One turn", "scale": "moment", "steps": ["pick-recipe", "cook?", "serve"], "repeat": 10 }
+```
+
+- `scale` is `moment` (seconds to minutes), `session` (one sitting) or `long` (days to months).
+- `steps` run in order. A step the player cannot afford ends the round. Add `?` to a step to skip it instead.
+- `repeat` is how many times the loop goes round each time it starts. Default 1.
+
+## Rules
+
+Write rules the way you would read them aloud. `{id}` points at a resource or an action, so renaming something never leaves a rule behind.
+
+```json
+{ "id": "finish", "type": "win", "text": "You win when {fame} reaches 20.", "when": { "fame": 20 } }
+```
+
+- `text` is the rule itself.
+- `type` is one of `setup`, `turn` (order of play), `limit` (what you may not do), `score`, `win`, `lose`, `end` or `care` (protects the player).
+- `when` lets the simulation recognise the end. A number means "at least". For "at most", use `atMost`: `{ "health": { "atMost": 0 } }`.
+- `ends` is `session` or `game`. Default `game`.
+- `from` is the card a rule came from.
+
+## Drives
+
+The eight ids are `meaning`, `accomplishment`, `creativity`, `ownership`, `social`, `scarcity`, `unpredictability` and `avoidance`. [What they mean](theory.md#why-people-play-the-core-drives).
+
+```json
+"drives": { "creativity": 8, "social": 5 }
+```
+
+Give a number only to the ones you are aiming for.
+
+## Journey
+
+Four phases: `discovery`, `onboarding`, `scaffolding` and `endgame`. Each can have a `goal` in your own words and `cards`.
+
+```json
+"journey": { "onboarding": { "goal": "Serve one happy customer within two minutes.", "cards": ["first-win"] } }
+```
+
+## Cards of your own
+
+A card you write travels with the design, so the file works anywhere.
+
+```json
+"ownCards": [
+  {
+    "id": "house-special", "name": "House special",
+    "drive": "ownership", "also": ["social"], "phases": ["scaffolding"],
+    "what": "Each player makes one thing that everyone else can use.",
+    "ruleType": "turn",
+    "rule": "Once per game, name one card. Other players say your name for it when they use it."
+  }
+]
+```
+
+- `what` is the mechanic in one sentence.
+- `drive` is the Core Drive it leans on most, and `also` lists others it touches.
+- `phases` says when in the journey it works.
+- `ruleType` is `setup`, `turn`, `limit`, `score` or `care`, and `rule` is a first version of the rule. A card does not know which design it will land in, so its rule cannot use `{id}`.
+- `pressure` is `true` when it works by making people afraid to stop.
+
+A card with the id of a built-in card replaces that card in this design.
+
+## Accepting a check
+
+```json
+"accept": [{ "check": "silent-action", "on": "walk", "because": "The silence is the point." }]
+```
+
+- `check` is the id shown after the finding.
+- `on` limits it to one id. Leave it out to accept the check everywhere.
+- `because` is for whoever reads this next, including you.
+
+Errors cannot be accepted. When an accepted check no longer applies, the forge tells you so you can delete the entry.

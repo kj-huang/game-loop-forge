@@ -1,0 +1,142 @@
+# Game Loop Forge
+
+[English](README.md) | 繁體中文
+
+從「玩家為什麼想玩」出發，設計遊戲的規則與循環，並在動手製作之前先檢查、先模擬。
+
+![操作介面：左邊填寫需求，右邊是設計裡三層相套的循環](docs/playground.png)
+
+選一個起始循環，再選最多三個讓人想玩的理由，工具就會寫出第一版可以運作的規則，並列出哪裡自相矛盾、哪裡會卡住，以及哪些事只有你能決定。
+
+> 這些「理由」來自周郁凱（Yu-kai Chou）[八角框架（Octalysis Framework）](https://yukaichou.com/)的八大核心驅動力。本專案不是八角框架的官方專案，也未經周郁凱審閱。他的網站註明，將框架用於商業用途需要取得授權。如果要用在收費的工作上，請先閱讀 [NOTICE.md](NOTICE.md)。
+
+## 試試看
+
+需要 [Node.js](https://nodejs.org) 22.13 以上版本，不必安裝其他套件。
+
+```bash
+npm start
+```
+
+打開畫面上顯示的網址就能使用。在你存成檔案之前，設計只會留在你的瀏覽器裡。
+
+習慣用終端機的話，下面的指令會問你幾個問題，然後產生設計檔：
+
+```bash
+node bin/forge.js new my-game.json
+```
+
+```bash
+node bin/forge.js check my-game.json
+```
+
+`play` 會模擬遊玩過程，`report` 會把設計輸出成 Markdown 文件。直接執行 `node bin/forge.js` 可以看到所有指令。
+
+目前操作介面和指令的輸出都是英文，你的設計內容則可以用中文寫。
+
+## 它能找出什麼問題
+
+範例 [Lantern Keepers](examples/lantern-keepers.md) 是一款提燈走進濃霧的遊戲。第一版的玩家最多只能帶 40 個餘燼，點亮最後一戶人家卻要花 44 個。每條規則單獨看都很合理，但模擬 200 次之後，工具回報：
+
+```text
+warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 sessions.
+```
+
+也就是說，沒有人贏得了。調高攜帶上限、降低花費之後，一般玩家大約在第 22 次遊玩時獲勝。
+
+檢查結果分成三種：
+
+| | 意思 |
+| --- | --- |
+| **error（錯誤）** | 設計自相矛盾。 |
+| **warning（警告）** | 照現在的寫法，很可能行不通。 |
+| **question（提問）** | 理論上值得再想一下。「我是故意的」也是很好的答案。 |
+
+警告和提問都可以選擇接受，並寫下理由，理由會跟著設計檔一起保存。[所有檢查項目與出處](docs/checks.md)（英文）。
+
+這裡沒有「好玩分數」。工具能找出設計的漏洞，但好不好玩，只有真的找人來玩才知道。
+
+## 設計檔的樣子
+
+一個設計就是一個 JSON 檔。`resources` 是規則會計算的東西，`actions` 是玩家做的事，`loops` 是這些事重複的順序。
+
+```json
+{
+  "resources": [
+    { "id": "light", "name": "燈火", "kind": "limit", "start": 10, "resets": true },
+    { "id": "ember", "name": "餘燼", "kind": "spend" }
+  ],
+  "actions": [
+    {
+      "id": "walk", "name": "往前走",
+      "does": "往霧裡走一步，撿起地上的餘燼。",
+      "costs": { "light": 1 }, "gains": { "ember": [0, 2] },
+      "choice": "循著左邊的聲音走，還是朝右邊的微光走。"
+    }
+  ],
+  "loops": [
+    { "id": "steps", "name": "一步一步", "scale": "moment", "steps": ["walk"], "repeat": 7 }
+  ]
+}
+```
+
+- [格式的每個欄位](docs/format.md)（英文）
+- [機制卡](docs/cards.md)：常見的遊戲機制，每張都附一條可以直接修改的規則（英文）
+- 完整範例：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[閱讀 App](examples/slow-reader.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
+
+## 打造你自己的 MCP 伺服器
+
+這個部分不一定要用。[MCP](https://modelcontextprotocol.io) 可以讓 Claude、Cursor、VS Code 等 AI 應用程式使用你電腦上的工具。只要一個指令，就能建立屬於你自己的伺服器：
+
+```bash
+node bin/forge.js mcp ../my-forge
+```
+
+接著在新資料夾裡執行：
+
+```bash
+npm install
+```
+
+```bash
+npm run try
+```
+
+資料夾裡有中文說明，要貼到 AI 應用程式的設定也已經填好你電腦上的路徑。接好之後，直接說「幫我設計一款經營夜市的合作卡牌遊戲」，AI 就會和你一起產生、檢查並模擬設計。
+
+不必改動工具本身，就能把伺服器變成你要的樣子：
+
+| 想新增 | 怎麼做 |
+| --- | --- |
+| 起始循環 | 把任何一個完成的設計檔放進 `my-starters/` |
+| 機制卡 | 寫進 `my-cards.json` |
+| 工具 | 寫在 `my-tools.js`，裡面已經有一個能用的範例 |
+
+伺服器只在你的電腦上執行，本身不會連上網路，也只會寫入自己的 `designs/` 資料夾。工具回傳的內容會交給你所連接的 AI 應用程式。
+
+## 八大核心驅動力
+
+括號裡是設計檔使用的代號。
+
+| | 核心驅動力 | 英文名稱與代號 |
+| --- | --- | --- |
+| 1 | 重大使命與呼召 | Epic Meaning & Calling（`meaning`） |
+| 2 | 發展與成就 | Development & Accomplishment（`accomplishment`） |
+| 3 | 賦予創造力與回饋 | Empowerment of Creativity & Feedback（`creativity`） |
+| 4 | 所有權與占有欲 | Ownership & Possession（`ownership`） |
+| 5 | 社會影響力與同理心 | Social Influence & Relatedness（`social`） |
+| 6 | 稀缺性與迫切 | Scarcity & Impatience（`scarcity`） |
+| 7 | 不確定性與好奇心 | Unpredictability & Curiosity（`unpredictability`） |
+| 8 | 損失與避免 | Loss & Avoidance（`avoidance`） |
+
+中文名稱參考台灣常見的譯法，不是官方譯名，以英文為準。想深入了解，可以讀周郁凱的《遊戲化實戰全書》。
+
+## 理論依據
+
+核心驅動力用來說明動機。循環與經濟的檢查則來自其他研究與著作，包括 Adams 與 Dormans 談遊戲經濟、Daniel Cook 談循環、Salen 與 Zimmerman 談規則。學界目前仍認為八角框架缺少實證驗證，所以這個工具只用它來提問，不用它來打分數。[出處、限制，以及哪些是本專案自己的判斷](docs/theory.md)（英文）。
+
+## 參與貢獻
+
+歡迎新增檢查項目、機制卡、起始循環和翻譯，作法請見 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
+
+本專案的程式碼與文字採用 [MIT 授權](LICENSE)。這份授權不包含八角框架本身，詳見 [NOTICE.md](NOTICE.md)。

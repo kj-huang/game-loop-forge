@@ -1,0 +1,348 @@
+[
+  {
+    "id": "gather-craft-upgrade", "name": "Gather, craft, upgrade", "kind": "game",
+    "goodFor": "Survival, crafting and base-building games",
+    "design": {
+      "session": "One day outside, 20 to 30 minutes",
+      "resources": [
+        { "id": "energy", "name": "Energy", "kind": "limit", "start": 10, "cap": 10, "resets": true },
+        { "id": "material", "name": "Material", "kind": "spend", "cap": 150 },
+        { "id": "gear", "name": "Gear", "kind": "spend", "cap": 6 },
+        { "id": "relic", "name": "Relics", "kind": "spend" },
+        { "id": "base-level", "name": "Base level", "kind": "progress", "start": 1 }
+      ],
+      "actions": [
+        { "id": "gather", "name": "Gather", "does": "Collect material from one spot on the map.",
+          "costs": { "energy": 1 }, "gains": { "material": { "amount": [1, 3], "per": "base-level" } }, "risk": { "chance": 0.1, "lose": { "material": 2 } },
+          "choice": "Near spots are safe and thin. Far spots are rich, and a bad roll costs you part of the haul.",
+          "feedback": "The spot empties and the pack visibly fills up.", "cards": ["hidden-map"] },
+        { "id": "craft", "name": "Craft gear", "does": "Turn material into one piece of gear.",
+          "costs": { "material": { "amount": 5, "per": "base-level" } }, "gains": { "gear": 1 },
+          "choice": "Material spent on gear is material the base does not get.",
+          "feedback": "The new piece appears on the workbench." },
+        { "id": "explore", "name": "Explore a ruin", "does": "Use gear to enter a ruin and look for a relic.",
+          "costs": { "energy": 3, "gear": 1 }, "gains": { "relic": { "amount": 1, "chance": 0.6 } },
+          "choice": "Go in today with one piece of gear, or gather more and go in tomorrow.",
+          "feedback": "The door opens and shows what was inside, or the empty room.", "cards": ["rare-find"] },
+        { "id": "upgrade-base", "name": "Upgrade the base", "does": "Build the next part of the base.",
+          "costs": { "material": { "amount": 9, "per": "base-level" }, "relic": 1 }, "gains": { "base-level": 1 },
+          "choice": "Pick which of two parts to build next. The other stays locked until the next level.",
+          "feedback": "The base changes shape and a new room lights up.", "cards": ["home-base", "new-verb"] }
+      ],
+      "loops": [
+        { "id": "forage", "name": "Forage", "scale": "moment", "steps": ["gather"], "repeat": 7 },
+        { "id": "day-out", "name": "A day outside", "scale": "session", "steps": ["forage", "craft?", "explore?"] },
+        { "id": "build-up", "name": "Build up the base", "scale": "long", "steps": ["upgrade-base"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Start with full {energy}, an empty pack and a base at level 1." },
+        { "id": "day", "type": "turn", "text": "A day lasts until {energy} runs out. Then the player goes home." },
+        { "id": "pack", "type": "limit", "text": "The pack holds 150 {material} and 6 {gear}. Anything over that is left behind." },
+        { "id": "finish", "type": "win", "text": "The base is finished when {base-level} reaches 8.", "when": { "base-level": 8 } },
+        { "id": "rest", "type": "care", "text": "The game saves at the end of every day and suggests a break." }
+      ]
+    }
+  },
+  {
+    "id": "fight-loot-grow", "name": "Fight, loot, grow", "kind": "game",
+    "goodFor": "Roguelites, action RPGs and dungeon crawlers",
+    "design": {
+      "session": "One run, 15 to 25 minutes",
+      "resources": [
+        { "id": "health", "name": "Health", "kind": "limit", "start": 10, "cap": 10, "resets": true },
+        { "id": "depth", "name": "Depth", "kind": "progress", "resets": true },
+        { "id": "gold", "name": "Gold", "kind": "spend" },
+        { "id": "power", "name": "Power", "kind": "progress", "start": 1 },
+        { "id": "seal", "name": "Seals broken", "kind": "progress" }
+      ],
+      "actions": [
+        { "id": "fight", "name": "Fight a room", "does": "Clear the next room and take what is in it.",
+          "gains": { "gold": [1, 4], "depth": 1 }, "risk": { "chance": 0.4, "lose": { "health": 3 } },
+          "choice": "Take the marked room for better loot, or the plain one to protect your health.",
+          "feedback": "Enemies react to every hit and the loot drops where they fell.", "cards": ["push-your-luck"] },
+        { "id": "patch-up", "name": "Patch up", "does": "Pay a camp to restore health in the middle of a run.",
+          "costs": { "gold": 3 }, "gains": { "health": 3 },
+          "choice": "Gold spent here keeps this run alive and slows down every later one.",
+          "feedback": "The health bar refills and the music calms down." },
+        { "id": "guardian", "name": "Face the guardian", "does": "Fight the guardian at the bottom of the run.",
+          "needs": { "depth": 6, "power": 3 }, "gains": { "seal": 1, "gold": 5 }, "risk": { "chance": 0.5, "lose": { "health": 6 } },
+          "choice": "Face it now, or leave with your gold and come back stronger.",
+          "feedback": "The seal cracks and the whole dungeon shakes.", "cards": ["big-test"] },
+        { "id": "train", "name": "Train", "does": "Spend gold at home on one lasting ability.",
+          "costs": { "gold": { "amount": 6, "per": "power" } }, "gains": { "power": 1 },
+          "choice": "Choose one of three abilities. Each one suits a different way of fighting.",
+          "feedback": "The ability plays once so that you can see what it does.", "cards": ["new-verb", "many-routes"] }
+      ],
+      "loops": [
+        { "id": "rooms", "name": "Room by room", "scale": "moment", "steps": ["fight", "patch-up?"], "repeat": 7 },
+        { "id": "run", "name": "One run", "scale": "session", "steps": ["rooms", "guardian?"] },
+        { "id": "grow", "name": "Grow between runs", "scale": "long", "steps": ["train"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Every run starts at the entrance with full {health}." },
+        { "id": "turns", "type": "turn", "text": "Choose one of two rooms, then {fight}. Between rooms you may {patch-up}." },
+        { "id": "run-over", "type": "lose", "text": "The run ends when {health} reaches 0. You keep your {gold} and {power}.", "when": { "health": { "atMost": 0 } }, "ends": "session" },
+        { "id": "finish", "type": "win", "text": "Break three seals to win: {seal} reaches 3.", "when": { "seal": 3 } },
+        { "id": "leave", "type": "care", "text": "The player can leave after any room and continue the run later." }
+      ]
+    }
+  },
+  {
+    "id": "plant-wait-harvest", "name": "Plant, wait, harvest", "kind": "game",
+    "goodFor": "Farming, idle and cosy management games",
+    "design": {
+      "session": "A short visit, 5 to 10 minutes",
+      "resources": [
+        { "id": "seed", "name": "Seeds", "kind": "spend", "start": 4 },
+        { "id": "sprout", "name": "Growing plants", "kind": "spend", "cap": 12 },
+        { "id": "crop", "name": "Crops", "kind": "spend", "cap": 40 },
+        { "id": "coin", "name": "Coins", "kind": "spend", "start": 2 },
+        { "id": "daylight", "name": "Daylight", "kind": "limit", "start": 16, "resets": true },
+        { "id": "garden", "name": "Garden size", "kind": "progress", "start": 1 }
+      ],
+      "actions": [
+        { "id": "harvest", "name": "Harvest", "does": "Pick one plant that has finished growing.",
+          "costs": { "sprout": 1, "daylight": 1 }, "gains": { "crop": [1, 3] },
+          "choice": "Pick it today, or leave it one more day for a chance at a bigger one.",
+          "feedback": "The plant pops out of the ground and lands in the basket.", "cards": ["random-reward"] },
+        { "id": "sell", "name": "Sell crops", "does": "Sell two crops at the stall.",
+          "costs": { "crop": 2, "daylight": 1 }, "gains": { "coin": 3 },
+          "choice": "Two buyers want different crops today, and only one of them pays more.",
+          "feedback": "Coins drop into the jar and the buyer says what they will cook." },
+        { "id": "buy-seed", "name": "Buy seeds", "does": "Buy a packet of seeds.",
+          "costs": { "coin": 2 }, "gains": { "seed": 2 },
+          "choice": "Buy the reliable seed or the unknown one on the top shelf.",
+          "feedback": "The packet shows a drawing of what might grow." },
+        { "id": "plant", "name": "Plant", "does": "Put one seed in the ground. It is ready next visit.",
+          "costs": { "seed": 1, "daylight": 1 }, "gains": { "sprout": 1 },
+          "choice": "Neighbouring plants help or hinder each other, so the position matters.",
+          "feedback": "The soil closes and a small marker appears.", "cards": ["combine-tools"] },
+        { "id": "expand", "name": "Expand the garden", "does": "Clear a new patch and choose what it is for.",
+          "costs": { "coin": { "amount": 3, "per": "garden" } }, "gains": { "garden": 1 },
+          "choice": "Use the new patch for more plants, or for a pond that changes what can grow.",
+          "feedback": "The fence moves outwards.", "cards": ["home-base", "caretaker"] }
+      ],
+      "loops": [
+        { "id": "picking", "name": "Pick what is ready", "scale": "moment", "steps": ["harvest"], "repeat": 5 },
+        { "id": "selling", "name": "Sell at the stall", "scale": "moment", "steps": ["sell"], "repeat": 4 },
+        { "id": "planting", "name": "Fill the beds", "scale": "moment", "steps": ["plant"], "repeat": 5 },
+        { "id": "visit", "name": "One visit", "scale": "session", "steps": ["picking?", "selling?", "buy-seed?", "buy-seed?", "planting?"] },
+        { "id": "grow-garden", "name": "Grow the garden", "scale": "long", "steps": ["expand"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Start with 4 {seed}, 2 {coin} and one small patch." },
+        { "id": "visit-order", "type": "turn", "text": "In each visit, {harvest} first, then trade, then {plant}. The visit is over when {daylight} runs out." },
+        { "id": "beds", "type": "limit", "text": "At most 12 {sprout} can grow at the same time." },
+        { "id": "finish", "type": "win", "text": "The valley festival comes to your garden when {garden} reaches 7. You can keep playing afterwards.", "when": { "garden": 7 } },
+        { "id": "no-rot", "type": "care", "text": "Nothing dies while the player is away. A visit ends with a clear goodnight." }
+      ]
+    }
+  },
+  {
+    "id": "draft-play-score", "name": "Draft, play, score", "kind": "game",
+    "goodFor": "Card games and engine-building board games",
+    "design": {
+      "session": "One full game at a table, 45 minutes",
+      "lasts": 1,
+      "players": { "min": 2, "max": 4 },
+      "resources": [
+        { "id": "turn", "name": "Turns left", "kind": "limit", "start": 10, "resets": true },
+        { "id": "card", "name": "Cards in hand", "kind": "spend", "start": 2, "cap": 7, "resets": true },
+        { "id": "coin", "name": "Coins", "kind": "spend", "start": 3, "resets": true },
+        { "id": "stall", "name": "Cards in play", "kind": "progress", "start": 1, "resets": true },
+        { "id": "point", "name": "Points", "kind": "progress", "resets": true }
+      ],
+      "actions": [
+        { "id": "draft", "name": "Draft", "does": "Take one card from the row and pass on the rest.",
+          "costs": { "turn": 1 }, "gains": { "card": 1 },
+          "choice": "Take what helps you, or take what the next player needs.",
+          "feedback": "Everyone sees which card has gone.", "cards": ["limited-moves"] },
+        { "id": "play-card", "name": "Play a card", "does": "Pay for a card and add it to your row.",
+          "costs": { "card": 1, "coin": 2 }, "gains": { "stall": 1 },
+          "choice": "Build income early or points late.",
+          "feedback": "The row grows and its symbols line up.", "cards": ["combine-tools"] },
+        { "id": "collect", "name": "Collect income", "does": "Receive one coin for each card in play.",
+          "gains": { "coin": { "amount": 1, "per": "stall" } },
+          "feedback": "Coins move from the bank to your side of the table." },
+        { "id": "score", "name": "Claim a goal", "does": "Trade coins for a scoring tile that only one player can own.",
+          "costs": { "coin": 6 }, "gains": { "point": 3 },
+          "choice": "Claim now for safe points, or keep the coins for a bigger tile that someone else may take.",
+          "feedback": "The tile leaves the middle for good." }
+      ],
+      "loops": [
+        { "id": "one-turn", "name": "One turn", "scale": "moment", "steps": ["draft", "play-card?", "collect", "score?"], "repeat": 10 },
+        { "id": "one-game", "name": "One game", "scale": "session", "steps": ["one-turn"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Deal 2 {card} and 3 {coin} to each player. Lay out a row of five cards." },
+        { "id": "order", "type": "turn", "text": "On your turn: {draft}, then you may {play-card}, then {collect}, then you may {score}. Play passes to the left." },
+        { "id": "hand", "type": "limit", "text": "No more than 7 {card} in hand." },
+        { "id": "scoring", "type": "score", "text": "Each scoring tile is worth its printed {point}. Each card in play is worth 1." },
+        { "id": "finish", "type": "win", "text": "After everyone has taken 10 turns, the player with the most {point} wins. On a tie, fewer cards in play wins." },
+        { "id": "behind", "type": "care", "text": "The player with the fewest {point} drafts first each round." }
+      ],
+      "accept": [
+        { "check": "missing-scale", "because": "Each game stands alone. The long game is getting better at it." }
+      ]
+    }
+  },
+  {
+    "id": "explore-learn-open", "name": "Explore, learn, open", "kind": "game",
+    "goodFor": "Adventures, mysteries and puzzle games",
+    "design": {
+      "session": "One chapter, 30 minutes",
+      "resources": [
+        { "id": "lamp-oil", "name": "Lamp oil", "kind": "limit", "start": 8, "resets": true },
+        { "id": "clue", "name": "Clues", "kind": "spend" },
+        { "id": "insight", "name": "Insights", "kind": "progress" },
+        { "id": "place", "name": "Places opened", "kind": "progress", "start": 1, "cap": 4 }
+      ],
+      "actions": [
+        { "id": "look", "name": "Look around", "does": "Search one spot for a clue.",
+          "costs": { "lamp-oil": 1 }, "gains": { "clue": { "amount": 1, "chance": 0.35, "per": "place" } },
+          "choice": "Search this room thoroughly, or save the oil for the next one.",
+          "feedback": "The spot lights up and anything new is drawn in the notebook.", "cards": ["hidden-map"] },
+        { "id": "connect", "name": "Connect clues", "does": "Lay clues side by side and say what they mean together.",
+          "costs": { "clue": 5 }, "gains": { "insight": 1 },
+          "choice": "Clues can be combined in more than one way, and each theory points to a different place.",
+          "feedback": "A line is drawn between the clues and the character reacts.", "cards": ["combine-tools"] },
+        { "id": "open-place", "name": "Open a place", "does": "Use what you understood to get somewhere new.",
+          "costs": { "clue": 2 }, "needs": { "insight": 1 }, "gains": { "place": 1 },
+          "choice": "Two doors fit the theory. Going through one changes what is behind the other.",
+          "feedback": "The door opens on a view you had only heard about.", "cards": ["locked-door"] }
+      ],
+      "loops": [
+        { "id": "search", "name": "Search a room", "scale": "moment", "steps": ["look"], "repeat": 6 },
+        { "id": "chapter", "name": "One chapter", "scale": "session", "steps": ["search", "connect?", "open-place?"] },
+        { "id": "mystery", "name": "The whole mystery", "scale": "long", "steps": ["connect"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Start in one open {place} with a full lamp and one question." },
+        { "id": "chapter-order", "type": "turn", "text": "Each {look} burns one {lamp-oil}. When the lamp goes out, the chapter closes." },
+        { "id": "fair-clues", "type": "limit", "text": "Every {insight} can be reached with clues the player has already been shown." },
+        { "id": "finish", "type": "win", "text": "The mystery is solved at 10 {insight}.", "when": { "insight": 10 } },
+        { "id": "recap", "type": "care", "text": "Every chapter ends with a short recap, and the next one opens with it." }
+      ]
+    }
+  },
+  {
+    "id": "talk-vote-reveal", "name": "Talk, vote, reveal", "kind": "game",
+    "goodFor": "Social deduction and party games",
+    "design": {
+      "session": "One game with friends, 20 minutes",
+      "lasts": 1,
+      "players": { "min": 5, "max": 10 },
+      "resources": [
+        { "id": "round", "name": "Rounds left", "kind": "limit", "start": 5, "resets": true },
+        { "id": "hint", "name": "Hints", "kind": "spend", "resets": true },
+        { "id": "found", "name": "Impostors found", "kind": "progress", "resets": true }
+      ],
+      "actions": [
+        { "id": "talk", "name": "Talk", "does": "Everyone answers one question. Impostors have to make their answer up.",
+          "costs": { "round": 1 }, "gains": { "hint": [0, 2] },
+          "choice": "Say enough to be trusted, but not so much that impostors can copy you.",
+          "feedback": "Faces, pauses and laughter around the table.", "cards": ["team-goal"] },
+        { "id": "vote", "name": "Vote", "does": "Point at one person at the same moment.",
+          "costs": { "hint": 1 }, "gains": { "found": { "amount": 1, "chance": 0.45 } },
+          "choice": "Follow the crowd, or stand by what you noticed and be noticed for it.",
+          "feedback": "Every finger is visible at once and the role card is turned over.", "cards": ["random-reward"] }
+      ],
+      "loops": [
+        { "id": "one-round", "name": "One round", "scale": "moment", "steps": ["talk", "vote?"], "repeat": 5 },
+        { "id": "one-game", "name": "One game", "scale": "session", "steps": ["one-round"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Deal one hidden role to each player. Two of them are impostors." },
+        { "id": "order", "type": "turn", "text": "Each round everyone does {talk}, and then the group may {vote}." },
+        { "id": "secret-role", "type": "limit", "text": "Nobody may show their role card before the reveal." },
+        { "id": "crew-wins", "type": "win", "text": "The group wins when {found} reaches 2.", "when": { "found": 2 }, "ends": "session" },
+        { "id": "impostors-win", "type": "lose", "text": "The impostors win when {round} reaches 0.", "when": { "round": { "atMost": 0 } }, "ends": "session" },
+        { "id": "stay-in", "type": "care", "text": "Players who are voted out keep a small job, so nobody sits and waits." }
+      ],
+      "accept": [
+        { "check": "missing-scale", "because": "A party game is over when the evening is over." },
+        { "check": "open-loop", "because": "What changes from round to round is what people know about each other, and that is not counted." }
+      ]
+    }
+  },
+  {
+    "id": "practise-prove-advance", "name": "Practise, prove, advance", "kind": "product",
+    "goodFor": "Learning, training and habit products",
+    "design": {
+      "session": "One focused sitting, 10 minutes",
+      "resources": [
+        { "id": "focus", "name": "Focus", "kind": "limit", "start": 6, "resets": true },
+        { "id": "practice", "name": "Practice points", "kind": "spend" },
+        { "id": "skill", "name": "Skill level", "kind": "progress", "start": 1 },
+        { "id": "topic", "name": "Topics open", "kind": "progress", "start": 1 }
+      ],
+      "actions": [
+        { "id": "practise", "name": "Practise", "does": "Do one short exercise at the edge of what you can do.",
+          "costs": { "focus": 1 }, "gains": { "practice": { "amount": [1, 2], "per": "skill" } },
+          "choice": "Review something shaky, or try something new.",
+          "feedback": "The answer is explained at once, whether it was right or wrong.", "cards": ["rising-challenge"] },
+        { "id": "prove", "name": "Prove it", "does": "Use the skill in one realistic task.",
+          "costs": { "practice": { "amount": 12, "per": "skill" }, "focus": 1 }, "gains": { "skill": 1 },
+          "choice": "Take the task now, or practise more and aim for a cleaner result.",
+          "feedback": "You see your own result next to your first attempt.", "cards": ["big-test", "visible-progress"] },
+        { "id": "choose-topic", "name": "Choose the next topic", "does": "Decide what to learn next and why.",
+          "needs": { "skill": 2 }, "costs": { "practice": { "amount": 4, "per": "topic" } }, "gains": { "topic": 1 },
+          "choice": "Go deeper in one topic, or open a second one.",
+          "feedback": "The map of topics redraws around the choice.", "cards": ["many-routes"] }
+      ],
+      "loops": [
+        { "id": "drill", "name": "Short practice", "scale": "moment", "steps": ["practise"], "repeat": 5 },
+        { "id": "sitting", "name": "One sitting", "scale": "session", "steps": ["drill", "prove?"] },
+        { "id": "path", "name": "The learning path", "scale": "long", "steps": ["choose-topic"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Ask what the person wants to be able to do. Start them at {skill} level 1 in one topic." },
+        { "id": "order", "type": "turn", "text": "A sitting is up to 6 {focus}: {practise} first, then {prove} when ready." },
+        { "id": "finish", "type": "end", "text": "At {skill} level 6 the product says so, and offers to stop or pick a new goal.", "when": { "skill": 6 } },
+        { "id": "stop", "type": "care", "text": "When {focus} is used up, the day is done. There is nothing more to earn until tomorrow, and missed days cost nothing." }
+      ]
+    }
+  },
+  {
+    "id": "contribute-thank-belong", "name": "Contribute, thank, belong", "kind": "product",
+    "goodFor": "Communities, knowledge bases and team tools",
+    "design": {
+      "session": "A short visit, 5 to 15 minutes",
+      "resources": [
+        { "id": "attention", "name": "Attention", "kind": "limit", "start": 5, "resets": true },
+        { "id": "help-given", "name": "Help given", "kind": "spend" },
+        { "id": "thanks", "name": "Thanks", "kind": "spend" },
+        { "id": "trust", "name": "Trust", "kind": "progress" }
+      ],
+      "actions": [
+        { "id": "help", "name": "Help someone", "does": "Answer a question or improve something another person made.",
+          "costs": { "attention": 1 }, "gains": { "help-given": { "amount": 1, "chance": 0.8 } },
+          "choice": "Take the quick question, or the hard one nobody has touched.",
+          "feedback": "The other person is told, and you see when they read it.", "cards": ["shared-total"] },
+        { "id": "get-thanked", "name": "Get thanked", "does": "The person you helped says what it changed for them.",
+          "costs": { "help-given": 1 }, "gains": { "thanks": 1 },
+          "feedback": "Their own words arrive, with their name.", "cards": ["show-and-tell"] },
+        { "id": "take-role", "name": "Take on a role", "does": "Receive a new responsibility the group agreed to give you.",
+          "costs": { "thanks": 8 }, "gains": { "trust": 1 },
+          "choice": "Choose the role: welcome newcomers, look after a topic, or run an event.",
+          "feedback": "The group sees the new role and what it can do.", "cards": ["new-verb"] },
+        { "id": "shape", "name": "Shape the place", "does": "Propose a change to how the community works.",
+          "needs": { "trust": 1 }, "costs": { "attention": 1 }, "gains": { "help-given": 1 },
+          "choice": "Spend your attention on one person's question, or on something that helps everyone.",
+          "feedback": "The proposal gets answers, and accepted ones carry your name.", "cards": ["leave-a-mark"] }
+      ],
+      "loops": [
+        { "id": "helping", "name": "Help and hear back", "scale": "moment", "steps": ["help", "get-thanked?"], "repeat": 3 },
+        { "id": "visit", "name": "One visit", "scale": "session", "steps": ["helping", "shape?"] },
+        { "id": "belong", "name": "Earn a role", "scale": "long", "steps": ["take-role"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "A new member is shown one question they can probably answer." },
+        { "id": "order", "type": "turn", "text": "{help} comes first. {get-thanked} depends on another person and cannot be asked for." },
+        { "id": "no-farming", "type": "limit", "text": "{thanks} from the same person counts once a week." },
+        { "id": "settled", "type": "end", "text": "At 5 {trust} there is no higher rank. From there on, influence comes from what a member proposes.", "when": { "trust": 5 } },
+        { "id": "quiet", "type": "care", "text": "Notify members only when a person replies to them. Nobody loses {trust} for being away." }
+      ]
+    }
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "house-special",
+    "name": "House special",
+    "drive": "ownership",
+    "also": ["social"],
+    "phases": ["scaffolding"],
+    "what": "Each player makes one thing with their name on it that everyone else can use.",
+    "ruleType": "turn",
+    "rule": "Once per game, name one card. Whenever another player uses it, they say your name for it."
+  }
+]

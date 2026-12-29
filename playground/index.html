@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Game loop forge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pick a starter loop and the reasons people should play. Get a set of rules that already runs, and see where it breaks.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%23c4381f' stroke-width='5'/><circle cx='25' cy='9' r='5' fill='%23191414'/></svg>">
+<link rel="stylesheet" href="style.css">
+
+<header class="band forge">
+  <div class="wrap split">
+    <form id="brief">
+      <h1>Game loop forge</h1>
+      <p>Pick a loop and the reasons people should play. You get rules that already run, and a list of what to fix.</p>
+      <label for="title">Name</label>
+      <input id="title" autocomplete="off" maxlength="80">
+      <label for="starter">Starter loop</label>
+      <select id="starter"></select>
+      <fieldset>
+        <legend>Why people play, strongest first</legend>
+        <select id="drive-1" aria-label="Strongest drive"></select>
+        <select id="drive-2" aria-label="Second drive"></select>
+        <select id="drive-3" aria-label="Third drive"></select>
+      </fieldset>
+      <div class="row">
+        <button class="primary">Forge a new design</button>
+        <button type="button" id="undo" hidden>Undo</button>
+        <select id="example" aria-label="Open an example">
+          <option value="">Open an example…</option>
+          <option value="lantern-keepers">Lantern Keepers, a video game</option>
+          <option value="night-market">Night Market, a board game</option>
+          <option value="slow-reader">Slow Reader, a reading app</option>
+          <option value="gem-rush">Gem Rush, a bad idea on purpose</option>
+        </select>
+      </div>
+    </form>
+    <figure>
+      <svg id="rings" role="img" aria-labelledby="rings-text"></svg>
+      <figcaption id="rings-text"></figcaption>
+    </figure>
+  </div>
+</header>
+
+<noscript><p class="band">This page needs JavaScript. The command line tool in the repository does the same job.</p></noscript>
+
+<main>
+  <section class="band">
+    <div class="wrap">
+      <h2 id="verdict" aria-live="polite"></h2>
+      <ul id="findings"></ul>
+      <details id="accepted" hidden><summary></summary><ul></ul></details>
+    </div>
+  </section>
+
+  <div id="results">
+    <section class="band tint">
+      <div class="wrap">
+        <h2>Why people would play</h2>
+        <p class="note">Bars count what the actions and phases contain. The line marks what you aim for. This shows emphasis. It cannot tell you whether the game is fun.</p>
+        <div id="drives"></div>
+      </div>
+    </section>
+    <section class="band">
+      <div class="wrap">
+        <h2>What happens when someone plays it</h2>
+        <p class="note" id="play-note"></p>
+        <div id="charts"></div>
+        <ul id="endings"></ul>
+        <details><summary>Show the numbers</summary><div class="scroll"><table id="numbers"></table></div></details>
+      </div>
+    </section>
+  </div>
+
+  <section class="band tint">
+    <div class="wrap">
+      <h2>Make it yours</h2>
+      <p class="note">Change the words here. Amounts, steps and cards are in the file below.</p>
+      <div id="words"></div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>The file</h2>
+      <p class="note">Everything above comes from this text. Edit it here, or save it and use it with the command line tool. Your design stays in this browser.</p>
+      <div class="row">
+        <button type="button" id="save-json">Save the design</button>
+        <button type="button" id="save-report">Save as a document</button>
+        <label class="button" for="open">Open a design<input type="file" id="open" accept=".json,application/json"></label>
+      </div>
+      <p id="file-problem" role="alert"></p>
+      <textarea id="file" spellcheck="false" aria-label="Design file" rows="28"></textarea>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>The Core Drives, White Hat and Black Hat, and the four phases come from the Octalysis Framework by <a href="https://yukaichou.com">Yu-kai Chou</a>. This is not an official Octalysis tool, and the scores are not his. His site asks for a licence for commercial use of the framework.</p>
+  </div>
+</footer>
+<div id="tip" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</html>

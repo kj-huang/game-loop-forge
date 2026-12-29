@@ -1,0 +1,62 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Lantern Keepers",
+  "kind": "game",
+  "pitch": "The fog took your village's voices. Carry a lantern into it, bring the voices back one at a time, and decide which stories to light first.",
+  "players": { "who": "Adults who play in the evening to wind down", "min": 1, "max": 2 },
+  "session": "One walk into the fog, 15 to 20 minutes",
+  "drives": { "meaning": 8, "unpredictability": 6, "ownership": 5 },
+  "resources": [
+    { "id": "light", "name": "Light", "kind": "limit", "start": 10, "cap": 10, "resets": true },
+    { "id": "ember", "name": "Embers", "kind": "spend", "cap": 80 },
+    { "id": "voice", "name": "Voices found", "kind": "spend" },
+    { "id": "home", "name": "Homes lit", "kind": "progress", "start": 1 }
+  ],
+  "actions": [
+    {
+      "id": "walk", "name": "Walk on",
+      "does": "Take one step into the fog and pick up any embers there.",
+      "costs": { "light": 1 }, "gains": { "ember": { "amount": [0, 1], "per": "home" } },
+      "risk": { "chance": 0.15, "lose": { "ember": 2 } },
+      "choice": "Follow the sound on the left or the glow on the right. You cannot go back for the other one tonight.",
+      "feedback": "The fog pulls back one step and your footprints glow behind you.",
+      "cards": ["hidden-map"]
+    },
+    {
+      "id": "listen", "name": "Stand still and listen",
+      "does": "Spend light to find out whether a voice is near.",
+      "costs": { "light": 3 }, "gains": { "voice": { "amount": 1, "chance": 0.6 } },
+      "choice": "Listening burns the light you need to walk further.",
+      "feedback": "The music drops away. Then there is a voice, or only the wind.",
+      "cards": ["push-your-luck"]
+    },
+    {
+      "id": "light-home", "name": "Light a home",
+      "does": "Give a voice back to its owner and light their window.",
+      "costs": { "voice": 1, "ember": { "amount": 5, "per": "home" } }, "gains": { "home": 1 },
+      "choice": "Two villagers are waiting. The one you light tonight changes what the other remembers.",
+      "feedback": "The window turns gold and the villager says one line that only you will hear.",
+      "cards": ["home-base", "leave-a-mark"]
+    }
+  ],
+  "loops": [
+    { "id": "steps", "name": "Step by step", "scale": "moment", "steps": ["walk"], "repeat": 7 },
+    { "id": "night", "name": "One night", "scale": "session", "steps": ["steps", "listen?"] },
+    { "id": "village", "name": "Wake the village", "scale": "long", "steps": ["light-home"] }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "Your own window is lit. The rest of the village is dark and silent, and one neighbour knocks on your door." },
+    { "id": "order", "type": "turn", "text": "Each {walk} burns 1 {light}. With 3 or more left you may {listen}. When the light is gone you wake up at home." },
+    { "id": "keep-embers", "type": "limit", "text": "You carry at most 80 {ember}. Waking up at home never takes any from you." },
+    { "id": "guide", "type": "turn", "text": "A second player can join as the echo. They see through the fog but cannot carry anything.", "from": "bring-a-friend" },
+    { "id": "all-lit", "type": "win", "text": "When {home} reaches 12 the fog lifts and the village sings.", "when": { "home": 12 } },
+    { "id": "goodnight", "type": "care", "text": "Every night ends with the village going to sleep and the game suggesting that you do too. Nothing changes while you are away." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The first screen is silent. The player makes the first sound.", "cards": ["story-hook"] },
+    "onboarding": { "goal": "The first neighbour is lit within one night.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The player starts to care who gets lit next.", "cards": ["shared-total"] },
+    "endgame": { "goal": "With the village awake, the player leaves a lantern for someone else to find.", "cards": ["secret"] }
+  }
+}

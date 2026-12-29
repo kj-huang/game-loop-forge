@@ -1,0 +1,69 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Slow Reader",
+  "kind": "product",
+  "pitch": "An app for adults who miss reading books. It helps them finish one, and then talk about it with someone.",
+  "players": { "who": "Adults who used to read and stopped", "min": 1 },
+  "session": "Ten quiet minutes, on paper or on screen",
+  "lasts": 60,
+  "drives": { "accomplishment": 6, "social": 6, "creativity": 5 },
+  "resources": [
+    { "id": "sitting", "name": "Reading time today", "kind": "limit", "start": 2, "resets": true, "notes": "Two blocks of ten minutes. After that the app closes the book." },
+    { "id": "page", "name": "Pages read", "kind": "spend" },
+    { "id": "note", "name": "Notes", "kind": "spend" },
+    { "id": "book", "name": "Books finished", "kind": "progress" }
+  ],
+  "actions": [
+    {
+      "id": "read", "name": "Read",
+      "does": "Read for ten minutes. The app shows one of your open questions first and then stays silent.",
+      "costs": { "sitting": 1 }, "gains": { "page": [6, 12] },
+      "choice": "Carry on with the book you have, or give up on it and pick one you would rather read.",
+      "feedback": "The bookmark moves and the app says roughly how many sittings are left.",
+      "cards": ["visible-progress"]
+    },
+    {
+      "id": "write-note", "name": "Write one line",
+      "does": "Write down one thing you noticed or want to ask.",
+      "needs": { "page": 6 }, "gains": { "note": 1 },
+      "choice": "Write an opinion, a question or a guess about what happens next. Each gets a different kind of reply.",
+      "feedback": "The line appears in the margin of your shelf in your own handwriting style.",
+      "cards": ["make-it-yours"]
+    },
+    {
+      "id": "swap-notes", "name": "Swap notes",
+      "does": "Give three of your lines to one other reader of the same book and get three back.",
+      "costs": { "note": 3 }, "gains": { "page": 5 },
+      "choice": "Swap now with a stranger, or wait for the friend who is two chapters behind.",
+      "feedback": "Their lines arrive next to yours, page by page, and you read the next pages to answer them.",
+      "cards": ["bring-a-friend"]
+    },
+    {
+      "id": "finish-book", "name": "Finish the book",
+      "does": "Close the book, and say in one sentence who should read it next.",
+      "costs": { "page": 250 }, "gains": { "book": 1, "note": 1 },
+      "choice": "Pass it to a person you name, or put it on the open shelf for anyone.",
+      "feedback": "The spine appears on your shelf with your sentence on it, and the sentence is the first note for your next book.",
+      "cards": ["show-and-tell"]
+    }
+  ],
+  "loops": [
+    { "id": "ten-minutes", "name": "Ten minutes", "scale": "moment", "steps": ["read", "write-note?"], "repeat": 2 },
+    { "id": "day", "name": "One day", "scale": "session", "steps": ["ten-minutes", "swap-notes?"] },
+    { "id": "shelf", "name": "Fill a shelf", "scale": "long", "steps": ["finish-book"] }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "Ask for the last book the person loved. Suggest three short ones, all under 250 pages." },
+    { "id": "order", "type": "turn", "text": "{read} for ten minutes, then {write-note} if something stuck. Notes stay private until you {swap-notes}." },
+    { "id": "no-race", "type": "limit", "text": "The app never shows how fast anyone else reads." },
+    { "id": "done", "type": "end", "text": "After the third finished {book}, the app asks whether the person still needs it.", "when": { "book": 3 } },
+    { "id": "gentle", "type": "care", "text": "When {sitting} is used up, the app closes the book for today. Missed days are not counted or mentioned." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The person remembers what it was like to be lost in a book.", "cards": ["starter-gift"] },
+    "onboarding": { "goal": "They finish a chapter on the first day.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "They look forward to the other reader's lines.", "cards": ["many-routes"] },
+    "endgame": { "goal": "They welcome someone who has just started.", "cards": ["mentor"] }
+  }
+}

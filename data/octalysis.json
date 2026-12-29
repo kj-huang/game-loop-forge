@@ -1,0 +1,51 @@
+{
+  "credit": "The eight Core Drives, White Hat / Black Hat, Left Brain / Right Brain and the four phases come from the Octalysis Framework by Yu-kai Chou. The explanations here are this project's own words.",
+  "drives": [
+    {
+      "id": "meaning", "number": 1, "name": "Epic Meaning & Calling", "hat": "white", "side": "centre",
+      "plain": "People act because they are part of something bigger than themselves.",
+      "ask": "What does the player help to protect, build or change that would matter without them?"
+    },
+    {
+      "id": "accomplishment", "number": 2, "name": "Development & Accomplishment", "hat": "white", "side": "left",
+      "plain": "People act to get better at something and to see that they have.",
+      "ask": "What can the player do in week two that they could not do on day one?"
+    },
+    {
+      "id": "creativity", "number": 3, "name": "Empowerment of Creativity & Feedback", "hat": "white", "side": "right",
+      "plain": "People act to try out their own ideas and watch what happens.",
+      "ask": "Where can two good players do completely different things and both be right?"
+    },
+    {
+      "id": "ownership", "number": 4, "name": "Ownership & Possession", "hat": "middle", "side": "left",
+      "plain": "People look after and improve what they feel is theirs.",
+      "ask": "What would the player be sad to hand to someone else?"
+    },
+    {
+      "id": "social", "number": 5, "name": "Social Influence & Relatedness", "hat": "middle", "side": "right",
+      "plain": "People act because of other people: to belong, help, compare or impress.",
+      "ask": "What does the player tell a friend about, and why would the friend care?"
+    },
+    {
+      "id": "scarcity", "number": 6, "name": "Scarcity & Impatience", "hat": "black", "side": "left",
+      "plain": "People want what they cannot have yet, or cannot have much of.",
+      "ask": "What is there never quite enough of, so that choosing hurts a little?"
+    },
+    {
+      "id": "unpredictability", "number": 7, "name": "Unpredictability & Curiosity", "hat": "black", "side": "right",
+      "plain": "People act to find out what happens next.",
+      "ask": "What does the player not know at the start of a turn that they will know at the end?"
+    },
+    {
+      "id": "avoidance", "number": 8, "name": "Loss & Avoidance", "hat": "black", "side": "centre",
+      "plain": "People act to stop something bad from happening.",
+      "ask": "What can go wrong, and can the player see it coming?"
+    }
+  ],
+  "phases": [
+    { "id": "discovery", "name": "Discovery", "ask": "Why would someone try this at all?" },
+    { "id": "onboarding", "name": "Onboarding", "ask": "How do they learn the rules and get a first win?" },
+    { "id": "scaffolding", "name": "Scaffolding", "ask": "What keeps the regular loop worth repeating?" },
+    { "id": "endgame", "name": "Endgame", "ask": "Why does someone who has seen everything stay?" }
+  ]
+}

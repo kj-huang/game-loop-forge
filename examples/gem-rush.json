@@ -1,0 +1,52 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Gem Rush",
+  "kind": "game",
+  "pitch": "A deliberately bad design. It copies the habits of pushy mobile games so that you can see what the checks say about them.",
+  "players": { "who": "Everyone, including teenagers", "min": 1, "max": 1, "minors": true },
+  "session": "As long as possible",
+  "drives": { "creativity": 7, "scarcity": 9, "avoidance": 8 },
+  "resources": [
+    { "id": "euro", "name": "Euros", "kind": "money" },
+    { "id": "gem", "name": "Gems", "kind": "spend", "start": 5 },
+    { "id": "stamina", "name": "Stamina", "kind": "limit", "start": 5, "resets": true },
+    { "id": "gold", "name": "Gold", "kind": "spend" },
+    { "id": "hero", "name": "Heroes", "kind": "progress", "start": 1 },
+    { "id": "ticket", "name": "Event tickets", "kind": "spend" }
+  ],
+  "actions": [
+    {
+      "id": "battle", "name": "Auto-battle", "does": "Tap once. The heroes fight without you.",
+      "costs": { "stamina": 1 }, "gains": { "gold": { "amount": 10, "per": "hero" }, "ticket": 1 },
+      "feedback": "Numbers fly out of the enemies.", "cards": ["streak"]
+    },
+    {
+      "id": "buy-gems", "name": "Buy gems", "does": "Pay for a pack of gems. No pack matches the price of anything in the shop.",
+      "costs": { "euro": 5 }, "gains": { "gem": 90 },
+      "feedback": "Fireworks."
+    },
+    {
+      "id": "refill", "name": "Refill stamina", "does": "Pay gems to keep playing.",
+      "costs": { "gem": 20 }, "gains": { "stamina": 5 },
+      "feedback": "The stamina bar fills up."
+    },
+    {
+      "id": "summon", "name": "Summon a hero", "does": "Pay gems for a random hero.",
+      "costs": { "gem": 50 }, "gains": { "hero": { "amount": 1, "chance": 0.06 } },
+      "feedback": "A long animation, whatever comes out.", "cards": ["random-reward", "rare-find"]
+    }
+  ],
+  "loops": [
+    { "id": "grind", "name": "Grind", "scale": "moment", "steps": ["battle"], "repeat": 10 },
+    { "id": "daily", "name": "Daily visit", "scale": "session", "steps": ["grind", "buy-gems?", "refill?", "summon?"] }
+  ],
+  "rules": [
+    { "id": "daily-login", "type": "limit", "text": "Miss a day and the login streak starts again from zero." },
+    { "id": "winning", "type": "win", "text": "Own 50 {hero} to finish the album.", "when": { "hero": 50 } }
+  ],
+  "journey": {
+    "discovery": { "cards": ["rising-threat"] },
+    "scaffolding": { "cards": ["seasons"] }
+  }
+}

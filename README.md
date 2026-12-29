@@ -1,1 +1,127 @@
-# game-loop-forge
+# Game Loop Forge
+
+English | [繁體中文](README.zh-TW.md)
+
+Design the rules and loops of a game from the reasons people play. Then check and simulate them before you build anything.
+
+![The playground: a brief on the left, the three nested loops of the design on the right](docs/playground.png)
+
+You choose a starter loop and up to three reasons people should want to play. The forge writes a first set of rules that already runs. It then lists what contradicts itself, what runs out, and what only you can decide.
+
+> The reasons come from the eight Core Drives of the [Octalysis Framework](https://yukaichou.com/) by Yu-kai Chou. This is not an official Octalysis project, and Yu-kai Chou has not reviewed it. His site asks for a licence for commercial use of the framework. Read [NOTICE.md](NOTICE.md) before you use this in paid work.
+
+## Try it
+
+You need [Node.js](https://nodejs.org) 22.13 or newer. There is nothing to install.
+
+```bash
+npm start
+```
+
+Open the address it prints. Your design stays in your browser until you save it as a file.
+
+Prefer a terminal? This asks a few questions and writes a design:
+
+```bash
+node bin/forge.js new my-game.json
+```
+
+```bash
+node bin/forge.js check my-game.json
+```
+
+`play` simulates the design, `report` turns it into a Markdown document, and `node bin/forge.js` lists everything else.
+
+## What it catches
+
+[Lantern Keepers](examples/lantern-keepers.md) is one of the examples here. In its first version a player could carry 40 embers, and lighting the last home cost 44. Every rule read well on paper. The forge played it 200 times and answered:
+
+```text
+warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 sessions.
+```
+
+With a bigger pouch and a gentler price, a typical player now wins in session 22.
+
+There are three kinds of findings:
+
+| | Meaning |
+| --- | --- |
+| **Error** | The design contradicts itself. |
+| **Warning** | It will probably not work as written. |
+| **Question** | Theory has something to ask, and "yes, on purpose" is a fine answer. |
+
+You can accept a warning or a question and write down why. The reason stays in the file with the design. [All the checks, with their sources](docs/checks.md).
+
+There is no fun score. The forge finds holes in a design. Only people playing it can tell you whether it is good.
+
+## How a design looks
+
+A design is one JSON file. Resources are what the rules count, actions are what the player does, and loops are the order actions repeat in.
+
+```json
+{
+  "resources": [
+    { "id": "light", "name": "Light", "kind": "limit", "start": 10, "resets": true },
+    { "id": "ember", "name": "Embers", "kind": "spend" }
+  ],
+  "actions": [
+    {
+      "id": "walk", "name": "Walk on",
+      "does": "Take one step into the fog and pick up any embers there.",
+      "costs": { "light": 1 }, "gains": { "ember": [0, 2] },
+      "choice": "Follow the sound on the left or the glow on the right."
+    }
+  ],
+  "loops": [
+    { "id": "steps", "name": "Step by step", "scale": "moment", "steps": ["walk"], "repeat": 7 }
+  ]
+}
+```
+
+- [Every field of the format](docs/format.md)
+- [The mechanic cards](docs/cards.md): common mechanics, each with a starting rule
+- Finished examples: [a board game](examples/night-market.md), [a video game](examples/lantern-keepers.md), [a reading app](examples/slow-reader.md), and [a game that gets nearly everything wrong](examples/gem-rush.md)
+
+## Build your own MCP server
+
+This part is optional. [MCP](https://modelcontextprotocol.io) lets an AI app such as Claude, Cursor or VS Code use tools on your computer. One command makes a server that belongs to you:
+
+```bash
+node bin/forge.js mcp ../my-forge
+```
+
+Then, inside the new folder:
+
+```bash
+npm install
+```
+
+```bash
+npm run try
+```
+
+The folder's own README has the settings to paste into your AI app, with your paths already filled in. After that you can say *"help me design a cooperative card game about a night market"*, and the AI will forge, check and simulate it with you.
+
+You can shape the server without touching the forge itself:
+
+| To add | Do this |
+| --- | --- |
+| A starter loop | Put any finished design in `my-starters/` |
+| A mechanic card | Add it to `my-cards.json` |
+| A tool | Write it in `my-tools.js`, which contains a working example |
+
+The server runs on your computer, opens no network connection, and only writes to its `designs/` folder. What a tool returns is sent to the AI app you connected.
+
+## Use it in a build
+
+`check` exits with 1 when a design has errors. Add `--strict` to fail on warnings too, and `--json` for output another program can read. To use the forge from JavaScript, import `forge`, `checkDesign`, `simulate` and `writeReport` from [src/index.js](src/index.js).
+
+## What this is based on
+
+The Core Drives explain motivation. The checks on loops and economies come from other work, including Adams and Dormans on game economies, Daniel Cook on loops, and Salen and Zimmerman on rules. Researchers still describe the Octalysis Framework as lacking empirical validation, so the forge uses it to ask questions and never to grade. [Sources, limits and what we decided ourselves](docs/theory.md).
+
+## Contribute
+
+New checks, cards, starters and translations are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
+
+The code and text in this repository are under the [MIT Licence](LICENSE). That licence does not cover the Octalysis Framework. See [NOTICE.md](NOTICE.md).

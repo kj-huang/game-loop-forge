@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { archetypes, cards, checkDesign, drives, forge, libraryProblems, phases, starterFrom, writeReport } from '../src/index.js';
+import { readJson } from './helpers.js';
+
+const ids = drives.map((drive) => drive.id);
+
+test('every starter with every pair of drives gives a design that works', () => {
+  const wishes = [[], ...ids.map((id) => [id]), ...ids.flatMap((a) => ids.filter((b) => b !== a).map((b) => [a, b]))];
+  for (const { id: starter } of archetypes) {
+    for (const wanted of wishes) {
+      const design = forge({ title: 'Test', starter, drives: wanted });
+      const { findings } = checkDesign(design, { trials: 20 });
+      const broken = findings.filter((finding) => finding.level !== 'question');
+      assert.deepEqual(broken.map((f) => f.message), [], `${starter} with ${wanted}`);
+      assert.ok(!findings.some((f) => f.check === 'aim-missed'), `${starter} with ${wanted} misses its own aim`);
+      assert.ok(phases.every(({ id }) => design.journey[id].cards.length));
+    }
+  }
+});
+
+test('three drives all show up', () => {
+  const { reading } = checkDesign(forge({ title: 'Test', starter: 'draft-play-score', drives: ['meaning', 'ownership', 'avoidance'] }));
+  for (const id of ['meaning', 'ownership', 'avoidance']) assert.ok(reading.levels[id] >= 3, id);
+});
+
+test('forging twice does not leak changes into the starters', () => {
+  const first = forge({ title: 'One', starter: 'fight-loot-grow', drives: ['social'] });
+  first.actions[0].name = 'Changed';
+  const second = forge({ title: 'Two', starter: 'fight-loot-grow', drives: ['social'] });
+  assert.notEqual(second.actions[0].name, 'Changed');
+  assert.equal(second.rules.length, first.rules.length);
+});
+
+test('bad briefs are explained', () => {
+  assert.throws(() => forge({ title: 'x', starter: 'nope' }), /no starter called "nope"/);
+  assert.throws(() => forge({ title: 'x', starter: 'draft-play-score', drives: ['fun'] }), /no drive called "fun"/);
+  assert.throws(() => forge({ title: 'x', starter: 'draft-play-score', drives: ['social', 'social'] }), /once/);
+  assert.throws(() => forge({ title: 'x', starter: 'draft-play-score', drives: ids.slice(0, 4) }), /at most 3/);
+});
+
+test('every drive has a card for every phase', () => {
+  for (const drive of drives) {
+    for (const phase of phases) {
+      assert.ok(cards.some((card) => card.drive === drive.id && card.phases.includes(phase.id)), `${drive.id} in ${phase.id}`);
+    }
+  }
+});
+
+test('cards only use known drives, phases and rule types', () => {
+  const ruleTypes = ['setup', 'turn', 'limit', 'score', 'care'];
+  for (const card of cards) {
+    assert.ok([card.drive, ...card.also].every((id) => ids.includes(id)), card.id);
+    assert.ok(!card.also.includes(card.drive), card.id);
+    assert.ok(card.phases.every((id) => phases.some((phase) => phase.id === id)), card.id);
+    assert.ok(ruleTypes.includes(card.ruleType), card.id);
+    assert.ok(card.what && card.rule, card.id);
+  }
+  assert.equal(new Set(cards.map((card) => card.id)).size, cards.length);
+});
+
+test('the report names things instead of showing ids', () => {
+  const design = forge({ title: 'A | B', starter: 'plant-wait-harvest', drives: ['ownership'] });
+  design.actions[0].name = 'Pick "it"';
+  const report = writeReport(design);
+  assert.match(report, /^# A \| B\n/);
+  assert.match(report, /a_harvest\["Pick #quot;it#quot;"\]/);
+  assert.doesNotMatch(report, /\{[a-z-]+\}|undefined|NaN|\[object/);
+});
+
+test('a report on a broken file lists what is wrong', () => {
+  assert.match(writeReport({ format: 1 }), /cannot be read yet[\s\S]*missing "title"/);
+});
+
+const ownCard = {
+  id: 'house-dish', name: 'House dish', drive: 'ownership', phases: ['discovery'],
+  what: 'Everyone names one thing.', ruleType: 'setup', rule: 'Before play, each player names one card.',
+};
+
+test('a card of your own is chosen first and travels inside the design', () => {
+  const design = forge({ title: 'Test', starter: 'draft-play-score', drives: ['ownership'] }, { cards: [ownCard] });
+  assert.deepEqual(design.journey.discovery.cards, ['house-dish']);
+  assert.deepEqual(design.ownCards, [ownCard]);
+  const { findings } = checkDesign(design);
+  assert.deepEqual(findings.filter((finding) => finding.level !== 'question'), []);
+  assert.ok(!findings.some((finding) => finding.on === 'card-house-dish'), 'your own rule text is not stock wording');
+  assert.match(writeReport(design), /\*\*House dish:\*\* Everyone names one thing\./);
+});
+
+test('cards of your own that are not used stay out of the design', () => {
+  const design = forge({ title: 'Test', starter: 'draft-play-score', drives: ['social'] }, { cards: [ownCard] });
+  assert.equal(design.ownCards, undefined);
+});
+
+test('a card of your own can replace a built-in one', () => {
+  const mine = { ...ownCard, id: 'story-hook', drive: 'meaning', name: 'My hook' };
+  const design = forge({ title: 'Test', starter: 'draft-play-score', drives: ['meaning'] }, { cards: [mine] });
+  assert.match(writeReport(design), /\*\*My hook:\*\*/);
+});
+
+for (const name of ['night-market', 'lantern-keepers', 'slow-reader']) {
+  test(`${name} works as a starter for another design`, () => {
+    const starter = starterFrom('mine', readJson(`examples/${name}.json`));
+    for (const id of ids) {
+      const design = forge({ title: 'Next', starter: 'mine', drives: [id] }, { starters: [starter] });
+      const broken = checkDesign(design, { trials: 20 }).findings.filter((finding) => finding.level !== 'question');
+      assert.deepEqual(broken.map((finding) => finding.message), [], id);
+    }
+  });
+}
+
+test('a design made from your own starter can become a starter again', () => {
+  const first = forge({ title: 'One', starter: 'draft-play-score', drives: ['ownership'] }, { cards: [ownCard] });
+  const second = forge({ title: 'Two', starter: 'one', drives: ['ownership'] }, { starters: [starterFrom('one', first)] });
+  assert.deepEqual(second.ownCards, [ownCard]);
+  assert.deepEqual(checkDesign(second).findings.filter((finding) => finding.level !== 'question'), []);
+});
+
+test('mistakes in your own cards and starters are explained', () => {
+  assert.deepEqual(libraryProblems({ cards: [ownCard] }), []);
+  assert.match(libraryProblems({ cards: [{ ...ownCard, drive: 'fun' }] })[0], /cards\[0\]\.drive .*one of meaning/);
+  assert.match(libraryProblems({ cards: [{ ...ownCard, rule: 'Spend {coin}.' }] })[0], /cards\[0\]\.rule .*Do not use \{id\}/);
+  assert.throws(() => forge({ title: 'x', starter: 'y' }, { starters: [{ id: 'y' }] }), /starters\[0\]/);
+});

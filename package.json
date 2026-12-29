@@ -1,0 +1,22 @@
+{
+  "name": "game-loop-forge",
+  "version": "0.1.0",
+  "description": "Design game rules and game loops from motivation theory, then check and simulate them.",
+  "type": "module",
+  "license": "MIT",
+  "bin": "bin/forge.js",
+  "exports": "./src/index.js",
+  "files": ["bin", "data", "examples", "src", "templates", "NOTICE.md"],
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "docs": "node scripts/docs.js"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.2.0"
+  },
+  "keywords": ["game-design", "gamification", "game-loop", "game-rules", "octalysis", "linter", "simulation", "mcp"]
+}
