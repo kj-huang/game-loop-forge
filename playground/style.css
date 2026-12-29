@@ -124,5 +124,6 @@ th:first-child { text-align: left; }
 .stale { opacity: .35; }
 footer { background: var(--ink); color: var(--ground); font-size: 15px; }
 footer p { margin: 0; }
+footer p + p { margin-top: 12px; }
 
 @media (max-width: 820px) { .split { grid-template-columns: minmax(0, 1fr); } }
