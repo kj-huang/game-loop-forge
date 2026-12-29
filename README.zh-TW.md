@@ -4,7 +4,9 @@
 
 從「玩家為什麼想玩」出發，設計遊戲的規則與循環，並在動手製作之前先檢查、先模擬。
 
-![操作介面：左邊填寫需求，右邊是設計裡三層相套的循環](docs/playground.png)
+**[直接在瀏覽器試用](https://kj-huang.github.io/game-loop-forge/)**，不必安裝，也不必註冊（介面為英文，設計內容可以用中文填寫）。
+
+[![操作介面：左邊填寫需求，右邊是設計裡三層相套的循環](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
 
 選一個起始循環，再選最多三個讓人想玩的理由，工具就會寫出第一版可以運作的規則，並列出哪裡自相矛盾、哪裡會卡住，以及哪些事只有你能決定。
 
@@ -12,13 +14,15 @@
 
 ## 試試看
 
-需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 `git clone https://github.com/kj-huang/game-loop-forge.git`），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
+打開[線上版](https://kj-huang.github.io/game-loop-forge/)就能使用。在你存成檔案之前，設計只會留在你的瀏覽器裡。
+
+如果想使用命令列，或在自己的電腦上執行，需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 `git clone https://github.com/kj-huang/game-loop-forge.git`），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
 
 ```bash
 npm start
 ```
 
-打開畫面上顯示的網址就能使用。在你存成檔案之前，設計只會留在你的瀏覽器裡。
+這會在你的電腦上啟動同樣的操作介面，打開畫面上顯示的網址即可。
 
 習慣用終端機的話，下面的指令會問你幾個問題，然後產生設計檔：
 

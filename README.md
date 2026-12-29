@@ -4,7 +4,9 @@ English | [繁體中文](README.zh-TW.md)
 
 Design the rules and loops of a game from the reasons people play. Then check and simulate them before you build anything.
 
-![The playground: a brief on the left, the three nested loops of the design on the right](docs/playground.png)
+**[Try it in your browser](https://kj-huang.github.io/game-loop-forge/)**. There is nothing to install and no account.
+
+[![The playground: a brief on the left, the three nested loops of the design on the right](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
 
 You choose a starter loop and up to three reasons people should want to play. The forge writes a first set of rules that already runs. It then lists what contradicts itself, what runs out, and what only you can decide.
 
@@ -12,13 +14,15 @@ You choose a starter loop and up to three reasons people should want to play. Th
 
 ## Try it
 
-You need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with `git clone https://github.com/kj-huang/game-loop-forge.git`. Then open a terminal in that folder. There is nothing else to install.
+The [playground](https://kj-huang.github.io/game-loop-forge/) runs in your browser. Your design stays there until you save it as a file.
+
+To use the command line or run your own copy, you need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with `git clone https://github.com/kj-huang/game-loop-forge.git`. Then open a terminal in that folder. There is nothing else to install.
 
 ```bash
 npm start
 ```
 
-Open the address it prints. Your design stays in your browser until you save it as a file.
+This starts your own copy of the playground. Open the address it prints.
 
 Prefer a terminal? This asks a few questions and writes a design:
 
