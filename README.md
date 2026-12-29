@@ -12,7 +12,7 @@ You choose a starter loop and up to three reasons people should want to play. Th
 
 ## Try it
 
-You need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with git. Then open a terminal in that folder. There is nothing else to install.
+You need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with `git clone https://github.com/kj-huang/game-loop-forge.git`. Then open a terminal in that folder. There is nothing else to install.
 
 ```bash
 npm start

@@ -12,7 +12,7 @@
 
 ## 試試看
 
-需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 git clone），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
+需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 `git clone https://github.com/kj-huang/game-loop-forge.git`），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
 
 ```bash
 npm start
