@@ -104,6 +104,20 @@ test('skipping a step costs that step and nothing else', () => {
   const optionalLoop = often([day(['shift?']), day(['walk'], 3, 'shift', 'moment')], { skips: 1 });
   assert.equal(optionalLoop.stuck, null, 'skipping a whole loop is a choice too');
 
+  const energy = { id: 'energy', name: 'Energy', kind: 'limit', start: 10, resets: true };
+  const tiring = { ...walk, costs: { energy: 1 } };
+  const lazy = often([day(['walk?'], 1000), day(['stretch'], 1, 'season', 'long')], { skips: 1 }, { resources: [energy], actions: [tiring, { ...walk, id: 'stretch' }] });
+  assert.equal(lazy.actions.stretch.perSession, 1, 'the long loop goes on, however much was skipped');
+
+  const endless = often([day(['tries', 'walk']), day(['stretch?'], 1000, 'tries', 'moment'), day(['tries', 'walk'], 3, 'season', 'long')], { skips: 1 });
+  assert.equal(endless.actions.walk.perSession, 4, 'a required step follows, even after thousands of skips');
+
+  const poor = (skips) => often([day(['party?']), day(['walk', 'stretch'], 1, 'party', 'moment')], { skips }, {
+    resources: [{ ...energy, start: 3, resets: false }], actions: [tiring, { ...walk, id: 'stretch' }],
+  });
+  assert.equal(poor(0).stuck.share, 1);
+  assert.ok(poor(0.1).stuck.share > 0.95, 'a loop that cannot start is nothing to turn down');
+
   const deep = often([day(['b'], 1000, 'a'), day(['c'], 1000, 'b', 'moment'), day(['walk?'], 1000, 'c', 'moment')], { skips: 1 });
   assert.equal(deep.cutShort, true, 'a typo cannot hang the page');
 });

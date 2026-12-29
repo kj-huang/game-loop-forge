@@ -88,6 +88,46 @@ test('losing a session does not stop the long game', () => {
   assert.equal(play.resources.power.length, 4);
 });
 
+test('a long loop goes on after a session that ends early, whatever else was waiting', () => {
+  const run = design({
+    resources: [{ id: 'health', name: '', kind: 'limit', start: 1, resets: true }],
+    actions: [
+      { ...earn, gains: {}, risk: { chance: 1, lose: { health: 1 } } },
+      { id: 'rest', name: '', does: '' },
+      { id: 'train', name: '', does: '' },
+    ],
+    loops: [
+      { id: 'battle', name: '', scale: 'moment', steps: ['earn'], repeat: 3 },
+      { id: 'evening', name: '', scale: 'session', steps: ['rest'] },
+      { id: 'season', name: '', scale: 'long', steps: ['train'] },
+    ],
+    rules: [{ id: 'dead', type: 'lose', text: '', when: { health: { atMost: 0 } }, ends: 'session' }],
+  });
+  const { actions } = simulate(run, { sessions: 10 });
+  assert.deepEqual([actions.earn, actions.rest, actions.train].map(({ perSession }) => perSession), [1, 0, 1]);
+  run.rules = [];
+  assert.equal(simulate(run, { sessions: 10, player: { stopsAfter: 2 } }).actions.train.perSession, 1);
+});
+
+test('one endless session does not stop the long loops of the next ones', () => {
+  const run = design({
+    resources: [{ id: 'fuel', name: '', kind: 'limit', start: 1999 }, { id: 'power', name: '', kind: 'progress' }],
+    actions: [{ id: 'burn', name: '', does: '', costs: { fuel: 1 } }, { id: 'rest', name: '', does: '' }, { id: 'train', name: '', does: '', gains: { power: 1 } }],
+    loops: [
+      { id: 'burning', name: '', scale: 'moment', steps: ['burn'], repeat: 1999 },
+      { id: 'evening', name: '', scale: 'session', steps: ['rest'], repeat: 5 },
+      { id: 'season', name: '', scale: 'long', steps: ['train'] },
+    ],
+    rules: [],
+  });
+  const { cutShort, actions } = simulate(run, { sessions: 5, player: { stopsAfter: 3000 } });
+  assert.equal(cutShort, true);
+  assert.equal(actions.train.perSession, 0.8, 'every session but the endless one');
+  run.rules = [{ id: 'tired', type: 'end', text: '', when: { fuel: { atMost: 0 } }, ends: 'session' }];
+  run.resources[0].start = 1000;
+  assert.equal(simulate(run, { sessions: 5 }).actions.train.perSession, 1);
+});
+
 test('a sitting inside a long loop still ends by its own rules', () => {
   const run = (long) => design({
     resources: [{ id: 'health', name: '', kind: 'limit', start: 1, resets: true }, coins, { id: 'power', name: '', kind: 'progress' }],

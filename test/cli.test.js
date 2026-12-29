@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const folder = mkdtempSync(join(tmpdir(), 'forge-'));
 after(() => rmSync(folder, { recursive: true }));
-const run = (...args) => spawnSync(process.execPath, ['bin/forge.js', ...args], { cwd: root, encoding: 'utf8', input: '' });
+// In a terminal the test runner asks for colours, and the tests compare plain text.
+const env = { ...process.env, FORCE_COLOR: '0' };
+const run = (...args) => spawnSync(process.execPath, ['bin/forge.js', ...args], { cwd: root, encoding: 'utf8', input: '', env });
 
 test('new, check, play and report work together', () => {
   const file = join(folder, 'game.json');

@@ -48,6 +48,8 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
   let betweenSessions = false;
   let inThisSitting = 0;
   let skipped = 0;
+  let skippedInTotal = 0;
+  let skippedTooOften = false;
 
   /** Changes an amount within its limits, and returns how much it really changed. */
   const add = (id, amount) => {
@@ -130,17 +132,27 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
   // Losing a run ends the sitting, and the long game still moves on afterwards.
   const leaveSession = () => {
     betweenSessions = true;
-    if (stop === 'session' && !cutShort) stop = null;
+    if (stop === 'session' && doneInSession[session - 1] < MAX_ACTIONS_PER_SESSION) stop = null;
   };
 
   /** The player could have done this and chose not to, which is different from having nothing to do. */
   const skip = () => {
     hadSomething[session - 1] = true;
-    skipped += 1;
-    if (skipped >= MAX_ACTIONS_PER_SESSION) {
-      cutShort = true;
-      stop = 'session';
+    skippedInTotal += 1;
+    // Past the limit, a round of nothing but skips ends its loop, so huge repeats come to an end.
+    if (skipped < MAX_ACTIONS_PER_SESSION) skipped += 1;
+    else skippedTooOften = true;
+  };
+
+  /** Whether going round this loop now would lead to an action. */
+  const wouldStart = (loop) => {
+    for (const step of loop.steps) {
+      const { id, optional } = parseStep(step);
+      const action = actions.get(id);
+      if (action ? canDo(action) && !(optional && isPointless(action)) : wouldStart(loops.get(id))) return true;
+      if (!optional) return false;
     }
+    return false;
   };
 
   /** Goes round a loop. Returns how many actions were carried out. */
@@ -162,11 +174,10 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
         const action = actions.get(id);
         const open = action && canDo(action) && !(optional && isPointless(action));
         if (optional && skips && random() < skips) {
-          if (action ? open : model.actionsIn(loops.get(id)).some(canDo)) skip();
-          if (stop) break;
+          if (action ? open : wouldStart(loops.get(id))) skip();
           continue;
         }
-        const skippedSoFar = skipped;
+        const skippedSoFar = skippedInTotal;
         const count = action ? Number(open) : runLoop(loops.get(id));
         if (action && count) {
           hadSomething[session - 1] = true;
@@ -174,7 +185,7 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
         }
         done += count;
         // A step that came to nothing ends the round, unless the player only skipped what was in it.
-        if (stop || (count === 0 && !optional && skipped === skippedSoFar)) break;
+        if (stop || (count === 0 && !optional && skippedInTotal === skippedSoFar)) break;
       }
       total += done;
       if (done === 0 && skipped === skippedBefore) break;
@@ -196,12 +207,13 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
     }
     for (const loop of topLoops) {
       if (loop.scale === 'long' && !betweenSessions) leaveSession();
-      if (stop) break;
+      // The other loops of this session are over, but a long loop may still follow.
+      if (stop) continue;
       runLoop(loop);
     }
     history.push(new Map(held));
   }
-  return { history, over, endingsHit, firstDone, timesDone, earned, spent, doneInSession, hadSomething, cutShort };
+  return { history, over, endingsHit, firstDone, timesDone, earned, spent, doneInSession, hadSomething, skippedInTotal, cutShort: cutShort || skippedTooOften };
 }
 
 /**
@@ -227,7 +239,7 @@ export function simulate(design, { sessions = design.lasts ?? 30, trials: wanted
   for (let actions = 0; runs.length < wanted && (runs.length < MIN_TRIALS || actions < MAX_ACTIONS_IN_TOTAL);) {
     const run = playOnce(model, random, sessions, player);
     runs.push(run);
-    actions += run.doneInSession.reduce((sum, count) => sum + count, 0);
+    actions += run.doneInSession.reduce((sum, count) => sum + count, run.skippedInTotal);
   }
   const trials = runs.length;
 

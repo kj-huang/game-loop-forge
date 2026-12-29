@@ -57,7 +57,7 @@
     { "id": "setup", "type": "setup", "text": "Ask for the last book the person loved. Suggest three short ones, all under 250 pages." },
     { "id": "order", "type": "turn", "text": "{read} for ten minutes, then {write-note} if something stuck. Notes stay private until you {swap-notes}." },
     { "id": "no-race", "type": "limit", "text": "The app never shows how fast anyone else reads." },
-    { "id": "done", "type": "end", "text": "After the third finished {book}, the app asks whether the person still needs it.", "when": { "book": 3 } },
+    { "id": "done", "type": "end", "text": "When {book} reaches 3, the app asks whether the person still needs it.", "when": { "book": 3 } },
     { "id": "gentle", "type": "care", "text": "When {sitting} is used up, the app closes the book for today. Missed days are not counted or mentioned." }
   ],
   "journey": {

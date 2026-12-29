@@ -87,7 +87,7 @@ Close the book, and say in one sentence who should read it next.
 
 ### Ending
 
-1. After the third finished **Books finished**, the app asks whether the person still needs it.
+1. When **Books finished** reaches 3, the app asks whether the person still needs it.
 
 ### Looking after the player
 

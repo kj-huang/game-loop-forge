@@ -223,12 +223,15 @@ function showFindings({ findings, accepted }) {
 }
 
 function showTests() {
+  const hadFocus = document.activeElement === $('run-tests');
   // Long designs take a moment, so say so before the page stops answering.
   $('run-tests').disabled = true;
   $('test-results').replaceChildren(h('li', {}, h('span', {}), 'Playing…'));
   setTimeout(() => {
     if (design.tests?.length && !locked) showResults();
     $('run-tests').disabled = locked;
+    // A disabled button loses the keyboard focus. Give it back, unless the person has moved on.
+    if (hadFocus && document.activeElement === document.body) $('run-tests').focus();
   }, 30);
 }
 
@@ -278,9 +281,14 @@ function nationWords({ nation }) {
       next[n] = id;
       nation.goals = next.filter(Boolean);
       refresh({ words: false });
-      goalPicks.forEach(([, select], i) => { select.value = nation.goals[i] ?? ''; });
+      showGoals(n);
     }));
-  goalPicks.forEach(([, select]) => select.addEventListener('focus', () => { ranked = nation.goals ?? []; }));
+  // The list in use keeps what the person is looking at. It falls in line when they leave it.
+  const showGoals = (inUse) => goalPicks.forEach(([, select], i) => { if (i !== inUse) select.value = nation.goals?.[i] ?? ''; });
+  goalPicks.forEach(([, select]) => {
+    select.addEventListener('focus', () => { ranked = nation.goals ?? []; });
+    select.addEventListener('blur', () => showGoals());
+  });
   const goals = goalPicks.map((parts) => h('div', {}, parts));
   const scores = [['', 'Not scored'], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)])];
   const variables = nationcraft.variables.map((variable) => {
@@ -307,8 +315,11 @@ function nationWords({ nation }) {
 
 /** Rewrites the lines about amounts, which mention names that may just have changed. */
 let showAmounts = () => {};
+/** The design that the form is showing. */
+let inWords;
 
 function showWords() {
+  inWords = design;
   const lines = design.actions.map((action) => [action, h('p', { className: 'numbers' })]);
   showAmounts = () => lines.forEach(([action, line]) => {
     const amounts = [['needs', action.needs], ['costs', action.costs], ['gives', action.gains]].filter(([, amount]) => amount);
@@ -330,14 +341,25 @@ const ruleKind = { spend: 'Earned to be spent', progress: 'Meant to pile up', li
 
 // ---------------------------------------------------------------- state
 
-/** Holds everything that edits the design until the file can be used again. */
-function lock(value) {
+/**
+ * Holds everything that needs a working design until there is one again. The form stays open
+ * when the mistake was made in it, because that is where it can be corrected.
+ */
+function lock(value, words = value) {
   locked = value;
-  $('words').inert = locked;
+  $('words').inert = words;
+  $('words').classList.toggle('stale', words);
   document.querySelectorAll('#findings .more, #accepted button').forEach((element) => { element.inert = locked; });
   $('run-tests').disabled = locked;
-  ['results', 'words', 'rings', 'rings-text'].forEach((id) => $(id).classList.toggle('stale', locked));
+  ['results', 'rings', 'rings-text'].forEach((id) => $(id).classList.toggle('stale', locked));
   $('save-report').disabled = locked;
+}
+
+/** Remembers the design for the next visit. Browsers can refuse this, and saving the file still works. */
+function keep() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(design));
+  } catch { /* Nothing to do: the page works without it. */ }
 }
 
 function refresh({ words = true, file = true } = {}) {
@@ -354,13 +376,13 @@ function refresh({ words = true, file = true } = {}) {
     else showAmounts();
     $('title').value = design.title;
     named = design.title;
-    localStorage.setItem(STORE, JSON.stringify(design));
+    keep();
   }
   if (file) {
     $('file').value = JSON.stringify(design, null, 2);
     $('file-problem').textContent = '';
   }
-  lock(!play);
+  lock(!play, !play && inWords !== design);
 }
 
 /** Keeps the current design for Undo, with the text of the file when that could not be read. */
@@ -428,7 +450,7 @@ $('title').addEventListener('input', () => {
   if (locked || !$('title').value.trim()) return;
   design.title = $('title').value;
   $('file').value = JSON.stringify(design, null, 2);
-  localStorage.setItem(STORE, JSON.stringify(design));
+  keep();
 });
 $('run-tests').addEventListener('click', showTests);
 $('undo').addEventListener('click', () => {
@@ -439,6 +461,7 @@ $('undo').addEventListener('click', () => {
     $('file').value = unread;
     readFile();
   }
+  if (!past.length) $('title').focus();
 });
 $('open-example').addEventListener('click', async () => {
   const response = await fetch(`../examples/${$('example').value}.json`);
