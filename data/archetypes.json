@@ -260,8 +260,7 @@
         { "id": "stay-in", "type": "care", "text": "Players who are voted out keep a small job, so nobody sits and waits." }
       ],
       "accept": [
-        { "check": "missing-scale", "because": "A party game is over when the evening is over." },
-        { "check": "open-loop", "because": "What changes from round to round is what people know about each other, and that is not counted." }
+        { "check": "missing-scale", "because": "A party game is over when the evening is over." }
       ]
     }
   },

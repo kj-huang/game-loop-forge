@@ -26,5 +26,5 @@ serveStdio(() => {
   registerForgeTools(server, store);
   registerMyTools(server, store);
   return server;
-});
+}, { onerror: (error) => console.error(error) }); // Without this, a mistake in my-tools.js would not say where it is.
 console.error(`${settings.name} is running. Designs are kept in ${store.designsFolder}`);

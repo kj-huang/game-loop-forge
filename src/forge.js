@@ -18,7 +18,7 @@ const librarySchema = {
         type: 'object',
         required: ['id', 'name', 'kind', 'goodFor', 'design'],
         properties: {
-          id: { $ref: '#/$defs/id' },
+          id: { type: 'string', minLength: 1 },
           kind: schema.properties.kind,
           design: {
             type: 'object',
@@ -67,7 +67,7 @@ export function forge({ title, starter, drives: wanted = [], pitch, who, minors 
   const { session, lasts, players, resources, actions, loops, rules, accept, ownCards = [] } = structuredClone(archetype.design);
   // A card given twice counts once, and the first one wins.
   const cards = [...new Map([...(own.cards ?? []), ...ownCards, ...builtIn].reverse().map((card) => [card.id, card])).values()].reverse();
-  const people = { ...(who && { who }), ...players, ...(minors && { minors }) };
+  const people = { ...players, ...(who && { who }), ...(minors !== undefined && { minors }) };
   const design = {
     format: 1,
     title,

@@ -44,9 +44,11 @@ function playOnce(model, random, sessions) {
   let cutShort = false;
   let betweenSessions = false;
 
+  /** Changes an amount within its limits, and returns how much it really changed. */
   const add = (id, amount) => {
-    const cap = resources.get(id).cap ?? Infinity;
-    held.set(id, Math.min(cap, Math.max(0, held.get(id) + amount)));
+    const before = held.get(id);
+    held.set(id, Math.min(resources.get(id).cap ?? Infinity, Math.max(0, before + amount)));
+    return held.get(id) - before;
   };
   // Integer ranges roll integers, so {"coins": [1, 6]} behaves like a die.
   const roll = (amount) => {
@@ -79,10 +81,12 @@ function playOnce(model, random, sessions) {
 
   const checkEndings = () => {
     // Between sessions there is no session to end, so those rules must not hide one that ends the game.
-    const hit = endings.find((rule) => !(betweenSessions && rule.ends === 'session')
+    const hits = endings.filter((rule) => !(betweenSessions && rule.ends === 'session')
       && Object.entries(rule.when).every(([id, target]) =>
         typeof target === 'number' ? held.get(id) >= target - EPSILON : held.get(id) <= target.atMost + EPSILON));
-    if (!hit) return;
+    if (!hits.length) return;
+    // Ending the game goes before ending the session. Otherwise the rule written first counts.
+    const hit = hits.find((rule) => rule.ends !== 'session') ?? hits[0];
     const ends = hit.ends ?? 'game';
     stop = ends;
     over = ends === 'game';
@@ -103,7 +107,7 @@ function playOnce(model, random, sessions) {
       earned.set(id, earned.get(id) + amount);
     });
     if (action.risk && random() < action.risk.chance) {
-      Object.entries(action.risk.lose).forEach(([id, amount]) => add(id, -amount));
+      Object.entries(action.risk.lose).forEach(([id, amount]) => spent.set(id, spent.get(id) - add(id, -amount)));
     }
     timesDone.set(action.id, timesDone.get(action.id) + 1);
     if (!firstDone.has(action.id)) firstDone.set(action.id, session);
@@ -115,8 +119,21 @@ function playOnce(model, random, sessions) {
     checkEndings();
   };
 
+  // Losing a run ends the sitting, and the long game still moves on afterwards.
+  const leaveSession = () => {
+    betweenSessions = true;
+    if (stop === 'session' && !cutShort) stop = null;
+  };
+
   /** Goes round a loop. Returns how many actions were carried out. */
   const runLoop = (loop) => {
+    if (betweenSessions && loop.scale === 'session') {
+      // A long loop can contain the sitting itself, and the sitting has its own endings.
+      betweenSessions = false;
+      const played = runLoop(loop);
+      leaveSession();
+      return played;
+    }
     let total = 0;
     for (let round = 0; round < (loop.repeat ?? 1) && !stop; round += 1) {
       let done = 0;
@@ -143,11 +160,7 @@ function playOnce(model, random, sessions) {
       if (resource.resets) held.set(resource.id, startOf(resource));
     }
     for (const loop of topLoops) {
-      // Losing a run ends the sitting. The long game still moves on afterwards.
-      if (loop.scale === 'long' && !betweenSessions) {
-        betweenSessions = true;
-        if (stop === 'session' && !cutShort) stop = null;
-      }
+      if (loop.scale === 'long' && !betweenSessions) leaveSession();
       if (stop) break;
       runLoop(loop);
     }
@@ -160,7 +173,7 @@ function playOnce(model, random, sessions) {
  * @returns {{
  *   sessions: number, trials: number,
  *   resources: Record<string, {low: number, mid: number, high: number}[]>,
- *   flow: Record<string, {earned: number, spent: number}>,
+ *   flow: Record<string, {earned: number, spent: number}>, per session; what a risk takes counts as spent
  *   actions: Record<string, {reached: number, first: number | null, perSession: number}>,
  *   endings: Record<string, {share: number, session: number, perSession: number}>,
  *   stuck: {share: number, session: number} | null,

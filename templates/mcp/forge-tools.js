@@ -2,7 +2,7 @@
 
 import * as z from 'zod/v4';
 import {
-  archetypes, cards as builtInCards, checkDesign, checksById, describePlay, drives, fileProblems, forge, phases, schema, writeReport,
+  archetypes, cards as builtInCards, checkDesign, describePlay, drives, explanations, forge, phases, schema, writeReport,
 } from 'game-loop-forge';
 
 const text = (value) => ({ content: [{ type: 'text', text: value }] });
@@ -19,7 +19,8 @@ const driveIds = drives.map((drive) => `${drive.id} (${drive.name})`).join(', ')
 function describeFindings({ findings, accepted }) {
   if (!findings.length) return `Nothing to fix${accepted.length ? `, ${accepted.length} accepted on purpose` : ''}. The next step is a playtest with real people.`;
   const lines = findings.map((finding) => `- ${finding.level}: ${finding.message}\n  What to do: ${finding.fix} [${finding.check}]`);
-  return `${findings.length} to look at${accepted.length ? `, ${accepted.length} accepted on purpose` : ''}:\n${lines.join('\n')}`;
+  return `${findings.length} to look at${accepted.length ? `, ${accepted.length} accepted on purpose` : ''}:\n${lines.join('\n')}`
+    .replaceAll('docs/format.md', 'forge_describe_format');
 }
 
 /** Saves a design, unless the file itself is broken. */
@@ -45,16 +46,21 @@ export function registerForgeTools(server, store) {
 
   server.registerTool('forge_list_cards', {
     title: 'List mechanic cards',
-    description: 'List mechanics with a starting rule for each, including the person\'s own. Filter by Core Drive or phase to keep the list short. Add a card to a design by putting its id in "cards" on an action or a phase.',
+    description: 'List mechanics with a starting rule for each, including the person\'s own. Filter by Core Drive or phase to keep the list short. Add a card to a design by putting its id in "cards" on an action or a phase. The person\'s own cards come as JSON: also copy that JSON into the list "ownCards" in the design.',
     inputSchema: z.strictObject({
       drive: z.enum(ids(drives)).optional().describe(`One Core Drive: ${driveIds}`),
       phase: z.enum(ids(phases)).optional().describe('One phase of the player\'s journey'),
     }),
     annotations: readOnly,
   }, async ({ drive, phase }) => {
-    const all = [...new Map([...builtInCards, ...store.readLibrary().cards].map((card) => [card.id, card])).values()];
-    const chosen = all.filter((card) => (!drive || card.drive === drive) && (!phase || card.phases.includes(phase)));
-    return text(chosen.map((card) => `- ${card.id} [${card.drive}; ${card.phases.join(', ')}] ${card.name}: ${card.what}\n  Rule: ${card.rule}`).join('\n') || 'No card fits both filters. Leave one out.');
+    const own = store.readLibrary().cards;
+    const fits = (card) => (!drive || card.drive === drive) && (!phase || card.phases.includes(phase));
+    const lines = [
+      ...own.filter(fits).map((card) => `- ${card.id} (their own): ${JSON.stringify(card)}`),
+      ...builtInCards.filter((card) => fits(card) && !own.some(({ id }) => id === card.id))
+        .map((card) => `- ${card.id} [${card.drive}; ${card.phases.join(', ')}] ${card.name}: ${card.what}\n  Rule: ${card.rule}`),
+    ];
+    return text(lines.join('\n') || 'No card fits both filters. Leave one out.');
   });
 
   server.registerTool('forge_new_design', {
@@ -123,11 +129,14 @@ export function registerForgeTools(server, store) {
     const result = checkDesign(design, sessions ? { sessions } : {});
     if (!result.play) return failed(describeFindings(result));
     const table = describePlay(design, result.play);
+    const noEnding = design.rules.some((rule) => rule.when)
+      ? 'No win, lose or end rule came true.'
+      : 'No rule has a "when", so the simulation cannot tell how the game ends.';
     return text([
       `Held at the end of session | ${table.sessions.join(' | ')}`,
       ...table.rows.map((row) => `${row.name} | ${row.amounts.join(' | ')}`),
       '',
-      ...(table.endings.length ? table.endings : ['No win, lose or end rule came true.']),
+      ...(table.endings.length ? table.endings : [noEnding]),
     ].join('\n'));
   });
 
@@ -138,14 +147,13 @@ export function registerForgeTools(server, store) {
     annotations: readOnly,
   }, async ({ name: designName }) => text(writeReport(store.readDesign(designName))));
 
-  const explained = new Map([...checksById, ...Object.entries(fileProblems)]);
   server.registerTool('forge_explain_check', {
     title: 'Explain a check',
     description: 'Say why a check exists, what to do about it, and where the idea comes from.',
-    inputSchema: z.strictObject({ check: z.enum([...explained.keys()]).describe('The id in square brackets after a finding') }),
+    inputSchema: z.strictObject({ check: z.enum([...explanations.keys()]).describe('The id in square brackets after a finding') }),
     annotations: readOnly,
   }, async ({ check }) => {
-    const { title, why, fix, basis } = explained.get(check);
+    const { title, why, fix, basis } = explanations.get(check);
     return text([title, why, `What to do: ${fix}`, basis && `Where this comes from: ${basis}`].filter(Boolean).join('\n'));
   });
 }

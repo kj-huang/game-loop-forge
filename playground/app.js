@@ -1,5 +1,5 @@
 import { archetypes, checkDesign, drives, forge, writeReport } from '../src/index.js';
-import { describeAmounts, ruleTypes } from '../src/describe.js';
+import { describeAmounts, describeLoop, ruleTypes } from '../src/describe.js';
 import { parseStep } from '../src/model.js';
 
 const STORE = 'game-loop-forge';
@@ -26,8 +26,13 @@ const round = (n) => Math.round(n * 10) / 10;
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 let design;
-let previous = null;
 let play = null;
+/** Earlier designs, newest last, for Undo. */
+const past = [];
+/** What the design was called before anyone typed in the Name field again. */
+let named;
+/** True while the file cannot be used. Edits elsewhere would replace what is being typed there. */
+let locked = false;
 
 // ---------------------------------------------------------------- pictures
 
@@ -43,36 +48,43 @@ function drawRings() {
   const circles = s('g');
   const labels = s('g');
   svg.replaceChildren(circles, labels);
-  const spoken = [];
 
   rings.forEach(({ scale, loops }, i) => {
     const radius = 210 - i * (rings.length > 2 ? 72 : 95);
     const width = 2 + i * 2;
-    const steps = loops.flatMap((loop) => loop.steps.map((step) => {
+    const steps = loops.flatMap((loop) => loop.steps.map((step, n) => {
       const { id, optional } = parseStep(step);
       const action = design.actions.find((item) => item.id === id);
       const inner = design.loops.find((item) => item.id === id);
-      return { name: (action ?? inner).name, times: inner?.repeat > 1 ? ` ×${inner.repeat}` : '', optional };
+      return { name: (action ?? inner).name, times: inner?.repeat > 1 ? ` ×${inner.repeat}` : '', optional, starts: n === 0 };
     }));
-    spoken.push(`${scaleNames[scale]}: ${steps.map((step) => step.name).join(', then ')}.`);
+    // Leave the top free for the name of the ring, and shift each ring so that labels do not line up.
+    const angleAt = (n) => (-90 + 55 + ((n + 0.5) * 250) / steps.length + i * 14) * (Math.PI / 180);
 
-    circles.append(s('circle', { class: 'ring', r: radius, 'stroke-width': width }));
+    // Separate loops at the same scale share a ring, with a gap where one ends and the next begins.
+    const gap = 13 / radius;
+    const gaps = loops.length > 1 ? steps.flatMap(({ starts }, n) => (starts ? [n ? angleAt(n - 0.5) : -Math.PI / 2] : [])) : [];
+    if (!gaps.length) circles.append(s('circle', { class: 'ring', r: radius, 'stroke-width': width }));
+    gaps.forEach((from, n) => {
+      const to = gaps[n + 1] ?? gaps[0] + 2 * Math.PI;
+      const point = (angle) => `${radius * Math.cos(angle)},${radius * Math.sin(angle)}`;
+      circles.append(s('path', { class: 'ring', 'stroke-width': width, d: `M${point(from + gap)}A${radius},${radius} 0 ${Number(to - from - 2 * gap > Math.PI)} 1 ${point(to - gap)}` }));
+    });
     const token = s('g', { class: 'turning', style: `animation-duration:${seconds[scale]}s` });
     token.append(s('circle', { class: 'token', cx: 0, cy: -radius, r: 8 }));
     circles.append(token);
     labels.append(s('text', { class: 'scale', y: -radius - 15, 'text-anchor': 'middle' }, scaleNames[scale]));
 
     steps.forEach((step, n) => {
-      // Leave the top free for the name of the ring, and shift each ring so that labels do not line up.
-      const angle = (-90 + 55 + ((n + 0.5) * 250) / steps.length + i * 14) * (Math.PI / 180);
-      const x = radius * Math.cos(angle);
-      const y = radius * Math.sin(angle);
+      const x = radius * Math.cos(angleAt(n));
+      const y = radius * Math.sin(angleAt(n));
       const name = step.name.length > 22 ? `${step.name.slice(0, 21)}…` : step.name;
       circles.append(s('circle', { cx: x, cy: y, r: 9, fill: step.optional ? 'var(--ember)' : '#fff', stroke: '#fff', 'stroke-width': 3 }));
       labels.append(s('text', { x, y: y + 28, 'text-anchor': 'middle' }, `${name}${step.times}`));
     });
   });
-  $('rings-text').textContent = spoken.join(' ');
+  $('rings-text').replaceChildren(...rings.map(({ scale, loops }) => h('li', {}, h('strong', {}, scaleNames[scale]),
+    h('ul', {}, loops.map((loop) => h('li', {}, `${loop.name}: ${describeLoop(design, loop)}`))))));
 }
 
 function showTip(event, value, label) {
@@ -175,8 +187,10 @@ function findingRow(finding) {
         if (!reason.value.trim()) return reason.focus();
         (design.accept ??= []).push({ check: finding.check, ...(finding.on && { on: finding.on }), because: reason.value.trim() });
         refresh();
+        $('verdict').focus();
       };
-      reason.addEventListener('keydown', (event) => { if (event.key === 'Enter') accept(); });
+      // While someone composes Chinese or Japanese, Enter confirms a word. It does not mean they are done.
+      reason.addEventListener('keydown', (event) => { if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) accept(); });
       more.replaceChildren(reason, h('button', { type: 'button', onclick: accept }, 'Accept'));
       reason.focus();
     } }, 'This is on purpose');
@@ -196,7 +210,14 @@ function showFindings({ findings, accepted }) {
   const box = $('accepted');
   box.hidden = !accepted.length;
   box.querySelector('summary').textContent = `${accepted.length} decided on purpose`;
-  box.querySelector('ul').replaceChildren(...accepted.map((finding) => h('li', {}, h('strong', {}, `${finding.title}. `), finding.because)));
+  const takeBack = ({ check, on }) => {
+    design.accept = design.accept.filter((entry) => entry.check !== check || (entry.on && entry.on !== on));
+    if (!design.accept.length) delete design.accept;
+    refresh();
+    $('verdict').focus();
+  };
+  box.querySelector('ul').replaceChildren(...accepted.map((finding) => h('li', {}, h('strong', {}, `${finding.title}. `), `${finding.because} `,
+    h('button', { type: 'button', className: 'link', ariaLabel: `Take it back: ${finding.title}`, onclick: () => takeBack(finding) }, 'Take it back'))));
 }
 
 // ---------------------------------------------------------------- editing
@@ -215,19 +236,23 @@ function field(label, holder, key, rows = 2) {
   return [h('label', { htmlFor: id }, label), input];
 }
 
+/** Rewrites the lines about amounts, which mention names that may just have changed. */
+let showAmounts = () => {};
+
 function showWords() {
-  const amounts = (action) => [
-    action.needs && `needs ${describeAmounts(design, action.needs)}`,
-    action.costs && `costs ${describeAmounts(design, action.costs)}`,
-    action.gains && `gives ${describeAmounts(design, action.gains)}`,
-  ].filter(Boolean).join('; ');
+  const lines = design.actions.map((action) => [action, h('p', { className: 'numbers' })]);
+  showAmounts = () => lines.forEach(([action, line]) => {
+    const amounts = [['needs', action.needs], ['costs', action.costs], ['gives', action.gains]].filter(([, amount]) => amount);
+    line.hidden = !amounts.length;
+    line.textContent = `Now: ${amounts.map(([word, amount]) => `${word} ${describeAmounts(design, amount)}`).join('; ')}`;
+  });
+  showAmounts();
   $('words').replaceChildren(
     h('div', {}, field('In one sentence: who is the player, what do they do, and why do they care?', design, 'pitch')),
     h('div', {}, h('h3', {}, 'What the rules count'), h('div', { className: 'grid' }, design.resources.map((resource) => h('div', {}, field(ruleKind[resource.kind], resource, 'name', 1))))),
-    h('div', {}, h('h3', {}, 'What the player does'), h('div', { className: 'grid' }, design.actions.map((action) => h('div', {},
+    h('div', {}, h('h3', {}, 'What the player does'), h('div', { className: 'grid' }, lines.map(([action, line]) => h('div', {},
       field('Action', action, 'name', 1), field('What happens', action, 'does'),
-      field('The trade-off, if there is one', action, 'choice', 3), field('How the player can tell it worked', action, 'feedback'),
-      amounts(action) ? h('p', { className: 'numbers' }, `Now: ${amounts(action)}`) : null)))),
+      field('The trade-off, if there is one', action, 'choice', 3), field('How the player can tell it worked', action, 'feedback'), line)))),
     h('div', {}, h('h3', {}, 'The rules'), h('div', { className: 'grid' }, design.rules.map((rule) => h('div', {}, field(ruleTypes[rule.type], rule, 'text', 4))))),
   );
 }
@@ -235,32 +260,51 @@ const ruleKind = { spend: 'Earned to be spent', progress: 'Meant to pile up', li
 
 // ---------------------------------------------------------------- state
 
+/** Holds everything that edits the design until the file can be used again. */
+function lock(value) {
+  locked = value;
+  $('words').inert = locked;
+  document.querySelectorAll('#findings .more, #accepted button').forEach((element) => { element.inert = locked; });
+  ['results', 'words', 'rings', 'rings-text'].forEach((id) => $(id).classList.toggle('stale', locked));
+  $('save-report').disabled = locked;
+}
+
 function refresh({ words = true, file = true } = {}) {
   const result = checkDesign(design);
   ({ play } = result);
   showFindings(result);
-  $('results').classList.toggle('stale', !play);
   if (play) {
     drawRings();
     drawDrives(result.reading);
     drawPlay();
     if (words) showWords();
+    else showAmounts();
     $('title').value = design.title;
+    named = design.title;
     localStorage.setItem(STORE, JSON.stringify(design));
   }
   if (file) {
     $('file').value = JSON.stringify(design, null, 2);
     $('file-problem').textContent = '';
   }
+  lock(!play);
 }
 
-function replaceDesign(next) {
-  previous = design;
-  $('undo').hidden = !previous;
-  design = next;
-  const aims = Object.entries(next.drives ?? {}).sort(([, a], [, b]) => b - a).map(([id]) => id);
+/** Keeps the current design for Undo, with the text of the file when that could not be read. */
+function remember(current = design) {
+  past.push({ design: current, unread: $('file-problem').textContent && $('file').value });
+  $('undo').hidden = false;
+}
+
+function showAims() {
+  const aims = Object.entries(design.drives ?? {}).sort(([, a], [, b]) => b - a).map(([id]) => id);
   if (aims.length) [1, 2, 3].forEach((n) => { $(`drive-${n}`).value = aims[n - 1] ?? ''; });
+}
+
+function show(next) {
+  design = next;
   refresh();
+  showAims();
 }
 
 function readBrief() {
@@ -272,14 +316,19 @@ function openText(text) {
   let next;
   try {
     next = JSON.parse(text);
+    if (!next || typeof next !== 'object' || Array.isArray(next)) throw new Error('a design starts with { and ends with }');
   } catch (error) {
-    $('file-problem').textContent = `This is not valid JSON yet: ${error.message}`;
+    $('file-problem').textContent = `This cannot be read yet: ${error.message}`;
     return false;
   }
   $('file-problem').textContent = '';
   design = next;
   refresh({ file: false });
   return true;
+}
+
+function readFile() {
+  if (!openText($('file').value)) lock(true);
 }
 
 function save(name, text, type) {
@@ -298,39 +347,50 @@ $('drive-2').value = 'unpredictability';
 
 $('brief').addEventListener('submit', (event) => {
   event.preventDefault();
-  replaceDesign(forge(readBrief()));
+  // The name at the top now belongs to the new design, so the old one gets its own name back.
+  remember({ ...design, title: named });
+  show(forge(readBrief()));
 });
 $('title').addEventListener('input', () => {
-  if (!$('title').value.trim()) return;
+  if (locked || !$('title').value.trim()) return;
   design.title = $('title').value;
   $('file').value = JSON.stringify(design, null, 2);
   localStorage.setItem(STORE, JSON.stringify(design));
 });
-$('undo').addEventListener('click', () => replaceDesign(previous));
-$('example').addEventListener('change', async () => {
-  const name = $('example').value;
-  $('example').value = '';
-  if (!name) return;
-  const response = await fetch(`../examples/${name}.json`);
-  replaceDesign(await response.json());
+$('undo').addEventListener('click', () => {
+  const { design: before, unread } = past.pop();
+  $('undo').hidden = !past.length;
+  show(before);
+  if (unread) {
+    $('file').value = unread;
+    readFile();
+  }
+});
+$('open-example').addEventListener('click', async () => {
+  const response = await fetch(`../examples/${$('example').value}.json`);
+  const example = await response.json();
+  remember();
+  show(example);
 });
 let waiting;
 $('file').addEventListener('input', () => {
   clearTimeout(waiting);
-  waiting = setTimeout(() => openText($('file').value), 250);
+  waiting = setTimeout(readFile, 250);
 });
 $('open').addEventListener('change', async () => {
   const [file] = $('open').files;
   if (!file) return;
-  const before = design;
-  if (openText(await file.text())) {
-    previous = before;
-    $('undo').hidden = false;
-    $('file').value = JSON.stringify(design, null, 2);
-  }
+  const text = await file.text();
   $('open').value = '';
+  const before = design;
+  const unread = $('file-problem').textContent && $('file').value;
+  if (!openText(text)) return;
+  past.push({ design: before, unread });
+  $('undo').hidden = false;
+  $('file').value = JSON.stringify(design, null, 2);
+  showAims();
 });
-$('save-json').addEventListener('click', () => save(`${fileName()}.json`, `${JSON.stringify(design, null, 2)}\n`, 'application/json'));
+$('save-json').addEventListener('click', () => save(`${fileName()}.json`, `${$('file').value.trimEnd()}\n`, 'application/json'));
 $('save-report').addEventListener('click', () => save(`${fileName()}.md`, writeReport(design), 'text/markdown'));
 
 try {
@@ -339,4 +399,4 @@ try {
 } catch {
   design = forge({ ...readBrief(), title: 'My first loop' });
 }
-refresh();
+show(design);

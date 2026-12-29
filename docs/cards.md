@@ -314,9 +314,9 @@ A visible danger gets closer unless the player acts.
 
 `safe-failure` · Onboarding · also Development & Accomplishment
 
-The player loses once, early, where it costs nothing and teaches something.
+The first loss comes early and is given back, so the player learns what they could lose later.
 
-> The first loss gives back everything and shows its cause.
+> The first loss gives back everything, shows its cause, and shows what it will cost next time.
 
 ### Push your luck
 

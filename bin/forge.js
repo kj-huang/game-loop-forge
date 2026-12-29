@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs, styleText } from 'node:util';
 import { writeMcpServer } from '../src/scaffold.js';
-import { archetypes, cards, checkDesign, checksById, describePlay, drives, fileProblems, forge, phases, writeReport } from '../src/index.js';
+import { archetypes, cards, checkDesign, describePlay, drives, explanations, forge, phases, writeReport } from '../src/index.js';
 
 const HELP = `Usage: node bin/forge.js <command>
 
@@ -64,8 +65,12 @@ function readDesign() {
 
 function writeNew(path, text) {
   if (existsSync(path) && !options.force) throw new UsageError(`${path} already exists. Add --force to replace it.`);
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);
 }
+
+/** How many columns a text takes in a terminal. Chinese, Japanese and Korean characters take two. */
+const columns = (text) => text.length + (text.match(/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe6f\uff00-\uff60\uffe0-\uffe6]/g) ?? []).length;
 
 const pluralise = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
@@ -79,22 +84,24 @@ function printFindings({ findings, accepted }) {
   console.log(accepted.length ? `${summary}, ${accepted.length} accepted` : summary);
 }
 
+const wantedDrives = () => options.drives?.split(',').map((id) => id.trim());
+
 async function askForBrief() {
   const ask = createInterface({ input: process.stdin, output: process.stdout });
-  const choose = async (question, items, line) => {
+  const choose = async (question, items, line, most = 1) => {
     console.log(`\n${question}`);
     items.forEach((item, i) => console.log(`  ${String(i + 1).padStart(2)}  ${line(item)}`));
     for (;;) {
       const picks = (await ask.question('> ')).split(/[\s,]+/).filter(Boolean).map((n) => items[Number(n) - 1]);
-      if (picks.length && picks.every(Boolean)) return picks.map((item) => item.id);
-      console.log(`Type a number from 1 to ${items.length}.`);
+      if (picks.length && picks.length <= most && picks.every(Boolean) && new Set(picks).size === picks.length) return picks.map((item) => item.id);
+      console.log(most > 1 ? `Type up to ${most} different numbers from 1 to ${items.length}.` : `Type one number from 1 to ${items.length}.`);
     }
   };
   try {
     const title = options.title ?? ((await ask.question('What is it called? ')).trim() || 'Untitled');
     const pitch = options.pitch ?? (await ask.question('In one sentence: who is the player, and what do they do? ')).trim();
     const starter = options.starter ?? (await choose('Which loop is closest?', archetypes, (a) => `${a.name}. ${a.goodFor}.`))[0];
-    const wanted = options.drives?.split(',') ?? await choose('Why should people want to play? Pick up to three, strongest first.', drives, (d) => `${d.name}. ${d.plain}`);
+    const wanted = wantedDrives() ?? await choose('Why should people want to play? Pick up to three, strongest first.', drives, (d) => `${d.name}. ${d.plain}`, 3);
     return { title, pitch, starter, drives: wanted };
   } finally {
     ask.close();
@@ -108,7 +115,7 @@ const commands = {
     const enough = options.title && options.starter;
     if (!enough && !process.stdin.isTTY) throw new UsageError('Give at least --title and --starter, or run this in a terminal to be asked.');
     const brief = enough
-      ? { title: options.title, starter: options.starter, pitch: options.pitch, drives: options.drives?.split(',').map((id) => id.trim()) }
+      ? { title: options.title, starter: options.starter, pitch: options.pitch, drives: wantedDrives() }
       : await askForBrief();
     let design;
     try {
@@ -142,8 +149,8 @@ const commands = {
       return;
     }
     const { sessions: marks, rows, endings } = describePlay(design, result.play);
-    const width = Math.max(...rows.map((row) => row.name.length), 8);
-    const line = (label, values) => `${label.padEnd(width)}${values.map((value) => String(value).padStart(9)).join('')}`;
+    const width = Math.max(...rows.map((row) => columns(row.name)), 8);
+    const line = (label, values) => `${label}${' '.repeat(width - columns(label))}${values.map((value) => String(value).padStart(9)).join('')}`;
     console.log(`Typical amounts at the end of a session, among plays still going, from ${result.play.trials} simulated plays\n`);
     console.log(paint('dim', line('Session', marks)));
     rows.forEach((row) => console.log(line(row.name, row.amounts)));
@@ -175,8 +182,8 @@ const commands = {
   },
 
   explain() {
-    const check = checksById.get(target) ?? (Object.hasOwn(fileProblems, target ?? '') ? fileProblems[target] : null);
-    if (!check) throw new UsageError(`Name a check: ${[...checksById.keys(), ...Object.keys(fileProblems)].join(', ')}.`);
+    const check = explanations.get(target);
+    if (!check) throw new UsageError(`Name a check: ${[...explanations.keys()].join(', ')}.`);
     console.log(paint('bold', check.title));
     if (check.why) console.log(`\n${check.why}`);
     console.log(`\nWhat to do: ${check.fix}`);
@@ -192,7 +199,7 @@ const commands = {
     }
     const { folder, name } = writeMcpServer(target);
     console.log(`\nYour MCP server "${name}" is in ${folder}\n`);
-    console.log(`  1. cd ${folder}`);
+    console.log(`  1. cd "${folder}"`);
     console.log('  2. npm install');
     console.log('  3. npm run try          (lists the tools)');
     console.log('  4. Open README.md there to connect it to your AI app.\n');
@@ -208,7 +215,8 @@ if (options.help || !command) {
   try {
     await commands[command]();
   } catch (error) {
-    if (!(error instanceof UsageError)) throw error;
+    // Ctrl+C and problems with files on disk explain themselves. Anything else is a bug and keeps its stack trace.
+    if (!(error instanceof UsageError) && !error.syscall && error.name !== 'AbortError') throw error;
     console.error(error.message);
     process.exitCode = 2;
   }

@@ -16,9 +16,9 @@ export function writeMcpServer(target) {
   const folder = resolve(target);
   const name = basename(folder).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-forge';
   const server = join(folder, 'server.js');
-  const isNew = !existsSync(server);
+  const isNew = !OURS.some((file) => existsSync(join(folder, file)));
   const words = {
-    name, node: process.execPath, jsonPath: JSON.stringify(server), shellPath: /^[\w./:\\-]+$/.test(server) ? server : `"${server}"`,
+    name, node: process.execPath, jsonPath: JSON.stringify(server), shellPath: /^[\w./:-]+$/.test(server) ? server : `"${server}"`,
   };
 
   mkdirSync(folder, { recursive: true });
@@ -36,7 +36,7 @@ export function writeMcpServer(target) {
       private: true,
       type: 'module',
       engines: { node: '>=22.13' },
-      scripts: { start: 'node server.js', try: 'node try.js' },
+      scripts: { start: 'node server.js', try: 'node try.js', refresh: 'game-loop-forge mcp . --force' },
       dependencies: {
         '@modelcontextprotocol/server': '^2.6.0',
         'game-loop-forge': `file:${relative(folder, root).replaceAll('\\', '/')}`,

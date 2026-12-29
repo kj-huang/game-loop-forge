@@ -21,17 +21,20 @@ const usedBy = ({ design, model }, id) => design.actions.filter((action) => mode
 const givenBy = ({ design, model }, id) => design.actions.filter((action) => model.gives(action).has(id));
 const careRules = (design) => design.rules.filter((rule) => rule.type === 'care');
 const isPaid = (action, model) => Object.keys(action.costs ?? {}).some((id) => model.resources.get(id).kind === 'money');
+/** Something only money can buy, such as a costume, is not earned. */
+const isEarned = (c, id) => givenBy(c, id).some((action) => !isPaid(action, c.model));
+const isEnding = (rule) => ['win', 'lose', 'end'].includes(rule.type);
 
-/** Everything real money can turn into, each with the chain of names that leads there. */
+/** Everything real money can turn into or multiply, each with the chain of names that leads there. */
 function boughtWithMoney({ design, model }) {
   const chains = new Map(design.resources.filter((r) => r.kind === 'money').map((r) => [r.id, [r.name]]));
   const queue = [...chains.keys()];
   while (queue.length) {
     const from = queue.shift();
     for (const action of design.actions) {
-      if (!Object.hasOwn(action.costs ?? {}, from)) continue;
+      const paysWithIt = Object.hasOwn(action.costs ?? {}, from);
       for (const id of model.gives(action)) {
-        if (chains.has(id)) continue;
+        if (chains.has(id) || !(paysWithIt || action.gains[id].per === from)) continue;
         chains.set(id, [...chains.get(from), model.resources.get(id).name]);
         queue.push(id);
       }
@@ -62,7 +65,7 @@ function possibleActions({ design, model }) {
 }
 
 const scaleNames = { moment: 'moment-to-moment', session: 'session', long: 'long-term' };
-const vague = /\b(usually|sometimes|normally|generally|reasonabl[ey]|appropriate(ly)?|etc|and so on|if necessary|as needed)\b/i;
+const vague = /\b(usually|sometimes|normally|generally|reasonabl[ey]|appropriate(ly)?|etc|and so on|if necessary|as needed)\b|通常|有時候|有時會|一般來說|適當|視情況|必要時/i;
 
 export const checks = [
   // Loops
@@ -84,9 +87,12 @@ export const checks = [
     title: 'A loop does not feed itself',
     why: 'In a loop, what you gain changes the next time round. Without that the player is repeating a chore, or following a story that is used up once seen.',
     fix: 'Let something this loop produces make its own actions cheaper, stronger or newly possible.',
-    basis: 'Daniel Cook, "Loops and Arcs" (2012).',
+    basis: 'This project\'s reading of Daniel Cook, "Loops and Arcs" (2012). His loop closes when the player understands more. This check can only see amounts.',
     run: ({ design, model }) => design.loops
-      .filter((loop) => !model.actionsIn(loop).some((action) => model.reaches(action.id, action.id)))
+      .filter((loop) => {
+        const inside = model.actionsIn(loop);
+        return !inside.some((a) => inside.some((b) => model.reaches(a.id, b.id)));
+      })
       .map((loop) => ({ on: loop.id, message: `Nothing gained in "${loop.name}" ever changes the next round of it.` })),
   },
   {
@@ -160,7 +166,7 @@ export const checks = [
     fix: 'Add something worth buying with it, or change its kind to "progress" if it is meant to pile up.',
     basis: 'Ernest Adams and Joris Dormans, "Game Mechanics: Advanced Game Design" (2012), on sources and drains.',
     run: (c) => c.design.resources
-      .filter((r) => r.kind === 'spend' && givenBy(c, r.id).length && !usedBy(c, r.id).length)
+      .filter((r) => r.kind === 'spend' && isEarned(c, r.id) && !usedBy(c, r.id).length)
       .map((r) => ({ on: r.id, message: `Players earn ${r.name} and can never use it.` })),
   },
   {
@@ -172,7 +178,7 @@ export const checks = [
     run: (c) => {
       const inRules = new Set(c.design.rules.flatMap((rule) => [...mentions(rule.text), ...Object.keys(rule.when ?? {})]));
       return c.design.resources
-        .filter((r) => !(r.kind === 'spend' && givenBy(c, r.id).length) && !usedBy(c, r.id).length && !inRules.has(r.id))
+        .filter((r) => !(r.kind === 'spend' && isEarned(c, r.id)) && !usedBy(c, r.id).length && !inRules.has(r.id))
         .map((r) => ({ on: r.id, message: `What changes when the player has more ${r.name}?` }));
     },
   },
@@ -184,7 +190,8 @@ export const checks = [
     basis: 'Ernest Adams and Joris Dormans, "Game Mechanics: Advanced Game Design" (2012), on drains without sources.',
     run: (c) => c.design.resources
       .filter((r) => r.kind !== 'money' && !r.resets && r.start > 0 && !givenBy(c, r.id).length
-        && c.design.actions.some((action) => Object.hasOwn(action.costs ?? {}, r.id)))
+        && c.design.actions.some((action) => Object.hasOwn(action.costs ?? {}, r.id))
+        && !c.design.rules.some((rule) => isEnding(rule) && rule.when?.[r.id]?.atMost !== undefined))
       .map((r) => ({ on: r.id, message: `${r.name} is spent and never comes back. Is running out meant to end things?` })),
   },
   {
@@ -197,7 +204,7 @@ export const checks = [
       .filter((r) => r.kind === 'spend' && !r.resets && play.flow[r.id].spent > 0 && play.flow[r.id].spent < play.flow[r.id].earned / 2)
       .map((r) => {
         const { earned, spent } = play.flow[r.id];
-        return { on: r.id, message: `Players earn about ${round(earned)} ${r.name} per session and spend ${round(spent)}.` };
+        return { on: r.id, message: `The design hands out about ${round(earned)} ${r.name} per session, and players spend or lose ${round(spent)}.` };
       }),
   },
   {
@@ -274,6 +281,9 @@ export const checks = [
     basis: 'Simulated from your numbers.',
     run: ({ design, play }) => design.rules
       .filter((rule) => rule.when && ['win', 'end'].includes(rule.type) && (play.endings[rule.id]?.share ?? 0) < 0.1)
+      // With two ways to win, or a clock behind a win, the one that comes first hides the other. That is normal.
+      .filter((rule) => !design.rules.some((other) => other !== rule && (other.ends ?? 'game') === 'game'
+        && (other.type === 'win' || rule.type === 'end') && (play.endings[other.id]?.share ?? 0) > 0.9))
       .map((rule) => ({
         on: rule.id,
         message: `The ${rule.type} rule "${rule.id}" came true in ${percent(play.endings[rule.id]?.share ?? 0)} of ${simulated({ design, play })}.`,
@@ -296,7 +306,7 @@ export const checks = [
     run: ({ design }) => [
       ...about(design.pitch === PITCH_TO_WRITE, 'Who is the player, what do they do, and why do they care?'),
       ...design.rules.filter((rule) => rule.from && rule.text === cardsById.get(rule.from)?.rule).map((rule) => ({
-        on: rule.id, message: `How exactly does "${cardsById.get(rule.from).name}" work in your game?`,
+        on: rule.id, message: `How exactly does "${cardsById.get(rule.from).name}" work in your game? Its rule is "${rule.id}".`,
       })),
     ],
   },
@@ -382,7 +392,7 @@ export const checks = [
     title: 'Real money leads to a random result',
     why: 'Paying for a chance works like gambling. Several countries regulate it, and some players are hurt by it.',
     fix: 'Sell the item itself, or let random rewards only be earned. If you keep it: publish the odds, guarantee a result after a set number of tries, and never offer it to minors.',
-    basis: 'José Zagal, Staffan Björk and Chris Lewis, "Dark Patterns in the Design of Games" (2013); loot box rules differ by country, so check yours.',
+    basis: 'This project\'s own rule. Garea et al. (2021) found a small to moderate link between loot box spending and problem gambling, which does not show that one causes the other. Loot box rules differ by country, so check yours.',
     run: (c) => {
       const bought = boughtWithMoney(c);
       return c.design.actions
@@ -400,7 +410,7 @@ export const checks = [
     title: 'Real money buys progress',
     why: 'Players who do not pay learn that their effort counts for less, and the pressure to pay becomes part of the rules.',
     fix: 'Sell things that change how the game looks, or whole new content. Keep progress and winning for play.',
-    basis: 'Zagal, Björk and Lewis (2013), on monetary dark patterns.',
+    basis: 'José Zagal, Staffan Björk and Chris Lewis, "Dark Patterns in the Design of Games" (2013), on monetary dark patterns.',
     run: (c) => {
       const bought = boughtWithMoney(c);
       const decides = new Set(c.design.rules.filter((rule) => rule.type === 'win').flatMap((rule) => Object.keys(rule.when ?? {})));
@@ -456,7 +466,9 @@ export const checks = [
     run: ({ design }) => {
       const limited = new Set(design.resources.filter((r) => r.kind === 'limit').map((r) => r.id));
       const runsOut = design.actions.some((action) => Object.keys(action.costs ?? {}).some((id) => limited.has(id)));
-      return about(!runsOut && !careRules(design).length && !design.rules.some((rule) => rule.ends === 'session'),
+      // When the whole game is one sitting, the end of the game is the end of the sitting.
+      const ends = design.rules.some((rule) => rule.ends === 'session' || (design.lasts === 1 && isEnding(rule)));
+      return about(!runsOut && !careRules(design).length && !ends,
         'How does the player know that this is a good moment to stop?');
     },
   },

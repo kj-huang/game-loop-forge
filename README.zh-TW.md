@@ -8,11 +8,11 @@
 
 選一個起始循環，再選最多三個讓人想玩的理由，工具就會寫出第一版可以運作的規則，並列出哪裡自相矛盾、哪裡會卡住，以及哪些事只有你能決定。
 
-> 這些「理由」來自周郁凱（Yu-kai Chou）[八角框架（Octalysis Framework）](https://yukaichou.com/)的八大核心驅動力。本專案不是八角框架的官方專案，也未經周郁凱審閱。他的網站註明，將框架用於商業用途需要取得授權。如果要用在收費的工作上，請先閱讀 [NOTICE.md](NOTICE.md)。
+> 這些「理由」來自周郁凱（Yu-kai Chou）[八角框架（Octalysis Framework）](https://yukaichou.com/)的八大核心動力。本專案不是八角框架的官方專案，也未經周郁凱審閱。他的網站註明，將框架用於商業用途需要取得授權。如果要用在收費的工作上，請先閱讀 [NOTICE.md](NOTICE.md)。
 
 ## 試試看
 
-需要 [Node.js](https://nodejs.org) 22.13 以上版本，不必安裝其他套件。
+需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 git clone），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
 
 ```bash
 npm start
@@ -36,13 +36,13 @@ node bin/forge.js check my-game.json
 
 ## 它能找出什麼問題
 
-範例 [Lantern Keepers](examples/lantern-keepers.md) 是一款提燈走進濃霧的遊戲。第一版的玩家最多只能帶 40 個餘燼，點亮最後一戶人家卻要花 44 個。每條規則單獨看都很合理，但模擬 200 次之後，工具回報：
+範例 [Lantern Keepers](examples/lantern-keepers.md)（英文）是一款提燈走進濃霧的遊戲。第一版的玩家最多只能帶 40 個餘燼，點亮最後一戶人家卻要花 44 個。每條規則單獨看都很合理，但模擬 200 次之後，工具回報：
 
 ```text
 warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 sessions.
 ```
 
-也就是說，沒有人贏得了。調高攜帶上限、降低花費之後，一般玩家大約在第 22 次遊玩時獲勝。
+也就是說，沒有人贏得了。在完成的範例裡，玩家最多能帶 80 個，一般玩家大約在第 22 次遊玩時獲勝。
 
 檢查結果分成三種：
 
@@ -50,7 +50,7 @@ warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 s
 | --- | --- |
 | **error（錯誤）** | 設計自相矛盾。 |
 | **warning（警告）** | 照現在的寫法，很可能行不通。 |
-| **question（提問）** | 理論上值得再想一下。「我是故意的」也是很好的答案。 |
+| **question（提問）** | 從設計理論來看，這裡值得再問一句。回答「我是故意的」也完全可以。 |
 
 警告和提問都可以選擇接受，並寫下理由，理由會跟著設計檔一起保存。[所有檢查項目與出處](docs/checks.md)（英文）。
 
@@ -82,7 +82,7 @@ warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 s
 
 - [格式的每個欄位](docs/format.md)（英文）
 - [機制卡](docs/cards.md)：常見的遊戲機制，每張都附一條可以直接修改的規則（英文）
-- 完整範例：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[閱讀 App](examples/slow-reader.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
+- 完整範例（英文）：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[閱讀 App](examples/slow-reader.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
 
 ## 打造你自己的 MCP 伺服器
 
@@ -114,11 +114,15 @@ npm run try
 
 伺服器只在你的電腦上執行，本身不會連上網路，也只會寫入自己的 `designs/` 資料夾。工具回傳的內容會交給你所連接的 AI 應用程式。
 
-## 八大核心驅動力
+## 用在自動化流程
+
+設計有 error 時，`check` 的結束代碼是 1。加上 `--strict`，有 warning 也會算失敗；加上 `--json`，會輸出其他程式能讀取的格式。想在 JavaScript 裡使用，可以從 [src/index.js](src/index.js) 匯入 `forge`、`checkDesign`、`simulate` 和 `writeReport`。
+
+## 八大核心動力
 
 括號裡是設計檔使用的代號。
 
-| | 核心驅動力 | 英文名稱與代號 |
+| | 核心動力 | 英文名稱與代號 |
 | --- | --- | --- |
 | 1 | 重大使命與呼召 | Epic Meaning & Calling（`meaning`） |
 | 2 | 發展與成就 | Development & Accomplishment（`accomplishment`） |
@@ -129,11 +133,11 @@ npm run try
 | 7 | 不確定性與好奇心 | Unpredictability & Curiosity（`unpredictability`） |
 | 8 | 損失與避免 | Loss & Avoidance（`avoidance`） |
 
-中文名稱參考台灣常見的譯法，不是官方譯名，以英文為準。想深入了解，可以讀周郁凱的《遊戲化實戰全書》。
+中文名稱參考周郁凱《遊戲化實戰全書》（商業周刊出版）的譯法，意思以英文為準。想深入了解，可以讀這本書。
 
 ## 理論依據
 
-核心驅動力用來說明動機。循環與經濟的檢查則來自其他研究與著作，包括 Adams 與 Dormans 談遊戲經濟、Daniel Cook 談循環、Salen 與 Zimmerman 談規則。學界目前仍認為八角框架缺少實證驗證，所以這個工具只用它來提問，不用它來打分數。[出處、限制，以及哪些是本專案自己的判斷](docs/theory.md)（英文）。
+核心動力用來說明動機。循環與經濟的檢查則來自其他研究與著作，包括 Adams 與 Dormans 談遊戲經濟、Daniel Cook 談循環、Salen 與 Zimmerman 談規則。學界目前仍認為八角框架缺少實證驗證，所以這個工具只用它來提問，不用它來打分數。[出處、限制，以及哪些是本專案自己的判斷](docs/theory.md)（英文）。
 
 ## 參與貢獻
 

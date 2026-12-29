@@ -15,8 +15,25 @@ export const fileProblems = {
   'unknown-id': { title: 'An id points at nothing', fix: 'Correct the spelling, or add the missing entry.' },
   'loop-in-itself': { title: 'A loop contains itself', fix: 'Remove the step that points back to a loop already being played.' },
 };
+const unusedAccept = { title: 'An accepted check no longer applies', fix: 'Delete the entry from "accept".' };
+
+/** Everything that can stand in square brackets after a finding, with its explanation. */
+export const explanations = new Map([...checksById, ...Object.entries(fileProblems), ['unused-accept', unusedAccept]]);
 
 const problem = (check, on, message) => ({ check, level: 'error', group: 'file', on, message, ...fileProblems[check] });
+
+function findOrderProblems(design) {
+  const problems = [];
+  design.actions.forEach((action) => Object.entries(action.gains ?? {}).forEach(([id, gain]) => {
+    const range = gain.amount ?? gain;
+    if (Array.isArray(range) && range[0] > range[1]) {
+      problems.push(problem('bad-format', action.id, `The action "${action.id}" gives ${range[0]} to ${range[1]} "${id}". Write the smaller number first.`));
+    }
+  }));
+  const { min, max } = design.players ?? {};
+  if (min > max) problems.push(problem('bad-format', null, `players.max is ${max}, which is less than players.min, ${min}.`));
+  return problems;
+}
 
 function findIdProblems(design) {
   const problems = [];
@@ -77,6 +94,9 @@ export function checkDesign(design, options = {}) {
   const misfits = validate(design, schema);
   if (misfits.length) return stop(misfits.map(({ path, message }) => problem('bad-format', null, `${path || 'The file'} ${message}.`)));
 
+  const orderProblems = findOrderProblems(design);
+  if (orderProblems.length) return stop(orderProblems);
+
   const idProblems = findIdProblems(design);
   if (idProblems.length) return stop(idProblems);
 
@@ -104,11 +124,13 @@ export function checkDesign(design, options = {}) {
     }
   }
   for (const entry of waivers.filter(({ used }) => !used)) {
+    const isError = checksById.get(entry.check).level === 'error';
     findings.push({
-      check: 'unused-accept', level: 'question', group: 'file', on: entry.on ?? null,
-      title: 'An accepted check no longer applies',
-      message: `You accepted "${entry.check}"${entry.on ? ` on "${entry.on}"` : ''}, and it no longer comes up. Can the entry go?`,
-      fix: 'Delete the entry from "accept".',
+      check: 'unused-accept', level: 'question', group: 'file', on: entry.on ?? null, ...unusedAccept,
+      ...(isError && { title: 'An error cannot be accepted' }),
+      message: isError
+        ? `"${entry.check}" is an error, and errors cannot be accepted. Can the entry go?`
+        : `You accepted "${entry.check}"${entry.on ? ` on "${entry.on}"` : ''}, and it no longer comes up. Can the entry go?`,
     });
   }
 

@@ -50,8 +50,9 @@ test('every drive has a card for every phase', () => {
 test('cards only use known drives, phases and rule types', () => {
   const ruleTypes = ['setup', 'turn', 'limit', 'score', 'care'];
   for (const card of cards) {
-    assert.ok([card.drive, ...card.also].every((id) => ids.includes(id)), card.id);
-    assert.ok(!card.also.includes(card.drive), card.id);
+    const { also = [] } = card;
+    assert.ok([card.drive, ...also].every((id) => ids.includes(id)), card.id);
+    assert.ok(!also.includes(card.drive), card.id);
     assert.ok(card.phases.every((id) => phases.some((phase) => phase.id === id)), card.id);
     assert.ok(ruleTypes.includes(card.ruleType), card.id);
     assert.ok(card.what && card.rule, card.id);
@@ -68,8 +69,27 @@ test('the report names things instead of showing ids', () => {
   assert.doesNotMatch(report, /\{[a-z-]+\}|undefined|NaN|\[object/);
 });
 
+test('the report shows rare odds and bold Chinese names the way they are meant', () => {
+  const design = readJson('examples/lantern-keepers.json');
+  design.resources.find(({ id }) => id === 'ember').name = '餘燼（可帶走）';
+  design.actions.find(({ id }) => id === 'listen').gains.voice.chance = 0.004;
+  design.actions.find(({ id }) => id === 'walk').risk.chance = 0.0003;
+  const report = writeReport(design);
+  assert.match(report, /\(0\.4% of the time\)/);
+  assert.match(report, /0\.03% chance to lose/);
+  assert.match(report, /<strong>餘燼（可帶走）<\/strong>/);
+});
+
 test('a report on a broken file lists what is wrong', () => {
   assert.match(writeReport({ format: 1 }), /cannot be read yet[\s\S]*missing "title"/);
+});
+
+test('the brief wins over the players of a starter', () => {
+  const starter = { ...starterFrom('mine', readJson('examples/night-market.json')) };
+  starter.design.players = { who: 'Families', min: 2, max: 4, minors: true };
+  const make = (brief) => forge({ title: 'Test', starter: 'mine', ...brief }, { starters: [starter] }).players;
+  assert.deepEqual(make({}), { who: 'Families', min: 2, max: 4, minors: true });
+  assert.deepEqual(make({ who: 'Nurses', minors: false }), { who: 'Nurses', min: 2, max: 4, minors: false });
 });
 
 const ownCard = {

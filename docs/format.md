@@ -57,7 +57,7 @@ What the player does. Think of verbs.
 - `does` is what happens, in one plain sentence.
 - `needs` are amounts the player must have. They are not used up.
 - `costs` are used up. An amount is a number, or `amount` with `per` to multiply it by how much of another resource the player holds.
-- `gains` are received. An amount can also be a range such as `[1, 6]`, or have a `chance` from 0 to 1.
+- `gains` are received. An amount can also be a range such as `[1, 6]`, smaller number first, or have a `chance` from 0 to 1.
 - `risk` is what can go wrong: a `chance`, and what you `lose`. For example `{ "chance": 0.2, "lose": { "health": 1 } }`.
 - `choice` is the trade-off the player weighs. Leave it out if there is none.
 - `feedback` is what the player sees, hears or feels straight away.
@@ -75,6 +75,8 @@ The order in which things repeat. A step is the id of an action or of another lo
 - `steps` run in order. A step the player cannot afford ends the round. Add `?` to a step to skip it instead.
 - `repeat` is how many times the loop goes round each time it starts. Default 1.
 
+In the simulation, every loop that is not a step of another loop starts once per session: `moment` loops first, then `session`, then `long`. `scale` does not make a loop run less often. To slow a loop down, make its steps cost more. When a rule ends a session early, only the `long` loops still go on.
+
 ## Rules
 
 Write rules the way you would read them aloud. `{id}` points at a resource or an action, so renaming something never leaves a rule behind.
@@ -86,7 +88,7 @@ Write rules the way you would read them aloud. `{id}` points at a resource or an
 - `text` is the rule itself.
 - `type` is one of `setup`, `turn` (order of play), `limit` (what you may not do), `score`, `win`, `lose`, `end` or `care` (protects the player).
 - `when` lets the simulation recognise the end. A number means "at least". For "at most", use `atMost`: `{ "health": { "atMost": 0 } }`.
-- `ends` is `session` or `game`. Default `game`.
+- `ends` is `session` or `game`. Default `game`. When two endings come true at once, one that ends the game goes before one that ends the session. Otherwise the one written first counts.
 - `from` is the card a rule came from.
 
 ## Drives

@@ -12,7 +12,7 @@ You choose a starter loop and up to three reasons people should want to play. Th
 
 ## Try it
 
-You need [Node.js](https://nodejs.org) 22.13 or newer. There is nothing to install.
+You need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with git. Then open a terminal in that folder. There is nothing else to install.
 
 ```bash
 npm start
@@ -40,7 +40,7 @@ node bin/forge.js check my-game.json
 warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 sessions.
 ```
 
-With a bigger pouch and a gentler price, a typical player now wins in session 22.
+In the finished example the pouch holds 80, and a typical player wins in session 22.
 
 There are three kinds of findings:
 

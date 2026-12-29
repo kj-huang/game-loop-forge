@@ -116,6 +116,75 @@ for (const [id, [breakIt, on]] of Object.entries(cases)) {
   });
 }
 
+const quiet = {
+  'a loop where one action feeds another feeds itself': ['open-loop', (d) => {
+    d.resources.push({ id: 'round', name: 'Rounds', kind: 'spend', start: 6, cap: 6 });
+    d.actions.push(
+      { id: 'shoot', name: 'Shoot', does: 'Shoot.', costs: { round: 2 }, feedback: 'Bang.', choice: 'Now or later.' },
+      { id: 'reload', name: 'Reload', does: 'Reload.', gains: { round: 6 }, feedback: 'Click.' },
+    );
+    d.loops.push({ id: 'duel', name: 'Duel', scale: 'moment', steps: ['shoot', 'reload?'], repeat: 10 });
+  }],
+  'a second way to win that comes later is not out of reach': ['goal-out-of-reach', (d) => {
+    d.rules.push({ id: 'many-voices', type: 'win', text: 'Or find 500 {voice}.', when: { voice: 500 } });
+  }],
+  'a costume for money is not a currency without a use': ['no-sink', (d) => {
+    addMoney(d, { skin: 1 });
+    d.resources.push({ id: 'skin', name: 'Lantern skins', kind: 'spend' });
+  }],
+  'a supply that ends the game may run out': ['finite-supply', (d) => {
+    d.resources.push({ id: 'match', name: 'Matches', kind: 'limit', start: 90 });
+    find(d.actions, 'walk').costs.match = 1;
+    d.rules.push({ id: 'dark', type: 'end', text: 'It ends when no {match} is left.', when: { match: { atMost: 0 } } });
+  }],
+  'a one-session game stops when it ends': ['no-stopping-point', (d) => {
+    cases['no-stopping-point'][0](d);
+    d.lasts = 1;
+  }],
+};
+for (const [name, [id, change]] of Object.entries(quiet)) {
+  test(name, () => {
+    const design = cleanDesign();
+    change(design);
+    const result = checkDesign(design);
+    assert.ok(result.play, JSON.stringify(result.findings));
+    assert.ok(!idsOf(result).includes(id), JSON.stringify(result.findings.filter((f) => f.check === id).map((f) => f.message)));
+  });
+}
+
+test('bought things that nothing uses are still pointed out', () => {
+  const design = cleanDesign();
+  addMoney(design, { gem: 1 });
+  design.resources.push({ id: 'gem', name: 'Gems', kind: 'spend' });
+  assert.ok(checkDesign(design).findings.some((finding) => finding.check === 'idle-resource' && finding.on === 'gem'));
+});
+
+test('a win that only a clock cuts off is still out of reach', () => {
+  const design = cleanDesign();
+  find(design.rules, 'all-lit').when.home = 500;
+  design.rules.push({ id: 'dawn', type: 'end', text: 'It ends after the first {voice}.', when: { voice: 1 } });
+  assert.ok(checkDesign(design).findings.some((finding) => finding.check === 'goal-out-of-reach' && finding.on === 'all-lit'));
+});
+
+test('money that multiplies progress buys progress', () => {
+  const design = cleanDesign();
+  addMoney(design, { boost: 1 });
+  design.resources.push({ id: 'boost', name: 'Boosts', kind: 'progress', start: 1 });
+  find(design.actions, 'light-home').gains.home = { amount: 1, per: 'boost' };
+  const hit = checkDesign(design).findings.find((finding) => finding.check === 'paid-progress' && finding.on === 'home');
+  assert.match(hit.message, /Euros → Boosts → /);
+});
+
+test('vague words are found in Chinese too', () => {
+  const says = (text) => {
+    const design = cleanDesign();
+    find(design.rules, 'guide').text = text;
+    return idsOf(checkDesign(design)).includes('vague-rule');
+  };
+  assert.ok(says('第二位玩家通常可以加入。'));
+  assert.ok(!says('每回合有時間限制。'));
+});
+
 test('spending limits are satisfied by a care rule that names the money', () => {
   const design = cleanDesign();
   addMoney(design, { ember: 5 });
@@ -144,7 +213,9 @@ test('errors cannot be accepted', () => {
   const design = cleanDesign();
   cases['impossible-action'][0](design);
   design.accept = [{ check: 'impossible-action', because: 'I like it.' }];
-  assert.ok(idsOf(checkDesign(design)).includes('impossible-action'));
+  const { findings } = checkDesign(design);
+  assert.ok(findings.some((finding) => finding.check === 'impossible-action'));
+  assert.match(findings.find((finding) => finding.check === 'unused-accept').message, /errors cannot be accepted/);
 });
 
 test('an accepted check that no longer applies is pointed out', () => {
@@ -166,6 +237,21 @@ test('broken files are explained and stop the other checks', () => {
     const result = checkDesign(design);
     assert.ok(result.findings.length && result.findings.every((f) => f.check === id && f.level === 'error'), `${id}: ${JSON.stringify(idsOf(result))}`);
     assert.equal(result.play, null);
+  }
+});
+
+test('numbers in the wrong order are caught', () => {
+  const places = [
+    [(d) => { d.actions[0].gains.ember = [6, 1]; }, /gives 6 to 1 "ember"/],
+    [(d) => { d.actions[0].gains.ember = { amount: [6, 1], chance: 0.5 }; }, /gives 6 to 1 "ember"/],
+    [(d) => { d.players = { min: 4, max: 2 }; }, /players\.max is 2/],
+  ];
+  for (const [breakIt, message] of places) {
+    const design = cleanDesign();
+    breakIt(design);
+    const { findings } = checkDesign(design);
+    assert.equal(findings[0].check, 'bad-format');
+    assert.match(findings[0].message, message);
   }
 });
 

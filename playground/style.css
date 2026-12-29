@@ -5,6 +5,7 @@
   --ink: light-dark(#191414, #f3eeec);
   --soft: light-dark(#645a58, #b5a9a6);
   --line: light-dark(#ded7d5, #3b3231);
+  --edge: light-dark(#8a7f7c, #7d706d);
   --ember: light-dark(#c4381f, #a42c17);
   --data: light-dark(#1a6fae, #4f9fdc);
   --warning: #fbb315;
@@ -35,7 +36,7 @@ input, select, textarea, button, .button {
   font: inherit;
   color: var(--ink);
   background: var(--ground);
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: 6px;
   min-height: 44px;
   padding: 8px 12px;
@@ -43,6 +44,7 @@ input, select, textarea, button, .button {
 input, select, textarea { width: 100%; }
 button, .button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; }
 button:hover, .button:hover { border-color: var(--ink); }
+button:disabled { opacity: .5; cursor: not-allowed; }
 :focus-visible, .button:focus-within { outline: 3px solid var(--data); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -57,7 +59,7 @@ button:hover, .button:hover { border-color: var(--ink); }
 #brief .row select { width: auto; flex: 1 1 190px; }
 figure { margin: 0; }
 #rings { display: block; width: 100%; height: auto; overflow: visible; }
-#rings circle.ring { fill: none; stroke: #fff; }
+#rings .ring { fill: none; stroke: #fff; }
 #rings text { fill: #fff; font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--ember); stroke-width: 6px; stroke-linejoin: round; }
 #rings .scale { font-weight: 400; }
 #rings .token { fill: #191414; }
@@ -67,14 +69,15 @@ figure { margin: 0; }
   html { scroll-behavior: auto; }
   #rings .turning { animation: none; }
 }
-figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+figcaption { margin-top: 20px; font-size: 14px; }
+#rings-text { display: grid; gap: 8px; }
 
 #findings > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
 #findings p { margin: 0; }
 #findings .fix { color: var(--soft); }
 #findings .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 #findings .more input { flex: 1 1 260px; width: auto; }
-#findings .link { min-height: 32px; padding: 0; border: 0; background: none; text-decoration: underline; font-weight: 400; color: var(--soft); }
+#findings .link, #accepted .link { min-height: 32px; padding: 0; border: 0; background: none; text-decoration: underline; font-weight: 400; color: var(--soft); }
 .mark { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; background: var(--ink); color: var(--ground); }
 .mark.warning { background: var(--warning); color: #191414; }
 .mark.error { background: var(--critical); color: var(--ground); }

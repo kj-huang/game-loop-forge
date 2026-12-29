@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { text as readAll } from 'node:stream/consumers';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { writeMcpServer } from '../src/scaffold.js';
@@ -16,7 +17,7 @@ test('the folder is ready to install, and its examples hold together', () => {
   const { folder, name } = writeMcpServer(join(base, 'My Forge!'));
   assert.equal(name, 'my-forge');
   const settings = JSON.parse(readFileSync(join(folder, 'package.json')));
-  assert.equal(join(folder, settings.dependencies['game-loop-forge'].slice('file:'.length)), join(root, '.'));
+  assert.equal(resolve(folder, settings.dependencies['game-loop-forge'].slice('file:'.length)), resolve(root));
   for (const readme of ['README.md', 'README.zh-TW.md']) assert.doesNotMatch(readFileSync(join(folder, readme), 'utf8'), /\{\{/);
 });
 
@@ -28,11 +29,16 @@ test('refreshing the folder keeps what belongs to its owner', () => {
   for (const file of ['my-tools.js', 'my-cards.json', 'package.json']) assert.equal(readFileSync(join(folder, file), 'utf8'), 'changed', file);
   assert.notEqual(readFileSync(join(folder, 'server.js'), 'utf8'), 'changed');
   assert.ok(!existsSync(join(folder, 'my-starters')), 'deleted examples stay deleted');
+  rmSync(join(folder, 'server.js'));
+  writeMcpServer(folder);
+  assert.equal(readFileSync(join(folder, 'my-tools.js'), 'utf8'), 'changed', 'a missing server.js does not make the folder new');
+  assert.ok(existsSync(join(folder, 'server.js')));
 });
 
 describe('a running server', { skip: !installed && 'run npm install first' }, () => {
   let client;
   let folder;
+  let start;
   const call = async (name, args = {}) => {
     const result = await client.callTool({ name, arguments: args });
     return { text: result.content.map((part) => part.text).join('\n'), failed: Boolean(result.isError) };
@@ -45,9 +51,20 @@ describe('a running server', { skip: !installed && 'run npm install first' }, ()
     symlinkSync(root, join(folder, 'node_modules/game-loop-forge'), 'junction');
     const { Client } = await import('@modelcontextprotocol/client');
     const { StdioClientTransport } = await import('@modelcontextprotocol/client/stdio');
-    client = new Client({ name: 'test', version: '1.0.0' });
     // Started from another folder, as AI apps do.
-    await client.connect(new StdioClientTransport({ command: process.execPath, args: [join(folder, 'server.js')], cwd: tmpdir(), stderr: 'ignore' }));
+    start = async (stderr) => {
+      const started = new Client({ name: 'test', version: '1.0.0' });
+      const transport = new StdioClientTransport({ command: process.execPath, args: [join(folder, 'server.js')], cwd: tmpdir(), stderr });
+      const said = transport.stderr && readAll(transport.stderr);
+      try {
+        await started.connect(transport);
+        return { client: started };
+      } catch {
+        await started.close();
+        return { said: await said };
+      }
+    };
+    ({ client } = await start('ignore'));
   });
   after(() => client?.close());
 
@@ -102,6 +119,45 @@ describe('a running server', { skip: !installed && 'run npm install first' }, ()
     }
   });
 
+  test('names can be in any language', async () => {
+    for (const name of ['夜市', 'My Game', '2048', 'Cafe\u0301']) {
+      assert.match((await call('forge_save_design', { name, design: cleanDesign() })).text, /Saved as/, name);
+      assert.ok(!(await call('forge_check_design', { name })).failed, name);
+    }
+    writeFileSync(join(folder, 'my-starters/夜市.json'), JSON.stringify(readJson('examples/night-market.json')));
+    for (const starter of ['夜市', 'draft-play-score']) {
+      assert.match((await call('forge_new_design', { name: `from ${starter}`, title: 'Next', starter })).text, /Saved as/, starter);
+    }
+    rmSync(join(folder, 'my-starters/夜市.json'));
+  });
+
+  test('a card of their own can be added by following the tool description', async () => {
+    const { text } = await call('forge_list_cards', { drive: 'ownership' });
+    const card = JSON.parse(text.match(/house-special \(their own\): (\{.*\})/)[1]);
+    const design = cleanDesign();
+    design.ownCards = [card];
+    design.actions[0].cards = [card.id];
+    assert.match((await call('forge_save_design', { name: 'with-card', design })).text, /Saved as/);
+  });
+
+  test('messages only point at things the tools can reach', async () => {
+    const design = cleanDesign();
+    design.kind = 'gamee';
+    assert.match((await call('forge_save_design', { name: 'bad', design })).text, /forge_describe_format lists every field/);
+    await call('forge_new_design', { name: 'no-when', title: 'x', starter: 'draft-play-score' });
+    assert.match((await call('forge_play_design', { name: 'no-when' })).text, /No rule has a "when"/);
+    assert.match((await call('forge_explain_check', { check: 'unused-accept' })).text, /Delete the entry/);
+  });
+
+  test('a mistake in my-tools.js says what and where', async () => {
+    const file = join(folder, 'my-tools.js');
+    const good = readFileSync(file, 'utf8');
+    writeFileSync(file, good.replace('z.string()', 'z.strng()'));
+    const { said } = await start('pipe');
+    writeFileSync(file, good);
+    assert.match(said, /z\.strng is not a function[\s\S]*my-tools\.js:\d+/);
+  });
+
   test('cards and starters can change while the server runs, and mistakes are named', async () => {
     writeFileSync(join(folder, 'my-starters/reading.json'), JSON.stringify(readJson('examples/slow-reader.json')));
     assert.match((await call('forge_list_starters')).text, /- reading \(product\): Slow Reader/);
@@ -119,7 +175,7 @@ describe('a running server', { skip: !installed && 'run npm install first' }, ()
     writeFileSync(join(folder, 'my-cards.json'), '[]');
 
     writeFileSync(join(folder, 'my-starters/half.json'), '{"title":"Half"}');
-    assert.match((await call('forge_list_starters')).text, /my-starters\/half\.json is not a complete design/);
+    assert.match((await call('forge_list_starters')).text, /my-starters\/half\.json is not a complete design: .*missing "rules"/);
     rmSync(join(folder, 'my-starters/half.json'));
   });
 });

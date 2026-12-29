@@ -130,7 +130,6 @@ The third column counts what is written in the actions and phases. It shows emph
 ## Probably will not work as written
 
 - **A loop does not feed itself** (`open-loop`). Nothing gained in "Grind" ever changes the next round of it. Let something this loop produces make its own actions cheaper, stronger or newly possible.
-- **A loop does not feed itself** (`open-loop`). Nothing gained in "Daily visit" ever changes the next round of it. Let something this loop produces make its own actions cheaper, stronger or newly possible.
 - **A loop asks for no decision** (`no-decision`). No step in "Grind" gives the player a trade-off. Pick one step and write its "choice": two options that are both tempting, where taking one costs you the other.
 - **A loop asks for no decision** (`no-decision`). No step in "Daily visit" gives the player a trade-off. Pick one step and write its "choice": two options that are both tempting, where taking one costs you the other.
 - **Something is earned and never used** (`no-sink`). Players earn Gold and can never use it. Add something worth buying with it, or change its kind to "progress" if it is meant to pile up.

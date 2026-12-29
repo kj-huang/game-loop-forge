@@ -8,9 +8,9 @@ import { StdioClientTransport, getDefaultEnvironment } from '@modelcontextprotoc
 const [tool, input = '{}'] = process.argv.slice(2);
 const client = new Client({ name: 'try', version: '1.0.0' });
 const env = { ...getDefaultEnvironment(), ...(process.env.DESIGNS_FOLDER && { DESIGNS_FOLDER: process.env.DESIGNS_FOLDER }) };
-await client.connect(new StdioClientTransport({ command: process.execPath, args: ['server.js'], cwd: import.meta.dirname, env }));
 
 try {
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: ['server.js'], cwd: import.meta.dirname, env }));
   if (tool) {
     const result = await client.callTool({ name: tool, arguments: JSON.parse(input) });
     console.log(result.content.map((part) => part.text).join('\n'));

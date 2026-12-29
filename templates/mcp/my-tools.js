@@ -2,6 +2,8 @@
 //
 // A tool has a name, a description that tells the AI when to use it, the inputs it takes,
 // and a function that returns text. `store` can read and save your designs (see store.js).
+// Give every tool a name of its own. To print something while you work, use console.error:
+// console.log would end up in the middle of the conversation with the AI app.
 
 import * as z from 'zod/v4';
 

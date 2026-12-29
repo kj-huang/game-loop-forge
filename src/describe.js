@@ -5,11 +5,14 @@ import { mentions, parseStep } from './model.js';
 const nameOf = (design, id) => [...design.resources, ...design.actions, ...design.loops].find((thing) => thing.id === id)?.name ?? id;
 const range = (amount) => (Array.isArray(amount) ? (amount[0] === amount[1] ? `${amount[0]}` : `${amount[0]} to ${amount[1]}`) : `${amount}`);
 
+/** Two digits are enough, and rare odds never round down to zero. */
+export const describeOdds = (chance) => `${Number((chance * 100).toPrecision(2))}%`;
+
 export function describeAmount(design, id, amount) {
   const name = nameOf(design, id);
   if (typeof amount === 'number' || Array.isArray(amount)) return `${range(amount)} ${name}`;
   const each = amount.per ? ` for each ${nameOf(design, amount.per)}` : '';
-  const chance = (amount.chance ?? 1) < 1 ? ` (${Math.round(amount.chance * 100)}% of the time)` : '';
+  const chance = (amount.chance ?? 1) < 1 ? ` (${describeOdds(amount.chance)} of the time)` : '';
   return `${range(amount.amount)} ${name}${each}${chance}`;
 }
 
@@ -55,7 +58,7 @@ const round = (amount) => Math.round(amount * 10) / 10;
 
 /** A simulation as a small table: what a typical player holds at a few points, and how it ends. */
 export function describePlay(design, play) {
-  const played = Math.max(...design.resources.map((resource) => play.resources[resource.id].length));
+  const played = Math.max(1, ...design.resources.map((resource) => play.resources[resource.id].length));
   const marks = [...new Set([0, 0.1, 0.25, 0.5, 0.75, 1].map((share) => Math.round((played - 1) * share)))];
   return {
     sessions: marks.map((i) => i + 1),

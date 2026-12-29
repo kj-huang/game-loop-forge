@@ -2,13 +2,13 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { starterFrom } from 'game-loop-forge';
+import { checkDesign, starterFrom } from 'game-loop-forge';
 
 const here = import.meta.dirname;
 /** Set DESIGNS_FOLDER to keep designs somewhere else, such as your game's own repository. */
 export const designsFolder = resolve(here, process.env.DESIGNS_FOLDER ?? 'designs');
 
-const NAME = /^[a-z0-9][a-z0-9-]*$/;
+const NAME = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}_ -]*$/u;
 const jsonNames = (folder) => (existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith('.json')).map((file) => file.slice(0, -5)).sort() : []);
 
 function readJson(path) {
@@ -21,7 +21,7 @@ function readJson(path) {
 
 function pathOf(name) {
   // Names cannot contain dots or slashes, so a tool call can never reach outside the folder.
-  if (!NAME.test(name)) throw new Error(`"${name}" cannot be a design name. Use lower-case letters, digits and hyphens.`);
+  if (!NAME.test(name)) throw new Error(`"${name}" cannot be a design name. Use letters, digits, spaces, hyphens and underscores, in any language.`);
   return join(designsFolder, `${name}.json`);
 }
 
@@ -46,7 +46,10 @@ export function readLibrary() {
     cards: readJson(join(here, 'my-cards.json')),
     starters: jsonNames(folder).map((id) => {
       try {
-        return starterFrom(id, readJson(join(folder, `${id}.json`)));
+        const design = readJson(join(folder, `${id}.json`));
+        const problems = checkDesign(design, { sessions: 1, trials: 1 }).findings.filter(({ group, level }) => group === 'file' && level === 'error');
+        if (problems.length) throw new Error(problems.map(({ message }) => message).join(' '));
+        return starterFrom(id, design);
       } catch (error) {
         throw new Error(`my-starters/${id}.json is not a complete design: ${error.message}`);
       }

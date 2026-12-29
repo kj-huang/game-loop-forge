@@ -23,6 +23,39 @@ test('new, check, play and report work together', () => {
   assert.match(run('report', file).stdout, /^# Tide/);
 });
 
+test('new and report make the folder they write to', () => {
+  const file = join(folder, 'games/2026/tide.json');
+  assert.equal(run('new', file, '--title', 'Tide', '--starter', 'explore-learn-open').status, 0);
+  assert.equal(run('report', file, '--out', join(folder, 'reports/tide.md')).status, 0);
+  assert.match(readFileSync(join(folder, 'reports/tide.md'), 'utf8'), /^# Tide/);
+});
+
+test('play lines up its columns when names are in Chinese', () => {
+  const file = join(folder, 'chinese.json');
+  const design = JSON.parse(readFileSync(join(root, 'examples/lantern-keepers.json')));
+  design.resources[0].name = '燈火';
+  writeFileSync(file, JSON.stringify(design));
+  const rows = run('play', file).stdout.split('\n').slice(2, 3 + design.resources.length);
+  // A Chinese character takes two columns.
+  const widths = rows.map((row) => row.replace(/\p{Script=Han}/gu, 'xx').length);
+  assert.equal(new Set(widths).size, 1, rows.join('\n'));
+});
+
+test('play copes with a design that counts nothing', () => {
+  const file = join(folder, 'nothing.json');
+  writeFileSync(file, JSON.stringify({
+    format: 1, title: 'Wave', kind: 'game', pitch: 'Wave.', resources: [], rules: [],
+    actions: [{ id: 'wave', name: 'Wave', does: 'Wave.' }], loops: [{ id: 'l', name: 'Waving', scale: 'moment', steps: ['wave'] }],
+  }));
+  const { status, stdout } = run('play', file);
+  assert.equal(status, 0);
+  assert.doesNotMatch(stdout, /NaN|Infinity/);
+});
+
+test('every id that can stand after a finding can be explained', () => {
+  for (const id of ['open-loop', 'bad-format', 'unused-accept']) assert.match(run('explain', id).stdout, /What to do: /, id);
+});
+
 test('files are not replaced by accident', () => {
   const file = join(folder, 'mine.json');
   writeFileSync(file, 'mine');
@@ -44,7 +77,7 @@ test('exit codes suit a build', () => {
 test('mistakes get a message and no stack trace', () => {
   const mistakes = [['check'], ['check', 'missing.json'], ['nope'], ['new'], ['new', join(folder, 'a.json')], ['cards', 'fun'],
     ['explain', 'nope'], ['explain'], ['play', 'examples/night-market.json', '--sessions', '0'], ['--nope'],
-    ['new', join(folder, 'b.json'), '--title', 'x', '--starter', 'nope'], ['toString']];
+    ['new', join(folder, 'b.json'), '--title', 'x', '--starter', 'nope'], ['toString'], ['mcp', 'package.json']];
   for (const args of mistakes) {
     const { status, stderr } = run(...args);
     assert.equal(status, 2, args.join(' '));

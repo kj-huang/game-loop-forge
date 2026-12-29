@@ -21,7 +21,7 @@ npm run try
 **Claude Code**
 
 ```bash
-claude mcp add {{name}} -- node {{shellPath}}
+claude mcp add --scope user {{name}} -- node {{shellPath}}
 ```
 
 **Claude Desktop**（Settings → Developer → Edit Config）與 **Cursor**（`.cursor/mcp.json`）
@@ -52,10 +52,10 @@ claude mcp add {{name}} -- node {{shellPath}}
 
 | 想新增 | 要改的地方 | 需要重新啟動嗎 |
 | --- | --- | --- |
-| 起始範本 | 把任何一個設計檔放進 `my-starters/` | 不用 |
+| 起始循環 | 把任何一個完成的設計檔放進 `my-starters/` | 不用 |
 | 機制卡 | `my-cards.json` | 不用 |
 | 工具 | `my-tools.js` | 要 |
 
 想把設計檔放在別的資料夾，請設定環境變數 `DESIGNS_FOLDER`。
 
-`server.js`、`store.js`、`forge-tools.js`、`try.js` 和兩份 README 來自 Game Loop Forge。對同一個資料夾再執行一次 `forge mcp` 並加上 `--force`，只會更新這幾個檔案，其他檔案都不會動。
+`server.js`、`store.js`、`forge-tools.js`、`try.js` 和兩份 README 來自 Game Loop Forge。想換成最新版，請執行 `npm run refresh`。只有這幾個檔案會被換掉，其他檔案都不會動。

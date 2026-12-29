@@ -2,12 +2,14 @@
 
 import { checkDesign } from './check.js';
 import { cardsFor, credit, drives, phases } from './data.js';
-import { describeAmounts, describeLoop, ruleParts, ruleTypes } from './describe.js';
+import { describeAmounts, describeLoop, describeOdds, ruleParts, ruleTypes } from './describe.js';
 
 const cell = (text) => String(text ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
 const bar = (level) => '█'.repeat(Math.round(level)) + '░'.repeat(10 - Math.round(level));
 const scaleNames = { moment: 'Moment to moment', session: 'One session', long: 'Long term' };
+// Markdown does not see ** next to a bracket or quotation mark when no space separates them, as in Chinese.
+const bold = (name) => (/^\p{P}|\p{P}$/u.test(name) ? `<strong>${name}</strong>` : `**${name}**`);
 
 /** A Mermaid diagram of what each action uses and produces. */
 export function flowDiagram(design) {
@@ -60,7 +62,7 @@ export function writeReport(design, options) {
       action.needs && `- **Needs:** ${describeAmounts(design, action.needs)}`,
       action.costs && `- **Costs:** ${describeAmounts(design, action.costs)}`,
       action.gains && `- **Gives:** ${describeAmounts(design, action.gains)}`,
-      action.risk && `- **Risk:** ${Math.round(action.risk.chance * 100)}% chance to lose ${describeAmounts(design, action.risk.lose)}`,
+      action.risk && `- **Risk:** ${describeOdds(action.risk.chance)} chance to lose ${describeAmounts(design, action.risk.lose)}`,
       action.choice && `- **Choice:** ${action.choice}`,
       action.feedback && `- **Feedback:** ${action.feedback}`,
     ].filter(Boolean));
@@ -71,7 +73,7 @@ export function writeReport(design, options) {
     const rules = design.rules.filter((rule) => rule.type === type);
     if (!rules.length) continue;
     add(`### ${heading}`);
-    add(...rules.map((rule, i) => `${i + 1}. ${ruleParts(design, rule.text).map((part) => (part.id ? `**${part.name}**` : part)).join('')}`));
+    add(...rules.map((rule, i) => `${i + 1}. ${ruleParts(design, rule.text).map((part) => (part.id ? bold(part.name) : part)).join('')}`));
   }
 
   if (design.journey) {

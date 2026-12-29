@@ -88,6 +88,41 @@ test('losing a session does not stop the long game', () => {
   assert.equal(play.resources.power.length, 4);
 });
 
+test('a sitting inside a long loop still ends by its own rules', () => {
+  const run = (long) => design({
+    resources: [{ id: 'health', name: '', kind: 'limit', start: 1, resets: true }, coins, { id: 'power', name: '', kind: 'progress' }],
+    actions: [{ ...earn, risk: { chance: 0.5, lose: { health: 1 } } }, { id: 'train', name: '', does: '', costs: { coin: 3 }, gains: { power: 1 } }],
+    loops: [{ id: 'fight', name: '', scale: 'session', steps: ['earn'], repeat: 9 }, { id: 'grow', name: '', scale: 'long', steps: long }],
+    rules: [
+      { id: 'dead', type: 'lose', text: '', when: { health: { atMost: 0 } }, ends: 'session' },
+      { id: 'strong', type: 'win', text: '', when: { power: 3 } },
+    ],
+  });
+  const beside = simulate(run(['train?']));
+  assert.ok(beside.endings.dead.perSession > 0.9);
+  assert.deepEqual(simulate(run(['fight', 'train?'])), beside);
+});
+
+test('ending the game goes before ending the session, whichever rule comes first', () => {
+  const rules = [
+    { id: 'tired', type: 'lose', text: '', when: { coin: 5 }, ends: 'session' },
+    { id: 'rich', type: 'win', text: '', when: { coin: 5 } },
+  ];
+  for (const order of [rules, rules.toReversed()]) {
+    const play = simulate(design({ resources: [coins], actions: [earn], loops: [{ id: 'l', name: '', scale: 'session', steps: ['earn'], repeat: 9 }], rules: order }));
+    assert.equal(play.endings.rich.share, 1);
+    assert.equal(play.endings.tired, undefined);
+  }
+});
+
+test('what a risk takes counts as spent, and only what was really there', () => {
+  const smuggle = design({
+    resources: [coins], actions: [{ ...earn, gains: { coin: 4 }, risk: { chance: 1, lose: { coin: 10 } } }],
+    loops: [{ id: 'l', name: '', scale: 'session', steps: ['earn'] }],
+  });
+  assert.deepEqual(simulate(smuggle).flow.coin, { earned: 4, spent: 4 });
+});
+
 test('real money is never spent', () => {
   const shop = design({
     resources: [{ id: 'euro', name: '', kind: 'money', start: 100 }, coins],

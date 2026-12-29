@@ -34,7 +34,7 @@ In a loop, what you gain changes the next time round. Without that the player is
 
 **What to do:** Let something this loop produces make its own actions cheaper, stronger or newly possible.
 
-**Where this comes from:** Daniel Cook, "Loops and Arcs" (2012).
+**Where this comes from:** This project's reading of Daniel Cook, "Loops and Arcs" (2012). His loop closes when the player understands more. This check can only see amounts.
 
 ### An action belongs to no loop
 
@@ -292,7 +292,7 @@ Paying for a chance works like gambling. Several countries regulate it, and some
 
 **What to do:** Sell the item itself, or let random rewards only be earned. If you keep it: publish the odds, guarantee a result after a set number of tries, and never offer it to minors.
 
-**Where this comes from:** José Zagal, Staffan Björk and Chris Lewis, "Dark Patterns in the Design of Games" (2013); loot box rules differ by country, so check yours.
+**Where this comes from:** This project's own rule. Garea et al. (2021) found a small to moderate link between loot box spending and problem gambling, which does not show that one causes the other. Loot box rules differ by country, so check yours.
 
 ### Real money buys progress
 
@@ -302,7 +302,7 @@ Players who do not pay learn that their effort counts for less, and the pressure
 
 **What to do:** Sell things that change how the game looks, or whole new content. Keep progress and winning for play.
 
-**Where this comes from:** Zagal, Björk and Lewis (2013), on monetary dark patterns.
+**Where this comes from:** José Zagal, Staffan Björk and Chris Lewis, "Dark Patterns in the Design of Games" (2013), on monetary dark patterns.
 
 ### The design sells the cure for its own limit
 
@@ -352,3 +352,5 @@ These are errors. The other checks run once they are fixed.
 - `duplicate-id`: Two things share an id. Rename one of them. Resources, actions, loops and rules share one set of ids. Cards have their own.
 - `unknown-id`: An id points at nothing. Correct the spelling, or add the missing entry.
 - `loop-in-itself`: A loop contains itself. Remove the step that points back to a loop already being played.
+
+One more is only a question. `unused-accept`: An accepted check no longer applies. Delete the entry from "accept".

@@ -28,17 +28,18 @@ The player's journey has four phases: **Discovery** (why start), **Onboarding** 
 | Idea | Used for | Source |
 | --- | --- | --- |
 | Mechanics, dynamics, aesthetics | The file holds the mechanics. The simulation shows some of the dynamics. The aesthetics need players. | Hunicke, LeBlanc and Zubek, [MDA](https://users.cs.northwestern.edu/~hunicke/MDA.pdf) (2004) |
-| Loops and arcs | A loop should change what the next round starts with. | Daniel Cook, [Loops and Arcs](https://lostgarden.com/2012/04/30/loops-and-arcs/) (2012) |
+| Loops and arcs | A loop should change what the next round starts with. Cook means what the player has learned. Our check looks at amounts. | Daniel Cook, [Loops and Arcs](https://lostgarden.com/2012/04/30/loops-and-arcs/) (2012) |
 | Sources, drains, converters | Checks on amounts that pile up, dry up or run away | Ernest Adams and Joris Dormans, *Game Mechanics: Advanced Game Design* (2012). Sources, drains and converters appear earlier in Adams and Rollings, *Fundamentals of Game Design*. |
 | Meaningful play | Every action needs a visible result. | Katie Salen and Eric Zimmerman, *Rules of Play* (2003) |
 | Formal elements | Setup, limits, goals and endings | Tracy Fullerton, *Game Design Workshop* |
-| Dark patterns | Questions about money, waiting and guilt | Zagal, Björk and Lewis, [Dark Patterns in the Design of Games](https://core.ac.uk/outputs/301007767) (2013) |
+| Dark patterns | Warnings about buying progress and about selling relief from a limit | Zagal, Björk and Lewis, [Dark Patterns in the Design of Games](https://core.ac.uk/outputs/301007767) (2013) |
 
 ## How strong is the evidence?
 
-- **The Octalysis Framework is a practitioner's tool.** [Weber, Grönewald and Ludwig](https://ceur-ws.org/Vol-3147/paper8.pdf) (2022) found it useful and also wrote that it still needs empirical validation. A [2023 review of the literature](https://ideas.repec.org/a/pal/palcom/v10y2023i1d10.1057_s41599-023-02243-3.html) lists showing its effectiveness as an open challenge.
-- **Rewards can weaken interest, sometimes.** [Deci, Koestner and Ryan](https://pubmed.ncbi.nlm.nih.gov/10589297/) (1999) reviewed 128 studies and found that rewards given for doing, finishing or doing well at a task reduced people's own interest in it. [Cameron, Banko and Pierce](https://pmc.ncbi.nlm.nih.gov/articles/PMC2731358) (2001) dispute how general that is and found that rewards can help with dull tasks.
-- **"Dark pattern" is a contested term.** [Deterding, Stenros and Montola](https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) (2020) criticise it for calling designs dark in themselves when so much depends on context. That is one more reason our checks ask questions.
+- **The Octalysis Framework is a practitioner's tool.** [Weber, Grönewald and Ludwig](https://ceur-ws.org/Vol-3147/paper8.pdf) (2022) reviewed the literature and observed a class of ten master's students. They found that the framework can help, especially when there is no time for extensive user research, and that its use is often simplified and can be overwhelming. They also wrote that it still needs empirical validation. A [2023 review of the literature](https://ideas.repec.org/a/pal/palcom/v10y2023i1d10.1057_s41599-023-02243-3.html) lists showing its effectiveness as an open challenge.
+- **Rewards can weaken interest, sometimes.** [Deci, Koestner and Ryan](https://pubmed.ncbi.nlm.nih.gov/10589297/) (1999) reviewed 128 studies and found that rewards given for doing, finishing or doing well at a task reduced people's own interest in it. Positive feedback did the opposite. [Cameron, Banko and Pierce](https://pmc.ncbi.nlm.nih.gov/articles/PMC2731358) (2001) dispute how general that is and found that rewards can help with dull tasks.
+- **"Dark pattern" is a contested term.** [Deterding, Stenros and Montola](https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) (2020) criticise it for calling designs dark in themselves when so much depends on context. Our checks on money are warnings. If your context is different, accept one and write down why.
+- **Loot boxes and gambling problems go together, and nobody has shown which causes which.** [Garea and colleagues](https://ideas.repec.org/a/taf/intgms/v21y2021i3p460-479.html) (2021) combined earlier studies and found a small to moderate link.
 
 ## What we decided ourselves
 
