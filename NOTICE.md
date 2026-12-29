@@ -10,11 +10,17 @@ The eight Core Drives, White Hat and Black Hat, Left Brain and Right Brain, and 
 - Octalysis and related names are claimed as trademarks by their respective owners. They are used here only to say where the ideas come from.
 - The explanations, mechanic cards, checks and point values in this repository are this project's own. They are not his texts or his scoring method. Some cards describe mechanics that are common in games and that his list of game techniques also names. The wording and the rules on the cards are ours.
 
+## The Nationcraft Framework
+
+The 18 starting conditions, their scale from 1 to 10 and the eight goals in the optional part for nationwide designs come from the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/), also by Yu-kai Chou. The names of the conditions and goals are his. The explanations, questions, checks and the invented example country are this project's own. His country analyses, scores and historical cases are not included. He has not reviewed or approved this part either.
+
 ## Using this in commercial work
 
-The [MIT Licence](LICENSE) covers the code and text of this repository, and nothing else. It gives you no rights in the Octalysis Framework.
+The [MIT Licence](LICENSE) covers the code and text of this repository, and nothing else. It gives you no rights in the Octalysis Framework or the Nationcraft Framework.
 
 His site and [The Octalysis Group](https://octalysisgroup.com/2018/05/octalysis-gamification-licensing/) say that commercial use of the framework needs a licence from them. If you plan to use the Core Drives in paid work, in a product or in client projects, ask them first through [Yu-kai Chou's contact page](https://yukaichou.com/contact-gamification-expert/), which lists framework licensing.
+
+We found no separate licence terms for the Nationcraft Framework. Ask about it in the same place.
 
 This page is information and not legal advice.
 
@@ -28,6 +34,8 @@ This page is information and not legal advice.
 - Octalysis 及相關名稱由各自的權利人主張商標權。本專案使用這些名稱，只是為了說明概念的來源。
 - 本專案的說明文字、機制卡、檢查項目和計分方式都是自行撰寫，並非周郁凱的原文或評分方法。部分機制卡描述的是遊戲中常見的機制，他的遊戲技巧清單裡也有同類項目，但卡片上的文字與規則由本專案撰寫。
 
-[MIT 授權](LICENSE)只涵蓋本專案的程式碼與文字，並未授予八角框架的任何權利。周郁凱的網站與 [The Octalysis Group](https://octalysisgroup.com/2018/05/octalysis-gamification-licensing/)（英文）表示，將框架用於商業用途需要取得授權。如果打算用在收費工作、產品或客戶專案，請先透過[周郁凱網站的聯絡頁面](https://yukaichou.com/contact-gamification-expert/)（英文）向他們確認，頁面上列有框架授權。
+供全國性設計使用的部分（不一定要用）採用了同樣由周郁凱提出的 [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/)（英文）：18 項起始條件、1 到 10 的量表和八個目標都來自這個框架，條件與目標的名稱也是他訂的。說明文字、提問、檢查項目和虛構的範例國家則由本專案自行撰寫。本專案沒有收錄他的各國分析、評分或歷史案例，這個部分同樣未經他審閱或認可。
+
+[MIT 授權](LICENSE)只涵蓋本專案的程式碼與文字，並未授予八角框架或 Nationcraft Framework 的任何權利。周郁凱的網站與 [The Octalysis Group](https://octalysisgroup.com/2018/05/octalysis-gamification-licensing/)（英文）表示，將框架用於商業用途需要取得授權。如果打算用在收費工作、產品或客戶專案，請先透過[周郁凱網站的聯絡頁面](https://yukaichou.com/contact-gamification-expert/)（英文）向他們確認，頁面上列有框架授權。我們沒有找到 Nationcraft Framework 另外的授權條款，請一併詢問。
 
 本頁僅供參考，不構成法律意見。

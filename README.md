@@ -54,6 +54,22 @@ You can accept a warning or a question and write down why. The reason stays in t
 
 There is no fun score. The forge finds holes in a design. Only people playing it can tell you whether it is good.
 
+## Test it with different players
+
+Write down what should happen for someone in a hurry, someone who forgets things, or someone who pays. The forge plays the design 1,000 times as each of them and tells you what holds:
+
+```bash
+node bin/forge.js test examples/lantern-keepers.json
+```
+
+You can also try several values for one number before you change it:
+
+```bash
+node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
+```
+
+[How to write tests, run them in a build and use them with an AI](docs/simulation.md).
+
 ## How a design looks
 
 A design is one JSON file. Resources are what the rules count, actions are what the player does, and loops are the order actions repeat in.
@@ -80,7 +96,17 @@ A design is one JSON file. Resources are what the rules count, actions are what 
 
 - [Every field of the format](docs/format.md)
 - [The mechanic cards](docs/cards.md): common mechanics, each with a starting rule
-- Finished examples: [a board game](examples/night-market.md), [a video game](examples/lantern-keepers.md), [a reading app](examples/slow-reader.md), and [a game that gets nearly everything wrong](examples/gem-rush.md)
+- Finished examples: [a board game](examples/night-market.md), [a video game](examples/lantern-keepers.md), [a reading app](examples/slow-reader.md), [a nationwide programme](examples/ready-together.md), and [a game that gets nearly everything wrong](examples/gem-rush.md)
+
+## Designing for a whole country
+
+This part is optional. If your players are the people of a country, region or city, start like this:
+
+```bash
+node bin/forge.js new my-programme.json --starter join-see-shape --nation "Name of the place"
+```
+
+The forge then also asks which goals come first, which conditions could stop you, who tried this before, who is easiest to leave out, and what happens to people who say no. The conditions and goals come from the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/), also by Yu-kai Chou. [How it works](docs/nation.md).
 
 ## Build your own MCP server
 
@@ -100,7 +126,7 @@ npm install
 npm run try
 ```
 
-The folder's own README has the settings to paste into your AI app, with your paths already filled in. After that you can say *"help me design a cooperative card game about a night market"*, and the AI will forge, check and simulate it with you.
+The folder's own README has the settings to paste into your AI app, with your paths already filled in. After that you can say *"help me design a cooperative card game about a night market"*, and the AI will forge, check, simulate and test it with you.
 
 You can shape the server without touching the forge itself:
 
@@ -114,7 +140,7 @@ The server runs on your computer, opens no network connection, and only writes t
 
 ## Use it in a build
 
-`check` exits with 1 when a design has errors. Add `--strict` to fail on warnings too, and `--json` for output another program can read. To use the forge from JavaScript, import `forge`, `checkDesign`, `simulate` and `writeReport` from [src/index.js](src/index.js).
+`check` exits with 1 when a design has errors, and `test` does so when a test fails. Add `--strict` to `check` to fail on warnings too, and `--json` to either for output another program can read. To use the forge from JavaScript, import `forge`, `checkDesign`, `simulate`, `runTests` and `writeReport` from [src/index.js](src/index.js).
 
 ## What this is based on
 
@@ -124,4 +150,4 @@ The Core Drives explain motivation. The checks on loops and economies come from 
 
 New checks, cards, starters and translations are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
 
-The code and text in this repository are under the [MIT Licence](LICENSE). That licence does not cover the Octalysis Framework. See [NOTICE.md](NOTICE.md).
+The code and text in this repository are under the [MIT Licence](LICENSE). That licence does not cover the Octalysis Framework or the Nationcraft Framework. See [NOTICE.md](NOTICE.md).

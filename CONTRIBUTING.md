@@ -21,11 +21,13 @@ The forge itself needs no packages. `npm install` only fetches what the MCP test
 | A mechanic card | `data/cards.json` |
 | A starter loop | `data/archetypes.json` |
 | The words that explain a drive or phase | `data/octalysis.json` |
+| The conditions and goals of a country | `data/nationcraft.json`, and the ids in `src/design.schema.json` |
 | A check | `src/checks.js`, and add a case to `test/checks.test.js` |
 | The file format | `src/design.schema.json` and `docs/format.md` |
+| How tests are run and judged | `src/harness.js` |
 | What a new MCP server contains | `templates/mcp/` |
 
-`docs/checks.md`, `docs/cards.md` and the Markdown files in `examples/` are generated. After changing data or checks, run `npm run docs`.
+`docs/checks.md`, `docs/cards.md`, `docs/nation.md` and the Markdown files in `examples/` are generated. After changing data or checks, run `npm run docs`.
 
 ## What makes a good check
 
@@ -38,7 +40,8 @@ The forge itself needs no packages. `npm install` only fetches what the MCP test
 ## Writing about other people's work
 
 - Use your own words. Do not paste text, technique lists or images from Yu-kai Chou's site or books, or from anyone else's. The [notice](NOTICE.md) explains why.
-- Link to a source you have read.
+- Link to a source you have read. If you have only read a summary, say so.
+- Do not score a real country. Examples use invented ones.
 - Say what the evidence is. A designer's advice and a controlled study are both useful, and they are different things.
 
 ## Translations

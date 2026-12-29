@@ -344,6 +344,100 @@ A good session has an end. Without one, people stop when they are tired, and rem
 
 **Where this comes from:** This project's own rule.
 
+## Nationwide designs
+
+These only run when the design has a `nation` part.
+
+### Nothing protects people who say no
+
+`nation-no-way-out` · warning
+
+A player can delete a game. Nobody can delete their country, so saying no has to be safe by design.
+
+**What to do:** Add a care rule: taking part is voluntary, saying no costs nothing, and people can see and delete what is stored about them.
+
+**Where this comes from:** This project's own rule.
+
+### The goals are not ranked
+
+`nation-goals` · question
+
+Goals for a country compete for the same money and attention. Without an order, every argument starts again from the beginning.
+
+**What to do:** List at least two of the eight goals in "nation.goals", most important first.
+
+**Where this comes from:** The ranked Nation Goals of the Nationcraft Framework, Yu-kai Chou.
+
+### No starting condition is scored
+
+`nation-conditions` · question
+
+The same programme can work in one country and fail in the next, because the people and the institutions are different.
+
+**What to do:** Score the conditions that could stop this design. Three honest scores are worth more than eighteen guesses.
+
+**Where this comes from:** The Nation Variables of the Nationcraft Framework, Yu-kai Chou.
+
+### A score has no reason
+
+`nation-evidence` · question
+
+A number about a whole country is easy to believe and easy to get wrong.
+
+**What to do:** Write how you know in "because": a survey, a statistic, or who you asked.
+
+**Where this comes from:** This project's own rule.
+
+### A strong condition has no answer yet
+
+`nation-condition-open` · question
+
+Conditions near either end of the scale shape the design most. Low ones slow it down. High ones make it easy to push through something that is wrong.
+
+**What to do:** Write what the design does about it in "so".
+
+**Where this comes from:** The Nation Variables and their scale come from the Nationcraft Framework, Yu-kai Chou. The questions are this project's own.
+
+### Nobody has looked at who tried this before
+
+`nation-precedent` · question
+
+Something similar has usually been tried. What differed there tells you more than the success story.
+
+**What to do:** Fill in "nation.precedent": what was done, which conditions were alike, and which were not.
+
+**Where this comes from:** Matching a country to historical cases, from the Nationcraft Framework, Yu-kai Chou.
+
+### Everyone is treated as the same person
+
+`nation-one-citizen` · question
+
+A pensioner, a night-shift worker and a newcomer meet the same programme in three different ways.
+
+**What to do:** List at least two groups in "nation.groups", with what could keep each of them out.
+
+**Where this comes from:** Yu-kai Chou's article on applying the Octalysis Framework to public policy, on citizens not being one average person.
+
+### The first result comes late for people who want it soon
+
+`nation-slow-start` · question
+
+Where a promise about later counts for little, people leave before a slow programme has shown them anything.
+
+**What to do:** Give something that lasts in the first sessions, or say who keeps people going until then.
+
+**Where this comes from:** Time Orientation in the Nationcraft Framework, Yu-kai Chou. The comparison with the simulation is this project's own.
+
+### People can lose standing
+
+`nation-penalty` · question
+
+When a government keeps the score, a lost point can turn into a lost right.
+
+**What to do:** Take the penalty out, or write a care rule: what can be lost, who decides, and how to appeal.
+
+**Where this comes from:** This project's own rule.
+
 ## The file itself
 
 These are errors. The other checks run once they are fixed.

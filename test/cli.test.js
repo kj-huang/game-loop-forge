@@ -52,6 +52,45 @@ test('play copes with a design that counts nothing', () => {
   assert.doesNotMatch(stdout, /NaN|Infinity/);
 });
 
+test('test says what holds, and fails a build when something does not', () => {
+  const good = run('test', 'examples/lantern-keepers.json');
+  assert.equal(good.status, 0, good.stdout);
+  assert.match(good.stdout, /3 of 3 tests hold/);
+
+  const file = join(folder, 'tested.json');
+  const design = JSON.parse(readFileSync(join(root, 'examples/lantern-keepers.json')));
+  design.resources.find((resource) => resource.id === 'ember').cap = 40;
+  writeFileSync(file, JSON.stringify(design));
+  const bad = run('test', file);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /FAIL {2}Someone who plays every night[\s\S]*✗ The rule "all-lit" comes up in 0% of plays, wanted 90% to 100%/);
+  assert.equal(JSON.parse(run('test', file, '--json').stdout)[0].passed, false);
+
+  delete design.tests;
+  writeFileSync(file, JSON.stringify(design));
+  const none = run('test', file);
+  assert.equal(none.status, 0);
+  assert.ok(Array.isArray(JSON.parse(`{${none.stdout.slice(none.stdout.indexOf('"tests"'))}}`).tests), 'the suggestion can be pasted');
+});
+
+test('compare puts values side by side', () => {
+  const { status, stdout } = run('compare', 'examples/lantern-keepers.json', 'ember.cap', '40', '80');
+  assert.equal(status, 0);
+  assert.match(stdout, /ember\.cap +40 +80\nwin "all-lit" +never +100%, session 22/);
+  const guide = readFileSync(join(root, 'docs/simulation.md'), 'utf8').replaceAll('\r', '');
+  assert.ok(guide.includes(run('compare', 'examples/lantern-keepers.json', 'ember.cap', '40', '60', '80').stdout.trimEnd()), 'docs/simulation.md shows the real output');
+  const broken = run('compare', 'examples/lantern-keepers.json', 'ember.cap', '80', 'true');
+  assert.equal(broken.status, 1);
+  assert.match(broken.stdout, /ember\.cap cannot be true/);
+});
+
+test('nation lists what can be scored, and new can start with a place', () => {
+  assert.match(run('nation').stdout, /time-orientation[\s\S]*societal-safety/);
+  const file = join(folder, 'nation.json');
+  assert.equal(run('new', file, '--title', 'Ready', '--starter', 'join-see-shape', '--nation', 'Halvora').status, 0);
+  assert.equal(JSON.parse(readFileSync(file)).nation.place, 'Halvora');
+});
+
 test('every id that can stand after a finding can be explained', () => {
   for (const id of ['open-loop', 'bad-format', 'unused-accept']) assert.match(run('explain', id).stdout, /What to do: /, id);
 });
@@ -77,7 +116,9 @@ test('exit codes suit a build', () => {
 test('mistakes get a message and no stack trace', () => {
   const mistakes = [['check'], ['check', 'missing.json'], ['nope'], ['new'], ['new', join(folder, 'a.json')], ['cards', 'fun'],
     ['explain', 'nope'], ['explain'], ['play', 'examples/night-market.json', '--sessions', '0'], ['--nope'],
-    ['new', join(folder, 'b.json'), '--title', 'x', '--starter', 'nope'], ['toString'], ['mcp', 'package.json']];
+    ['new', join(folder, 'b.json'), '--title', 'x', '--starter', 'nope'], ['toString'], ['mcp', 'package.json'],
+    ['test'], ['test', 'missing.json'], ['compare', 'examples/gem-rush.json'], ['compare', 'examples/gem-rush.json', 'nope.cap', '1'],
+    ['compare', 'examples/lantern-keepers.json', 'ember.cap', 'many']];
   for (const args of mistakes) {
     const { status, stderr } = run(...args);
     assert.equal(status, 2, args.join(' '));

@@ -138,6 +138,25 @@ The third column counts what is written in the actions and phases. It shows emph
 
 - `all-lit` (win) comes true in 100% of plays, typically in session 22.
 
+## Tests
+
+### Someone who plays every night to the end: holds
+
+- "Light a home" first comes up in session 3, wanted 1 to 5
+- The rule "all-lit" comes up in 99.5% of plays, wanted 90% to 100%
+- The rule "all-lit" first comes up in session 22, wanted 15 to 28
+- 0% of plays run out of things to do, wanted none
+
+### Someone who forgets to listen one night in five: holds
+
+- The rule "all-lit" comes up in 91.5% of plays, wanted 75% to 100%
+- 0% of plays run out of things to do, wanted none
+
+### What if the pouch only held 40 embers, as in the first version?: holds
+
+- The rule "all-lit" comes up in 0% of plays, wanted 0%
+- 0% of plays run out of things to do, wanted none
+
 ---
 
 <sub>The eight Core Drives, White Hat / Black Hat, Left Brain / Right Brain and the four phases come from the Octalysis Framework by Yu-kai Chou. The explanations here are this project's own words.</sub>

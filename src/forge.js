@@ -3,9 +3,14 @@
 
 import { readDrives } from './drives.js';
 import { validate } from './schema.js';
-import { PITCH_TO_WRITE, archetypes, cards as builtIn, drives, drivesById, phases, schema } from './data.js';
+import { PITCH_TO_WRITE, PLACE_TO_WRITE, archetypes, cards as builtIn, drives, drivesById, phases, schema } from './data.js';
 
 const AIMS = [8, 7, 6];
+/** Every nationwide design starts with this rule. */
+const VOLUNTARY = {
+  id: 'voluntary', type: 'care',
+  text: 'Taking part is voluntary. Saying no costs nobody a right, a service or money. Everyone can see what is stored about them and delete it.',
+};
 
 const librarySchema = {
   $defs: schema.$defs,
@@ -39,21 +44,23 @@ export function libraryProblems({ cards = [], starters = [] }) {
 /**
  * Turns a finished design into a starter for the next one. The resources, actions and loops stay.
  * The journey and the rules that came from cards go, because new cards are chosen each time.
+ * What was written about one country goes too, because the next design may be for another.
  */
 export function starterFrom(id, design) {
-  const { title, kind, pitch, session, lasts, players, resources, actions, loops, ownCards } = design;
+  const { title, kind, pitch, session, lasts, players, resources, actions, loops, ownCards, nation } = design;
   const rules = design.rules.filter((rule) => !rule.from);
   const dropped = new Set(design.rules.filter((rule) => rule.from).map((rule) => rule.id));
   const accept = design.accept?.filter((entry) => !dropped.has(entry.on));
-  return { id, name: title, kind, goodFor: pitch.replace(/\.$/, ''), design: { session, lasts, players, resources, actions, loops, rules, ownCards, accept } };
+  return { id, name: title, kind, goodFor: pitch.replace(/\.$/, ''), nationwide: Boolean(nation), design: { session, lasts, players, resources, actions, loops, rules, ownCards, accept } };
 }
 
 /**
- * @param {{ title: string, starter: string, drives?: string[], pitch?: string, who?: string, minors?: boolean }} brief
+ * @param {{ title: string, starter: string, drives?: string[], pitch?: string, who?: string, minors?: boolean, nation?: string }} brief
+ *   `nation` names the country, region or city, for a design that is meant for all of it
  * @param {{ cards?: object[], starters?: object[] }} [own] your own cards and starters. They come before the built-in ones.
  * @returns a complete design file, ready to check and edit
  */
-export function forge({ title, starter, drives: wanted = [], pitch, who, minors }, own = {}) {
+export function forge({ title, starter, drives: wanted = [], pitch, who, minors, nation }, own = {}) {
   const problems = libraryProblems(own);
   if (problems.length) throw new Error(`Your own cards or starters need fixing: ${problems.join('; ')}.`);
   const archetypesById = new Map([...archetypes, ...(own.starters ?? [])].map((item) => [item.id, item]));
@@ -67,6 +74,8 @@ export function forge({ title, starter, drives: wanted = [], pitch, who, minors 
   const { session, lasts, players, resources, actions, loops, rules, accept, ownCards = [] } = structuredClone(archetype.design);
   // A card given twice counts once, and the first one wins.
   const cards = [...new Map([...(own.cards ?? []), ...ownCards, ...builtIn].reverse().map((card) => [card.id, card])).values()].reverse();
+  const nationwide = nation !== undefined || archetype.nationwide;
+  if (nationwide && !rules.some((rule) => rule.id === VOLUNTARY.id)) rules.push(VOLUNTARY);
   const people = { ...players, ...(who && { who }), ...(minors !== undefined && { minors }) };
   const design = {
     format: 1,
@@ -83,6 +92,7 @@ export function forge({ title, starter, drives: wanted = [], pitch, who, minors 
     rules,
     journey: Object.fromEntries(phases.map(({ id }) => [id, { cards: [] }])),
     ownCards: cards.filter((card) => !builtIn.includes(card)),
+    ...(nationwide && { nation: { place: nation?.trim() || PLACE_TO_WRITE, goals: [], variables: {}, groups: [] } }),
     ...(accept && { accept }),
   };
 

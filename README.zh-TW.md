@@ -56,6 +56,22 @@ warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 s
 
 這裡沒有「好玩分數」。工具能找出設計的漏洞，但好不好玩，只有真的找人來玩才知道。
 
+## 用不同的玩家來測試
+
+先寫下你希望趕時間的人、常常忘東忘西的人，或是會付費的人玩起來是什麼情況。工具會扮演每一種玩家各玩 1,000 次，再告訴你哪些符合預期：
+
+```bash
+node bin/forge.js test examples/lantern-keepers.json
+```
+
+想調整某個數字之前，也可以先把幾種數值放在一起比較：
+
+```bash
+node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
+```
+
+[如何撰寫測試、放進自動化流程，以及搭配 AI 使用](docs/simulation.md)（英文）。
+
 ## 設計檔的樣子
 
 一個設計就是一個 JSON 檔。`resources` 是規則會計算的東西，`actions` 是玩家做的事，`loops` 是這些事重複的順序。
@@ -82,7 +98,17 @@ warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 s
 
 - [格式的每個欄位](docs/format.md)（英文）
 - [機制卡](docs/cards.md)：常見的遊戲機制，每張都附一條可以直接修改的規則（英文）
-- 完整範例（英文）：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[閱讀 App](examples/slow-reader.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
+- 完整範例（英文）：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[閱讀 App](examples/slow-reader.md)、[全國性計畫](examples/ready-together.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
+
+## 為整個國家設計
+
+這個部分不一定要用。如果你的「玩家」是一個國家、地區或城市的居民，可以這樣開始：
+
+```bash
+node bin/forge.js new my-programme.json --starter join-see-shape --nation "地方名稱"
+```
+
+工具會多問你幾件事：哪些目標優先、哪些條件可能讓計畫失敗、有誰做過類似的事、哪些人最容易被忽略，以及不想參加的人會怎麼樣。這些條件與目標來自周郁凱的 [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/)。[使用方式](docs/nation.md)（英文）。
 
 ## 打造你自己的 MCP 伺服器
 
@@ -102,7 +128,7 @@ npm install
 npm run try
 ```
 
-資料夾裡有中文說明，要貼到 AI 應用程式的設定也已經填好你電腦上的路徑。接好之後，直接說「幫我設計一款經營夜市的合作卡牌遊戲」，AI 就會和你一起產生、檢查並模擬設計。
+資料夾裡有中文說明，要貼到 AI 應用程式的設定也已經填好你電腦上的路徑。接好之後，直接說「幫我設計一款經營夜市的合作卡牌遊戲」，AI 就會和你一起產生、檢查、模擬並測試設計。
 
 不必改動工具本身，就能把伺服器變成你要的樣子：
 
@@ -116,7 +142,7 @@ npm run try
 
 ## 用在自動化流程
 
-設計有 error 時，`check` 的結束代碼是 1。加上 `--strict`，有 warning 也會算失敗；加上 `--json`，會輸出其他程式能讀取的格式。想在 JavaScript 裡使用，可以從 [src/index.js](src/index.js) 匯入 `forge`、`checkDesign`、`simulate` 和 `writeReport`。
+設計有 error 時，`check` 的結束代碼是 1；有測試不符合預期時，`test` 的結束代碼也是 1。`check` 加上 `--strict`，有 warning 也會算失敗。兩個指令加上 `--json`，都會輸出其他程式能讀取的格式。想在 JavaScript 裡使用，可以從 [src/index.js](src/index.js) 匯入 `forge`、`checkDesign`、`simulate`、`runTests` 和 `writeReport`。
 
 ## 八大核心動力
 
@@ -143,4 +169,4 @@ npm run try
 
 歡迎新增檢查項目、機制卡、起始循環和翻譯，作法請見 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。
 
-本專案的程式碼與文字採用 [MIT 授權](LICENSE)。這份授權不包含八角框架本身，詳見 [NOTICE.md](NOTICE.md)。
+本專案的程式碼與文字採用 [MIT 授權](LICENSE)。這份授權不包含八角框架與 Nationcraft Framework，詳見 [NOTICE.md](NOTICE.md)。

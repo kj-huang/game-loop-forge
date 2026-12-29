@@ -17,7 +17,11 @@ Work in this order:
 2. Pick a starter with forge_list_starters and make a first design with forge_new_design.
 3. Replace the starter's words with the person's own. Read forge_describe_format before you edit a design.
 4. After each change, run forge_check_design. Fix errors and warnings. Put the questions to the person and let them answer.
-5. Use forge_play_design to see whether the numbers hold up over time.
+5. Use forge_play_design to see whether the numbers hold up over time, and forge_compare_values before you change one.
+6. Ask how it should play out for different people: someone in a hurry, someone who never does one of the things. Write that down as "tests" in the design. Then change the design until forge_run_tests holds.
+
+The tests say what the person wants. Do not change one to make it pass unless they agree.
+For a design meant for a whole country, region or city, also use forge_list_conditions.
 
 The checks find contradictions and gaps. They cannot tell whether a game is fun, so end by suggesting a playtest with real people.`;
 

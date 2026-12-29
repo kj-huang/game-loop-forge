@@ -1,5 +1,5 @@
-import { archetypes, checkDesign, drives, forge, writeReport } from '../src/index.js';
-import { describeAmounts, describeLoop, ruleTypes } from '../src/describe.js';
+import { archetypes, checkDesign, drives, forge, nationcraft, runTests, writeReport } from '../src/index.js';
+import { describeAmounts, describeLoop, describeResult, ruleTypes } from '../src/describe.js';
 import { parseStep } from '../src/model.js';
 
 const STORE = 'game-loop-forge';
@@ -220,6 +220,14 @@ function showFindings({ findings, accepted }) {
     h('button', { type: 'button', className: 'link', ariaLabel: `Take it back: ${finding.title}`, onclick: () => takeBack(finding) }, 'Take it back'))));
 }
 
+function showTests() {
+  const lines = (test) => test.results.map((result) => h('li', { className: result.passed ? '' : 'failed' },
+    `${result.passed ? '' : 'Not as wanted: '}${describeResult(design, result)}${result.close ? ' (close call)' : ''}`));
+  $('test-results').replaceChildren(...runTests(design).map((test) => h('li', {},
+    h('span', { className: `mark ${test.passed ? 'question' : 'error'}`, ariaHidden: 'true' }, test.passed ? '✓' : '×'),
+    h('div', {}, h('p', {}, h('strong', {}, `${test.passed ? 'Holds' : 'Fails'}: `), test.name), h('ul', {}, lines(test))))));
+}
+
 // ---------------------------------------------------------------- editing
 
 function field(label, holder, key, rows = 2) {
@@ -229,11 +237,49 @@ function field(label, holder, key, rows = 2) {
     : h('textarea', { id, rows, value: holder[key] ?? '' });
   input.addEventListener('input', () => {
     if (input.value.trim()) holder[key] = input.value;
-    else if (['choice', 'feedback'].includes(key)) delete holder[key];
+    else if (['choice', 'feedback', 'because', 'so', 'barrier'].includes(key)) delete holder[key];
     else return;
     refresh({ words: false });
   });
   return [h('label', { htmlFor: id }, label), input];
+}
+
+const pick = (label, options, value, change) => {
+  const id = `word-${field.next = (field.next ?? 0) + 1}`;
+  const select = h('select', { id, onchange: () => change(select.value) }, options.map(([key, text]) => h('option', { value: key }, text)));
+  select.value = value;
+  return [h('label', { htmlFor: id }, label), select];
+};
+
+/** The part about the country, for designs that have one. */
+function nationWords({ nation }) {
+  const redraw = (id) => {
+    refresh();
+    document.querySelector(`[data-keep="${id}"] select`).focus();
+  };
+  const goals = [0, 1, 2].map((n) => h('div', { 'data-keep': `goal-${n}` }, pick(['What matters most', 'Then', 'Then'][n],
+    [['', 'Not decided'], ...nationcraft.goals.map((goal) => [goal.id, `${goal.name}. ${goal.plain}`])], nation.goals?.[n] ?? '', (id) => {
+      const others = (nation.goals ?? []).filter((goal, i) => i !== n && goal !== id);
+      nation.goals = id ? others.toSpliced(n, 0, id) : others;
+      redraw(`goal-${n}`);
+    })));
+  const scores = [['', 'Not scored'], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)])];
+  const variables = nationcraft.variables.map((variable) => {
+    const scored = nation.variables?.[variable.id];
+    return h('div', { 'data-keep': variable.id }, pick(variable.name, scores, String(scored?.score ?? ''), (value) => {
+      nation.variables ??= {};
+      if (value) nation.variables[variable.id] = { ...scored, score: Number(value) };
+      else delete nation.variables[variable.id];
+      redraw(variable.id);
+    }), h('p', { className: 'numbers' }, `1: ${variable.low} 10: ${variable.high}`),
+    scored ? [...field('How you know', scored, 'because'), ...field('What the design does about it', scored, 'so')] : null);
+  });
+  const opened = document.querySelector('#conditions')?.open;
+  return h('div', {}, h('h3', {}, 'The country'),
+    h('div', { className: 'grid' }, h('div', {}, field('Which country, region or city?', nation, 'place', 1)), goals),
+    h('details', { id: 'conditions', open: opened ?? false }, h('summary', {}, `Starting conditions, ${Object.keys(nation.variables ?? {}).length} of 18 scored`),
+      h('p', { className: 'note' }, 'The score says how easily a government can carry out change here. High is not better. Score the ones that could stop this design.'),
+      h('div', { className: 'grid' }, variables)));
 }
 
 /** Rewrites the lines about amounts, which mention names that may just have changed. */
@@ -249,6 +295,7 @@ function showWords() {
   showAmounts();
   $('words').replaceChildren(
     h('div', {}, field('In one sentence: who is the player, what do they do, and why do they care?', design, 'pitch')),
+    ...(design.nation ? [nationWords(design)] : []),
     h('div', {}, h('h3', {}, 'What the rules count'), h('div', { className: 'grid' }, design.resources.map((resource) => h('div', {}, field(ruleKind[resource.kind], resource, 'name', 1))))),
     h('div', {}, h('h3', {}, 'What the player does'), h('div', { className: 'grid' }, lines.map(([action, line]) => h('div', {},
       field('Action', action, 'name', 1), field('What happens', action, 'does'),
@@ -265,6 +312,7 @@ function lock(value) {
   locked = value;
   $('words').inert = locked;
   document.querySelectorAll('#findings .more, #accepted button').forEach((element) => { element.inert = locked; });
+  $('run-tests').disabled = locked;
   ['results', 'words', 'rings', 'rings-text'].forEach((id) => $(id).classList.toggle('stale', locked));
   $('save-report').disabled = locked;
 }
@@ -273,6 +321,8 @@ function refresh({ words = true, file = true } = {}) {
   const result = checkDesign(design);
   ({ play } = result);
   showFindings(result);
+  $('tests').hidden = !design.tests?.length;
+  $('test-results').replaceChildren();
   if (play) {
     drawRings();
     drawDrives(result.reading);
@@ -357,6 +407,7 @@ $('title').addEventListener('input', () => {
   $('file').value = JSON.stringify(design, null, 2);
   localStorage.setItem(STORE, JSON.stringify(design));
 });
+$('run-tests').addEventListener('click', showTests);
 $('undo').addEventListener('click', () => {
   const { design: before, unread } = past.pop();
   $('undo').hidden = !past.length;

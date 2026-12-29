@@ -1,8 +1,9 @@
 export { forge, libraryProblems, starterFrom } from './forge.js';
-export { checkDesign, explanations, fileProblems } from './check.js';
+export { checkDesign, explanations, fileProblems, findFileProblems } from './check.js';
+export { compareValues, runTests, suggestTests } from './harness.js';
 export { checks, checksById } from './checks.js';
 export { simulate } from './simulate.js';
 export { readDrives } from './drives.js';
 export { writeReport, flowDiagram } from './report.js';
-export { describePlay } from './describe.js';
-export { archetypes, cards, drives, phases, schema } from './data.js';
+export { describeComparison, describePlay, describeTests } from './describe.js';
+export { archetypes, cards, drives, nationcraft, phases, schema } from './data.js';

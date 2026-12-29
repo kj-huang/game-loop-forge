@@ -4,23 +4,32 @@ import { dirname } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs, styleText } from 'node:util';
 import { writeMcpServer } from '../src/scaffold.js';
-import { archetypes, cards, checkDesign, describePlay, drives, explanations, forge, phases, writeReport } from '../src/index.js';
+import {
+  archetypes, cards, checkDesign, compareValues, describeComparison, describePlay, describeTests, drives, explanations,
+  findFileProblems, forge, nationcraft, phases, runTests, suggestTests, writeReport,
+} from '../src/index.js';
 
 const HELP = `Usage: node bin/forge.js <command>
 
   new <file>       Answer a few questions and get a first design
   check <file>     Look for problems in a design
   play <file>      Simulate the loops and show the amounts over time
+  test <file>      Play as the different players in "tests" and say what holds
+  compare <file> <field> <values...>
+                   Try several values for one number: compare my-game.json coin.cap 20 40 80
   report <file>    Write the design out as Markdown
   starters         List the starter loops
   cards [drive]    List the mechanic cards, for one drive if you name it
+  nation           List the conditions and goals for a design meant for a whole country
   explain <check>  Say why a check exists and what to do about it
   mcp <folder>     Make a local MCP server of your own, so an AI app can use the forge
 
 Options
-  new      --title, --starter, --drives a,b,c, --pitch, --who, --minors, --force
+  new      --title, --starter, --drives a,b,c, --pitch, --who, --minors, --nation <place>, --force
   check    --strict (warnings fail too), --json
   play     --sessions <n> (default: "lasts" in the file, or 30)
+  test     --json
+  compare  --sessions <n>
   report   --out <file>, --force
   mcp      --force (refresh the forge's files and keep yours)
 `;
@@ -36,7 +45,7 @@ const { values: options, positionals } = (() => {
       allowPositionals: true,
       options: {
         title: { type: 'string' }, starter: { type: 'string' }, drives: { type: 'string' }, pitch: { type: 'string' },
-        who: { type: 'string' }, minors: { type: 'boolean' }, force: { type: 'boolean' },
+        who: { type: 'string' }, minors: { type: 'boolean' }, nation: { type: 'string' }, force: { type: 'boolean' },
         strict: { type: 'boolean' }, json: { type: 'boolean' }, sessions: { type: 'string' }, out: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
@@ -46,7 +55,7 @@ const { values: options, positionals } = (() => {
     process.exit(2);
   }
 })();
-const [command, target] = positionals;
+const [command, target, ...rest] = positionals;
 
 function readDesign() {
   if (!target) throw new UsageError(`Name the design file: node bin/forge.js ${command} my-game.json`);
@@ -84,6 +93,23 @@ function printFindings({ findings, accepted }) {
   console.log(accepted.length ? `${summary}, ${accepted.length} accepted` : summary);
 }
 
+/** The design, once nothing in the file stands in the way of playing it. */
+function readPlayable() {
+  const design = readDesign();
+  const problems = findFileProblems(design);
+  if (!problems.length) return design;
+  printFindings({ findings: problems, accepted: [] });
+  process.exitCode = 1;
+  return null;
+}
+
+function wantedSessions() {
+  if (!options.sessions) return undefined;
+  const sessions = Number(options.sessions);
+  if (!(Number.isInteger(sessions) && sessions >= 1 && sessions <= 365)) throw new UsageError('--sessions should be a whole number from 1 to 365.');
+  return sessions;
+}
+
 const wantedDrives = () => options.drives?.split(',').map((id) => id.trim());
 
 async function askForBrief() {
@@ -119,7 +145,7 @@ const commands = {
       : await askForBrief();
     let design;
     try {
-      design = forge({ ...brief, who: options.who, minors: options.minors });
+      design = forge({ ...brief, who: options.who, minors: options.minors, nation: options.nation });
     } catch (error) {
       throw new UsageError(error.message);
     }
@@ -139,15 +165,10 @@ const commands = {
   },
 
   play() {
-    const sessions = options.sessions && Number(options.sessions);
-    if (options.sessions && !(Number.isInteger(sessions) && sessions >= 1 && sessions <= 365)) throw new UsageError('--sessions should be a whole number from 1 to 365.');
-    const design = readDesign();
-    const result = checkDesign(design, sessions ? { sessions } : {});
-    if (!result.play) {
-      printFindings(result);
-      process.exitCode = 1;
-      return;
-    }
+    const sessions = wantedSessions();
+    const design = readPlayable();
+    if (!design) return;
+    const result = checkDesign(design, { sessions });
     const { sessions: marks, rows, endings } = describePlay(design, result.play);
     const width = Math.max(...rows.map((row) => columns(row.name)), 8);
     const line = (label, values) => `${label}${' '.repeat(width - columns(label))}${values.map((value) => String(value).padStart(9)).join('')}`;
@@ -155,6 +176,49 @@ const commands = {
     console.log(paint('dim', line('Session', marks)));
     rows.forEach((row) => console.log(line(row.name, row.amounts)));
     console.log(`\n${endings.join('\n')}`);
+  },
+
+  test() {
+    const design = readPlayable();
+    if (!design) return;
+    if (!design.tests?.length) {
+      console.log('This design has no tests yet. These describe how it plays now. Copy them into the file and change the numbers to what you want.\n');
+      console.log(`"tests": ${JSON.stringify(suggestTests(design), null, 2)}`);
+      return;
+    }
+    const tests = runTests(design);
+    if (options.json) console.log(JSON.stringify(tests, null, 2));
+    else describeTests(design, tests).forEach((line) => console.log(line.replace(/^FAIL|✗/, (word) => paint('red', word)).replace(/^ok/, (word) => paint('green', word))));
+    if (tests.some((test) => !test.passed)) process.exitCode = 1;
+  },
+
+  compare() {
+    const [field, ...texts] = rest;
+    if (!field || !texts.length) throw new UsageError('Name a file, a field and some values: node bin/forge.js compare my-game.json coin.cap 20 40 80');
+    const sessions = wantedSessions();
+    const values = texts.map((text) => {
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new UsageError(`${text} is not a value. Write a number, or a range such as "[1,6]" in quotation marks.`);
+      }
+    });
+    const design = readPlayable();
+    if (!design) return;
+    let runs;
+    try {
+      runs = compareValues(design, field, values, { sessions });
+    } catch (error) {
+      throw new UsageError(error.message);
+    }
+    const rows = [{ name: field, cells: texts }, ...describeComparison(design, runs)];
+    const widths = [Math.max(...rows.map((row) => columns(row.name))), ...texts.map((_, i) => Math.max(...rows.map((row) => columns(row.cells[i]))))];
+    rows.forEach((row, n) => {
+      const line = [row.name, ...row.cells].map((text, i) => `${text}${' '.repeat(widths[i] - columns(text))}`).join('   ').trimEnd();
+      console.log(n ? line : paint('dim', line));
+    });
+    runs.filter((run) => run.problem).forEach((run) => console.log(`\n${field} cannot be ${JSON.stringify(run.value)}. ${run.problem}`));
+    if (runs.some((run) => run.problem)) process.exitCode = 1;
   },
 
   report() {
@@ -179,6 +243,22 @@ const commands = {
         console.log(`   ${paint('bold', card.id)}  ${paint('dim', when)}\n     ${card.what}\n     Rule: ${card.rule}\n`);
       });
     }
+  },
+
+  nation() {
+    console.log('For a design meant for a whole country, region or city. Start one with: new my-programme.json --nation "Name of the place"\n');
+    console.log(paint('bold', 'Starting conditions, scored from 1 to 10'));
+    console.log('The score says how easily a government can carry out change here. High is not better.\n');
+    for (const group of nationcraft.groups) {
+      console.log(paint('bold', group.name));
+      nationcraft.variables.filter((variable) => variable.group === group.id).forEach((variable) => {
+        console.log(`  ${paint('bold', variable.id)}  ${variable.name}\n     1   ${variable.low}\n     10  ${variable.high}`);
+      });
+      console.log();
+    }
+    console.log(paint('bold', 'Goals, to put in order'));
+    nationcraft.goals.forEach((goal) => console.log(`  ${paint('bold', goal.id)}  ${goal.plain}`));
+    console.log(`\n${nationcraft.credit} https://yukaichou.com/nationcraft-framework/`);
   },
 
   explain() {

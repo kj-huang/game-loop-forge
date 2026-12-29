@@ -1,11 +1,11 @@
 // Runs the checks in the only order that makes sense: is the file well formed,
 // do its ids line up, and only then, does the design work.
 
-import { buildModel, findNestingCycle, mentions, parseStep } from './model.js';
+import { buildModel, changeDesign, findNestingCycle, mentions, parseStep } from './model.js';
 import { readDrives } from './drives.js';
 import { simulate } from './simulate.js';
 import { validate } from './schema.js';
-import { cardsFor, drivesById, phases, schema } from './data.js';
+import { cardsFor, drivesById, nationcraft, phases, schema } from './data.js';
 import { checks, checksById } from './checks.js';
 
 /** Problems that stop everything else. They are explained here because they are not opinions. */
@@ -30,6 +30,15 @@ function findOrderProblems(design) {
       problems.push(problem('bad-format', action.id, `The action "${action.id}" gives ${range[0]} to ${range[1]} "${id}". Write the smaller number first.`));
     }
   }));
+  for (const { id, expect = [] } of design.tests ?? []) {
+    for (const wish of expect) {
+      Object.entries(wish).filter(([, range]) => Array.isArray(range) && range[0] > range[1]).forEach(([what, range]) =>
+        problems.push(problem('bad-format', null, `The test "${id}" wants ${what} from ${range[0]} to ${range[1]}. Write the smaller number first.`)));
+    }
+  }
+  const goals = design.nation?.goals ?? [];
+  new Set(goals.filter((id, i) => goals.indexOf(id) !== i))
+    .forEach((id) => problems.push(problem('bad-format', null, `nation.goals lists "${id}" more than once. Each goal has one place in the order.`)));
   const { min, max } = design.players ?? {};
   if (min > max) problems.push(problem('bad-format', null, `players.max is ${max}, which is less than players.min, ${min}.`));
   return problems;
@@ -76,12 +85,65 @@ function findIdProblems(design) {
   for (const [phase, { cards = [] }] of Object.entries(design.journey ?? {})) {
     cards.forEach((id) => expect(card, id, 'card', `The ${phase} phase`, phase));
   }
-  const nameable = new Set([...seen, ...drivesById.keys(), ...phases.map((phase) => phase.id)]);
+  const nameable = new Set([...seen, ...drivesById.keys(), ...phases.map((phase) => phase.id), ...nationcraft.variables.map((variable) => variable.id)]);
   for (const entry of design.accept ?? []) {
     expect((id) => checksById.has(id), entry.check, 'check', 'The "accept" list', null);
-    if (entry.on) expect((id) => nameable.has(id), entry.on, 'resource, action, loop, rule, drive or phase', 'The "accept" list', null);
+    if (entry.on) expect((id) => nameable.has(id), entry.on, 'resource, action, loop, rule, drive, phase or variable', 'The "accept" list', null);
   }
   return problems;
+}
+
+function findTestProblems({ tests = [], ...design }) {
+  const problems = [];
+  const resources = new Set(design.resources.map(({ id }) => id));
+  const actions = new Set(design.actions.map(({ id }) => id));
+  const endings = new Set(design.rules.filter((rule) => rule.when).map(({ id }) => id));
+  const ids = tests.map(({ id }) => id);
+  new Set(ids.filter((id, i) => ids.indexOf(id) !== i))
+    .forEach((id) => problems.push(problem('duplicate-id', null, `"tests" has more than one test called "${id}".`)));
+
+  design.nation?.groups?.filter(({ test }) => test && !ids.includes(test)).forEach(({ who, test }) =>
+    problems.push(problem('unknown-id', null, `The group "${who}" names the test "${test}", and there is no test with that id.`)));
+
+  for (const { id, player, change = {}, sessions = design.lasts ?? 30, expect = [] } of tests) {
+    const wrong = (check, message) => problems.push(problem(check, null, `The test "${id}" ${message}`));
+    player?.avoids?.filter((action) => !actions.has(action))
+      .forEach((action) => wrong('unknown-id', `avoids "${action}", and there is no action with that id.`));
+    for (const { of, at, ...wanted } of expect) {
+      const isResource = resources.has(of);
+      if (!isResource && !actions.has(of) && !endings.has(of)) {
+        wrong('unknown-id', `expects something of "${of}", and there is no resource, action or rule with a "when" that has that id.`);
+        continue;
+      }
+      const measured = isResource ? ['amount'] : ['share', 'first', 'perSession'];
+      const misplaced = Object.keys(wanted).filter((what) => !measured.includes(what));
+      if (misplaced.length) wrong('bad-format', `expects ${misplaced.map((what) => `"${what}"`).join(' and ')} of "${of}". ${isResource ? 'A resource has "amount"' : 'An action or a rule has "share", "first" and "perSession"'}.`);
+      else if (!Object.keys(wanted).length) wrong('bad-format', `does not say what it expects of "${of}".`);
+      if (at && !isResource) wrong('bad-format', `uses "at" with "${of}". Only the amount of a resource has one.`);
+      if (at > sessions) wrong('bad-format', `looks at session ${at}, and only ${sessions} are played.`);
+    }
+    try {
+      const { nation, ...rest } = design;
+      const [first] = findFileProblems(changeDesign(rest, change));
+      if (first) wrong(first.check, `changes the design in a way that does not work: ${first.message}`);
+    } catch (error) {
+      wrong('bad-format', `cannot make its change. ${error.message}`);
+    }
+  }
+  return problems;
+}
+
+/** Everything that keeps a file from being used. An empty list means it can be simulated. */
+export function findFileProblems(design) {
+  const misfits = validate(design, schema);
+  if (misfits.length) return misfits.map(({ path, message }) => problem('bad-format', null, `${path || 'The file'} ${message}.`));
+  for (const find of [findOrderProblems, findIdProblems]) {
+    const problems = find(design);
+    if (problems.length) return problems;
+  }
+  const cycle = findNestingCycle(design);
+  if (cycle) return [problem('loop-in-itself', cycle[0], `${cycle.join(' → ')}`)];
+  return findTestProblems(design);
 }
 
 /**
@@ -89,19 +151,8 @@ function findIdProblems(design) {
  * `play` and `reading` are null when the file itself has problems.
  */
 export function checkDesign(design, options = {}) {
-  const stop = (findings) => ({ findings, accepted: [], play: null, reading: null });
-
-  const misfits = validate(design, schema);
-  if (misfits.length) return stop(misfits.map(({ path, message }) => problem('bad-format', null, `${path || 'The file'} ${message}.`)));
-
-  const orderProblems = findOrderProblems(design);
-  if (orderProblems.length) return stop(orderProblems);
-
-  const idProblems = findIdProblems(design);
-  if (idProblems.length) return stop(idProblems);
-
-  const cycle = findNestingCycle(design);
-  if (cycle) return stop([problem('loop-in-itself', cycle[0], `${cycle.join(' → ')}`)]);
+  const problems = findFileProblems(design);
+  if (problems.length) return { findings: problems, accepted: [], play: null, reading: null };
 
   const model = buildModel(design);
   const play = simulate(design, options);

@@ -100,6 +100,32 @@ describe('a running server', { skip: !installed && 'run npm install first' }, ()
     assert.equal(JSON.parse(readFileSync(file)).title, 'High Tide');
   });
 
+  test('an AI can test a design, and has to say so when it moves the goalposts', async () => {
+    const design = readJson('examples/lantern-keepers.json');
+    assert.match((await call('forge_save_design', { name: 'lantern', design })).text, /Tests:[\s\S]*3 of 3 tests hold/);
+    assert.match((await call('forge_run_tests', { name: 'lantern' })).text, /3 of 3 tests hold/);
+    const table = (await call('forge_compare_values', { name: 'lantern', field: 'ember.cap', values: [40, 80] })).text;
+    assert.match(table, /ember\.cap \| 40 \| 80\nwin "all-lit" \| never \| 100%/);
+    assert.ok((await call('forge_compare_values', { name: 'lantern', field: 'nope.cap', values: [1] })).failed);
+
+    design.resources.find((resource) => resource.id === 'ember').cap = 40;
+    const worse = await call('forge_save_design', { name: 'lantern', design, replace: true });
+    assert.match(worse.text, /FAIL/);
+    assert.doesNotMatch(worse.text, /Tell the person/);
+    design.tests[0].expect.pop();
+    const moved = await call('forge_save_design', { name: 'lantern', design, replace: true });
+    assert.match(moved.text, /"patient-keeper" was changed\. Tell the person/);
+    delete design.tests;
+    assert.match((await call('forge_save_design', { name: 'lantern', design, replace: true })).text, /"patient-keeper" was removed/);
+    assert.match((await call('forge_run_tests', { name: 'lantern' })).text, /No tests yet/);
+  });
+
+  test('a nationwide design starts from its conditions', async () => {
+    assert.match((await call('forge_list_conditions')).text, /- time-orientation[\s\S]*- societal-safety/);
+    const { text } = await call('forge_new_design', { name: 'ready', title: 'Ready', starter: 'join-see-shape', nation: 'Halvora' });
+    assert.match(text, /What matters most for Halvora/);
+  });
+
   test('a broken design is explained and not saved', async () => {
     const design = cleanDesign();
     design.loops[0].steps = ['fly'];

@@ -1,5 +1,6 @@
 // Puts the numbers and ids of a design file into words.
 
+import { conditionsOf, nationcraft } from './data.js';
 import { mentions, parseStep } from './model.js';
 
 const nameOf = (design, id) => [...design.resources, ...design.actions, ...design.loops].find((thing) => thing.id === id)?.name ?? id;
@@ -55,6 +56,58 @@ export const ruleTypes = {
 };
 
 const round = (amount) => Math.round(amount * 10) / 10;
+const percent = (share) => `${Math.round(share * 1000) / 10}%`;
+
+/** One measurement of the harness in words: "Homes lit after session 10: 3, wanted 2 to 5". */
+export function describeResult(design, { of, measure, at, wanted, value }) {
+  const name = design.rules.some((rule) => rule.id === of) ? `The rule "${of}"` : `"${nameOf(design, of)}"`;
+  const [low, high] = wanted;
+  const span = (show, unit = '') => (low === high ? `${show(low)}${unit}` : `${show(low)} to ${show(high)}${unit}`);
+  const says = {
+    share: () => `${name} comes up in ${percent(value)} of plays, wanted ${span(percent)}`,
+    first: () => (value === null ? `${name} never comes up, wanted by session ${span(String)}` : `${name} first comes up in session ${value}, wanted ${span(String)}`),
+    perSession: () => `${name} comes up ${round(value)} times per session, wanted ${span(String)}`,
+    amount: () => `${name} ${at ? `after session ${at}` : 'at the end'}: ${value === null ? 'too few plays get that far' : round(value)}, wanted ${span(String)}`,
+    stuck: () => `${percent(value)} of plays run out of things to do, wanted ${high === 0 ? 'none' : `at most ${percent(high)}`}`,
+  };
+  return says[measure]();
+}
+
+/** The results of all tests as lines of text. */
+export function describeTests(design, tests) {
+  const lines = tests.flatMap((test) => [
+    `${test.passed ? 'ok   ' : 'FAIL '} ${test.name} [${test.id}]`,
+    ...test.results.map((result) => `      ${result.passed ? ' ' : '✗'} ${describeResult(design, result)}${result.close ? ' (close call)' : ''}`),
+  ]);
+  const passed = tests.filter((test) => test.passed).length;
+  lines.push('', `${passed} of ${tests.length} tests hold.`);
+  if (tests.some((test) => test.results.some((result) => result.close))) {
+    lines.push('A close call can go the other way with different luck. Widen the range, or move the design away from the edge.');
+  }
+  return lines;
+}
+
+export const goalNames = (nation) => (nation.goals ?? []).map((id) => nationcraft.goals.find((goal) => goal.id === id).name);
+
+/** Scored conditions as rows: name, score, what it means, how we know, what the design does. */
+export const conditionRows = (nation) => conditionsOf(nation).map(({ name, score, means, because, so }) => [name, score, means ?? '', because ?? '', so ?? '']);
+
+/** What the harness found for each value of one field, as the rows of a table. */
+export function describeComparison(design, runs) {
+  const good = runs.filter((run) => run.play);
+  const row = (name, show) => ({ name, cells: runs.map((run) => (run.play ? show(run) : '–')) });
+  const endings = design.rules.filter((rule) => good.some(({ play }) => play.endings[rule.id])).map((rule) => row(`${rule.type} "${rule.id}"`, ({ play }) => {
+    const hit = play.endings[rule.id];
+    if (!hit) return 'never';
+    return rule.ends === 'session' ? `${percent(hit.perSession)} of sessions` : `${percent(hit.share)}, session ${hit.session}`;
+  }));
+  return [
+    ...endings,
+    ...design.resources.map(({ id, name }) => row(`${name} at the end`, ({ play }) => String(round(play.resources[id].at(-1).mid)))),
+    ...(good.some(({ play }) => play.stuck) ? [row('Nothing left to do', ({ play }) => percent(play.stuck?.share ?? 0))] : []),
+    ...(good.some(({ tests }) => tests.of) ? [row('Tests that hold', ({ tests }) => `${tests.passed} of ${tests.of}`)] : []),
+  ];
+}
 
 /** A simulation as a small table: what a typical player holds at a few points, and how it ends. */
 export function describePlay(design, play) {

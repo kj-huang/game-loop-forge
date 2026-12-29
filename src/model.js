@@ -71,6 +71,31 @@ export function buildModel(design) {
   return { design, resources, actions, loops, topLoops, nested, uses, gives, actionsIn, reaches };
 }
 
+const isFieldName = (name) => /^[a-zA-Z][a-zA-Z0-9-]*$/.test(name);
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+/**
+ * Returns a copy with some fields changed: { "coin.cap": 40, "walk.gains.ember": [0, 3] }.
+ * A field starts with the id of a resource, action, loop or rule. Null takes the field away.
+ */
+export function changeDesign(design, change) {
+  const next = structuredClone(design);
+  for (const [path, value] of Object.entries(change)) {
+    const [id, ...fields] = path.split('.');
+    if (!fields.length || !fields.every(isFieldName)) throw new Error(`"${path}" should be an id and a field, such as "coin.cap".`);
+    let holder = [...next.resources, ...next.actions, ...next.loops, ...next.rules].find((item) => item.id === id);
+    if (!holder) throw new Error(`"${path}" starts with "${id}", and there is no resource, action, loop or rule with that id.`);
+    const last = fields.pop();
+    for (const field of fields) {
+      if (!(Object.hasOwn(holder, field) && isObject(holder[field]))) holder[field] = {};
+      holder = holder[field];
+    }
+    if (value === null) delete holder[last];
+    else holder[last] = structuredClone(value);
+  }
+  return next;
+}
+
 /** The first loop that contains itself, as a list of ids, or null. */
 export function findNestingCycle(design) {
   const loops = byId(design.loops);

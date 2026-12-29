@@ -1,0 +1,108 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Ready Together",
+  "kind": "product",
+  "pitch": "You live on an island where the ground shakes. Get your home ready, get to know the people on your street, and practise together before the day it counts.",
+  "players": { "who": "Every household in the country", "min": 1 },
+  "session": "Two evenings in the week, ten minutes each",
+  "lasts": 26,
+  "drives": { "meaning": 7, "social": 6, "accomplishment": 5 },
+  "resources": [
+    { "id": "evening", "name": "Free evenings", "kind": "limit", "start": 2, "resets": true },
+    { "id": "ready", "name": "Things ready at home", "kind": "progress", "cap": 10 },
+    { "id": "trust", "name": "Neighbours who would knock", "kind": "spend" },
+    { "id": "street", "name": "Street readiness", "kind": "progress", "start": 1 }
+  ],
+  "actions": [
+    {
+      "id": "prepare", "name": "Get one thing ready", "does": "Store water, fix a shelf to the wall or agree on a meeting point.",
+      "costs": { "evening": 1 }, "gains": { "ready": 1 },
+      "choice": "Do the easy one tonight, or the one your family keeps putting off.",
+      "feedback": "You tick it off on the card by the door, where everyone at home sees it.",
+      "cards": ["visible-progress"]
+    },
+    {
+      "id": "visit", "name": "Knock on a door", "does": "Ask a neighbour what they would need if the lights went out.",
+      "needs": { "ready": 1 }, "costs": { "evening": 1 }, "gains": { "trust": { "amount": 1, "chance": 0.8, "per": "street" } },
+      "choice": "Visit someone you already know, or the door nobody has knocked on.",
+      "feedback": "They tell you one thing you did not know, or that now is a bad time.",
+      "cards": ["bring-a-friend"]
+    },
+    {
+      "id": "drill", "name": "Hold a street drill", "does": "Everyone who agreed steps outside, finds the meeting point and counts who is missing.",
+      "costs": { "trust": { "amount": 3, "per": "street" } }, "gains": { "street": 1 },
+      "choice": "Practise at noon when it is easy, or at night when it is real.",
+      "feedback": "You hear how many minutes it took and who still has nobody to check on them.",
+      "cards": ["shared-total", "team-goal"]
+    }
+  ],
+  "loops": [
+    { "id": "an-evening", "name": "Ten minutes", "scale": "moment", "steps": ["prepare?", "visit?"] },
+    { "id": "week", "name": "One week", "scale": "session", "steps": ["an-evening"], "repeat": 2 },
+    { "id": "season", "name": "The street gets ready", "scale": "long", "steps": ["drill"] }
+  ],
+  "rules": [
+    { "id": "first-card", "type": "setup", "text": "Every household gets a printed card by post, in its own language, with ten things to get ready. It needs no phone and no account." },
+    { "id": "order", "type": "turn", "text": "Start with one thing at home. After that you may {visit} in any week." },
+    { "id": "one-drill", "type": "limit", "text": "Nobody can be signed up for a {drill} by someone else. The street picks the day." },
+    { "id": "street-ready", "type": "end", "text": "After four drills your street is ready. From then on it helps a new street begin.", "when": { "street": 5 } },
+    { "id": "voluntary", "type": "care", "text": "Taking part is voluntary. No list of who did or did not join is kept, and help after an earthquake never depends on it." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The card arrives in the week of the yearly test siren, and the first item takes five minutes." },
+    "onboarding": { "goal": "One thing is ready at home and one neighbour knows your name.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The street holds a drill and hears how many minutes it took." },
+    "endgame": { "goal": "People from a ready street show the next street how to start.", "cards": ["mentor"] }
+  },
+  "nation": {
+    "place": "Halvora, an invented island country of three million people",
+    "goals": ["societal-safety", "social-harmony", "citizen-wellness"],
+    "variables": {
+      "authority-dynamics": { "score": 3, "because": "In this invented country, the last two evacuation orders were followed by fewer than half of the people.", "so": "The invitation comes from the street's own fire volunteers and is never an order." },
+      "time-orientation": { "score": 3, "because": "Household savings are low, and long campaigns lose people after a month.", "so": "Something is finished on the very first evening." },
+      "stability-turmoil": { "score": 5, "because": "The last deadly earthquake was 19 years ago." },
+      "homogeneity-diversity": { "score": 2, "because": "Four languages are spoken, and the northern villages have their own councils.", "so": "The card exists in all four languages, and each council may change up to three of the ten items." },
+      "governance-transparency": { "score": 7, "because": "Budgets are public, and the auditor's reports are read." },
+      "utility-infrastructure": { "score": 3, "because": "One home in five has no reliable internet.", "so": "Everything works on paper. The website only repeats it." }
+    },
+    "precedent": {
+      "what": "The Great ShakeOut, an earthquake drill first held in Southern California on 13 November 2008. It was planned as a single event and became a yearly one.",
+      "alike": "A known earthquake risk, and people who have to learn what to do before it happens.",
+      "differs": "It is one drill on one day of the year. Halvora also needs paper, four languages and something to do between drills.",
+      "source": "https://shakeout.org/history"
+    },
+    "groups": [
+      { "who": "People who work nights", "barrier": "They have one free evening in a week.", "so": "Either evening will do, and the street picks the day of the drill.", "test": "one-evening" },
+      { "who": "Older people who live alone", "barrier": "Fixing shelves, and opening the door to strangers.", "so": "A volunteer they already know comes first, and brings the tools." },
+      { "who": "Families with small children", "barrier": "In some weeks there is no time at all.", "so": "Nothing runs out and nothing is lost. They go on where they stopped.", "test": "misses-often" },
+      { "who": "People who have just moved here", "barrier": "They know nobody on the street.", "so": "The first visit is made to them." }
+    ]
+  },
+  "tests": [
+    {
+      "id": "every-week", "name": "A household that uses both evenings",
+      "expect": [
+        { "of": "prepare", "first": [1, 1] },
+        { "of": "drill", "first": [2, 8] },
+        { "of": "street-ready", "share": [0.8, 1], "first": [12, 26] }
+      ]
+    },
+    {
+      "id": "one-evening", "name": "Someone who works nights and has one evening",
+      "change": { "evening.start": 1 },
+      "expect": [
+        { "of": "ready", "at": 12, "amount": [8, 10] },
+        { "of": "drill", "share": [0.8, 1] }
+      ]
+    },
+    {
+      "id": "misses-often", "name": "A family that misses every third step",
+      "player": { "skips": 0.33 },
+      "expect": [
+        { "of": "ready", "at": 13, "amount": [7, 10] },
+        { "of": "drill", "share": [0.9, 1] }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,8 @@ Every resource, action, loop, rule and card has an `id`. Ids use lower-case lett
 | `journey` | | What carries the player through each phase. |
 | `ownCards` | | Mechanic cards you wrote yourself. |
 | `accept` | | Checks you have read and decided against. |
+| `tests` | | What should happen for different players. |
+| `nation` | | Only for designs meant for a whole country, region or city. |
 
 ## Resources
 
@@ -144,3 +146,54 @@ A card with the id of a built-in card replaces that card in this design.
 - `because` is for whoever reads this next, including you.
 
 Errors cannot be accepted. When an accepted check no longer applies, the forge tells you so you can delete the entry.
+
+## Tests
+
+What should happen when different people play. [How to use them](simulation.md).
+
+```json
+"tests": [
+  {
+    "id": "forgetful-keeper", "name": "Someone who forgets to listen one night in five",
+    "player": { "skips": 0.2 },
+    "expect": [{ "of": "all-lit", "share": [0.75, 1] }]
+  }
+]
+```
+
+- `player` describes who is playing. Leave it out for someone who follows the loops exactly.
+  - `stopsAfter`: the number of actions after which they stop for the day.
+  - `skips`: the chance, from 0 to 1, that they skip a step marked `?`.
+  - `avoids`: ids of actions they never do.
+  - `pays`: how much real money they spend in total. Without it, nobody pays.
+- `change` tries the design with other numbers, for example `{ "ember.cap": 40 }`. The field starts with the id of a resource, action, loop or rule. `null` takes the field away.
+- `sessions` is how many sessions to play. Default: `lasts`.
+- `stuck` is the share of plays that may run out of things to do, from 0 to 1. Default 0.
+- `expect` lists what should happen. `of` is an id, and every range is written as `[lowest, highest]`.
+  - For an action or a rule with a `when`: `share` of plays in which it happens (0 to 1), the session in which it `first` happens, and how often it happens `perSession`.
+  - For a resource: the `amount` held at the end, or after the session given in `at`.
+
+## Nation
+
+Where a nationwide design starts from and who it is for. [The conditions, the goals and how to use them](nation.md).
+
+```json
+"nation": {
+  "place": "Halvora",
+  "goals": ["societal-safety", "social-harmony"],
+  "variables": {
+    "utility-infrastructure": {
+      "score": 3,
+      "because": "One home in five has no reliable internet.",
+      "so": "Everything works on paper. The website only repeats it."
+    }
+  },
+  "groups": [{ "who": "People who work nights", "barrier": "They have one free evening in a week.", "test": "one-evening" }]
+}
+```
+
+- `place` is the country, region or city.
+- `goals` are what the country wants from this, most important first.
+- `variables` are the starting conditions. `score` is a whole number from 1 to 10, `because` is how you know, and `so` is what the design does about it.
+- `precedent` is something similar that was tried elsewhere: `what` was done, what was `alike`, what `differs`, and a `source`.
+- `groups` are the different people it has to work for: `who` they are, the `barrier` that could keep them out, what the design does about it in `so`, and the id of a `test` that plays as someone like them.

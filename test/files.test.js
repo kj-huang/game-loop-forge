@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkDesign, schema } from '../src/index.js';
+import { checkDesign, nationcraft, schema } from '../src/index.js';
 import { KEYWORDS, validate } from '../src/schema.js';
 import { pages } from '../scripts/docs.js';
 import { readJson } from './helpers.js';
@@ -45,8 +45,8 @@ test('generated pages are up to date (run: npm run docs)', () => {
   }
 });
 
-test('docs/format.md mentions every field of the format', () => {
-  const guide = readFileSync(new URL('../docs/format.md', import.meta.url), 'utf8');
+test('the guides mention every field of the format', () => {
+  const guide = ['format', 'nation'].map((name) => readFileSync(new URL(`../docs/${name}.md`, import.meta.url), 'utf8')).join('\n');
   const fields = new Set();
   const visit = (node) => {
     Object.entries(node.properties ?? {}).forEach(([key, value]) => { fields.add(key); visit(value); });
@@ -58,6 +58,12 @@ test('docs/format.md mentions every field of the format', () => {
   visit(schema);
   const missing = [...fields].filter((field) => !guide.includes(`\`${field}\``));
   assert.deepEqual(missing, []);
+});
+
+test('the conditions and goals in the data and in the format are the same', () => {
+  const { properties } = schema.properties.nation;
+  assert.deepEqual(Object.keys(properties.variables.properties), nationcraft.variables.map(({ id }) => id));
+  assert.deepEqual(properties.goals.items.enum, nationcraft.goals.map(({ id }) => id));
 });
 
 test('links between files in the repository work', () => {

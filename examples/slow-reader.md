@@ -3,7 +3,7 @@
 An app for adults who miss reading books. It helps them finish one, and then talk about it with someone.
 
 **For:** Adults who used to read and stopped  
-**Players:** 1  
+**Players:** 1 or more  
 **Session:** Ten quiet minutes, on paper or on screen
 
 ## Loops

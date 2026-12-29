@@ -1,8 +1,10 @@
 // The tools that come with the forge. Your own tools go in my-tools.js.
 
 import * as z from 'zod/v4';
+import { isDeepStrictEqual } from 'node:util';
 import {
-  archetypes, cards as builtInCards, checkDesign, describePlay, drives, explanations, forge, phases, schema, writeReport,
+  archetypes, cards as builtInCards, checkDesign, compareValues, describeComparison, describePlay, describeTests, drives,
+  explanations, findFileProblems, forge, nationcraft, phases, runTests, schema, suggestTests, writeReport,
 } from 'game-loop-forge';
 
 const text = (value) => ({ content: [{ type: 'text', text: value }] });
@@ -23,14 +25,29 @@ function describeFindings({ findings, accepted }) {
     .replaceAll('docs/format.md', 'forge_describe_format');
 }
 
+/** Which targets differ from the saved version. An AI must not move the goalposts without saying so. */
+function changedTests(before = [], after = []) {
+  const old = new Map(before.map((test) => [test.id, test]));
+  const now = new Map(after.map((test) => [test.id, test]));
+  return [...new Set([...old.keys(), ...now.keys()])].filter((id) => !isDeepStrictEqual(old.get(id), now.get(id)))
+    .map((id) => `"${id}" was ${!old.has(id) ? 'added' : now.has(id) ? 'changed' : 'removed'}`);
+}
+
 /** Saves a design, unless the file itself is broken. */
 function save(store, designName, design, options) {
   const result = checkDesign(design);
   if (result.findings.some((finding) => finding.group === 'file' && finding.level === 'error')) {
     return failed(`Not saved, because the design cannot be read.\n${describeFindings(result)}`);
   }
+  const before = options.replace && store.hasDesign(designName) ? store.readDesign(designName) : design;
+  const moved = changedTests(before.tests, design.tests);
   store.writeDesign(designName, design, options);
-  return text(`Saved as "${designName}".\n${describeFindings(result)}`);
+  return text([
+    `Saved as "${designName}".`,
+    describeFindings(result),
+    ...(design.tests?.length ? ['', 'Tests:', ...describeTests(design, runTests(design))] : []),
+    ...(moved.length ? ['', `The tests themselves are different now: ${moved.join(', ')}. Tell the person.`] : []),
+  ].join('\n'));
 }
 
 export function registerForgeTools(server, store) {
@@ -74,6 +91,7 @@ export function registerForgeTools(server, store) {
       pitch: z.string().optional().describe('One sentence: who the player is, what they do, why they care'),
       who: z.string().optional().describe('The people it is for'),
       minors: z.boolean().optional().describe('True when children or teenagers are likely to play'),
+      nation: z.string().optional().describe('Only for a design meant for a whole country, region or city: its name. Adds conditions, goals and groups to fill in. See forge_list_conditions.'),
       replace,
     }),
     annotations: writes,
@@ -139,6 +157,53 @@ export function registerForgeTools(server, store) {
       ...(table.endings.length ? table.endings : [noEnding]),
     ].join('\n'));
   });
+
+  server.registerTool('forge_run_tests', {
+    title: 'Run the tests of a design',
+    description: 'Play a design as each of the players in its "tests" and say which expectations hold. The expectations belong to the person: to make a failing test pass, change the rest of the design, and ask before changing the test itself. If there are no tests yet, this returns some that describe how the design plays now.',
+    inputSchema: z.strictObject({ name }),
+    annotations: readOnly,
+  }, async ({ name: designName }) => {
+    const design = store.readDesign(designName);
+    const problems = findFileProblems(design);
+    if (problems.length) return failed(describeFindings({ findings: problems, accepted: [] }));
+    if (design.tests?.length) return text(describeTests(design, runTests(design)).join('\n'));
+    return text(`No tests yet. These describe how the design plays now. Ask the person what should happen instead, then add them as "tests".\n${JSON.stringify(suggestTests(design), null, 2)}`);
+  });
+
+  server.registerTool('forge_compare_values', {
+    title: 'Try several values for one number',
+    description: 'Play a design once for each value of one field and put the results side by side. Use it before changing a number. Nothing is saved.',
+    inputSchema: z.strictObject({
+      name,
+      field: z.string().describe('An id and a field, for example "coin.cap", "walk.gains.ember" or "steps.repeat"'),
+      values: z.array(z.unknown()).min(1).max(8).describe('The values to try, for example [20, 40, 80] or [[0, 1], [0, 3]]. Null takes the field away.'),
+      sessions: z.number().int().min(1).max(365).optional().describe('How many sessions to play. Leave it out to use the design\'s own length.'),
+    }),
+    annotations: readOnly,
+  }, async ({ name: designName, field, values, sessions }) => {
+    const design = store.readDesign(designName);
+    const problems = findFileProblems(design);
+    if (problems.length) return failed(describeFindings({ findings: problems, accepted: [] }));
+    const runs = compareValues(design, field, values, { sessions });
+    return text([
+      [field, ...values.map((value) => JSON.stringify(value))].join(' | '),
+      ...describeComparison(design, runs).map((row) => [row.name, ...row.cells].join(' | ')),
+      ...runs.filter((run) => run.problem).map((run) => `${JSON.stringify(run.value)} does not work: ${run.problem}`),
+    ].join('\n'));
+  });
+
+  server.registerTool('forge_list_conditions', {
+    title: 'List conditions and goals of a country',
+    description: 'List the 18 starting conditions and 8 goals of the Nationcraft Framework, for a design meant for a whole country, region or city. Use the ids in "nation". Never invent a score: ask the person how they know, and write it in "because".',
+    annotations: readOnly,
+  }, async () => text([
+    'Conditions, scored 1 to 10. The score says how easily a government can carry out change. High is not better.',
+    ...nationcraft.variables.map((variable) => `- ${variable.id} (${variable.name}). 1: ${variable.low} 10: ${variable.high}`),
+    '', 'Goals, to be ranked:',
+    ...nationcraft.goals.map((goal) => `- ${goal.id}: ${goal.plain}`),
+    '', nationcraft.credit,
+  ].join('\n')));
 
   server.registerTool('forge_write_report', {
     title: 'Write a design document',

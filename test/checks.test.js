@@ -12,6 +12,19 @@ const addMoney = (design, gives) => {
   find(design.loops, 'night').steps.push('buy?');
 };
 
+/** The part of a design about a country, with nothing left open. */
+const nation = (patch) => ({
+  place: 'Halvora',
+  goals: ['societal-safety', 'social-harmony'],
+  variables: {
+    'time-orientation': { score: 2, because: 'We asked.', so: 'Something is done on day one.' },
+    'labor-force': { score: 5, because: 'The census.' },
+  },
+  precedent: { what: 'A drill.', alike: 'The risk.', differs: 'The language.' },
+  groups: [{ who: 'People who work nights' }, { who: 'Newcomers' }],
+  ...patch,
+});
+
 /** For each check: how to break a clean design, and the id the finding should name. */
 const cases = {
   'impossible-action': [(d) => { find(d.actions, 'light-home').costs.ember = 500; }, 'light-home'],
@@ -95,7 +108,20 @@ const cases = {
     find(d.resources, 'light').kind = 'spend';
     d.rules = d.rules.filter((rule) => rule.type !== 'care');
   }, null],
+  'nation-no-way-out': [(d) => { d.nation = nation(); d.rules = d.rules.filter((rule) => rule.type !== 'care'); }, null],
+  'nation-goals': [(d) => { d.nation = nation({ goals: ['social-harmony'] }); }, null],
+  'nation-conditions': [(d) => { d.nation = nation({ variables: {} }); }, null],
+  'nation-evidence': [(d) => { d.nation = nation(); d.nation.variables['labor-force'].because = ' '; }, 'labor-force'],
+  'nation-condition-open': [(d) => { d.nation = nation(); delete d.nation.variables['time-orientation'].so; }, 'time-orientation'],
+  'nation-precedent': [(d) => { d.nation = nation(); delete d.nation.precedent; }, null],
+  'nation-one-citizen': [(d) => { d.nation = nation({ groups: [{ who: 'Everyone' }] }); }, null],
+  'nation-slow-start': [(d) => { d.nation = nation(); find(d.actions, 'light-home').costs.voice = 6; }, null],
+  'nation-penalty': [(d) => { d.nation = nation(); find(d.actions, 'walk').risk = { chance: 0.01, lose: { home: 1 } }; }, 'home'],
 };
+
+test('a complete nation has nothing to report', () => {
+  assert.deepEqual(checkDesign({ ...cleanDesign(), nation: nation() }).findings, []);
+});
 
 test('the clean design has nothing to report', () => {
   assert.deepEqual(checkDesign(cleanDesign()).findings, []);

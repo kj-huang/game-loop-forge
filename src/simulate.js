@@ -1,5 +1,6 @@
-// Plays the loops exactly as written, many times over, and records what happens.
-// The simulated player follows the steps in order and does nothing clever.
+// Plays the loops many times over and records what happens. The simulated player
+// follows the steps in order and does nothing clever. A `player` can stray from
+// that: stop early, skip optional steps, never use some actions, or pay.
 
 import { buildModel, parseStep } from './model.js';
 
@@ -26,9 +27,9 @@ function randomFrom(seed) {
 const quantile = (sorted, q) => sorted[Math.round((sorted.length - 1) * q)];
 const ascending = (a, b) => a - b;
 
-function playOnce(model, random, sessions) {
+function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, avoids = [], pays }) {
   const { design, resources, actions, loops, topLoops } = model;
-  const startOf = ({ start = 0, cap = Infinity }) => Math.min(start, cap);
+  const startOf = ({ kind, start = 0, cap = Infinity }) => Math.min(kind === 'money' ? pays ?? start : start, cap);
   const held = new Map(design.resources.map((resource) => [resource.id, startOf(resource)]));
   const endings = design.rules.filter((rule) => rule.when && ['win', 'lose', 'end'].includes(rule.type));
   const firstDone = new Map();
@@ -38,11 +39,14 @@ function playOnce(model, random, sessions) {
   const spent = new Map(design.resources.map((resource) => [resource.id, 0]));
   const history = [];
   const doneInSession = [];
+  /** Sessions in which there was something to do, whether or not the player did it. */
+  const hadSomething = [];
   let session = 0;
   let over = false;
   let stop = null;
   let cutShort = false;
   let betweenSessions = false;
+  let inThisSitting = 0;
 
   /** Changes an amount within its limits, and returns how much it really changed. */
   const add = (id, amount) => {
@@ -65,11 +69,12 @@ function playOnce(model, random, sessions) {
   };
   const costOf = (cost) => (typeof cost === 'number' ? cost : cost.amount * held.get(cost.per));
 
-  // Real money is never spent, so the result shows the game a non-paying player gets.
+  // Unless the player pays, real money is never spent, so the result shows the game a non-paying player gets.
   const isPaid = (action) => Object.keys(action.costs ?? {}).some((id) => resources.get(id).kind === 'money');
 
   const canDo = (action) =>
-    !isPaid(action)
+    !(pays === undefined && isPaid(action))
+    && !avoids.includes(action.id)
     && Object.entries(action.needs ?? {}).every(([id, amount]) => held.get(id) >= amount - EPSILON)
     && Object.entries(action.costs ?? {}).every(([id, cost]) => held.get(id) >= costOf(cost) - EPSILON);
 
@@ -116,6 +121,8 @@ function playOnce(model, random, sessions) {
       cutShort = true;
       stop = 'session';
     }
+    inThisSitting += 1;
+    if (!betweenSessions && inThisSitting >= stopsAfter) stop = 'session';
     checkEndings();
   };
 
@@ -130,6 +137,7 @@ function playOnce(model, random, sessions) {
     if (betweenSessions && loop.scale === 'session') {
       // A long loop can contain the sitting itself, and the sitting has its own endings.
       betweenSessions = false;
+      inThisSitting = 0;
       const played = runLoop(loop);
       leaveSession();
       return played;
@@ -140,7 +148,10 @@ function playOnce(model, random, sessions) {
       for (const step of loop.steps) {
         const { id, optional } = parseStep(step);
         const action = actions.get(id);
-        const count = action ? Number(canDo(action) && !(optional && isPointless(action))) : runLoop(loops.get(id));
+        const open = !action || (canDo(action) && !(optional && isPointless(action)));
+        if (open) hadSomething[session - 1] ||= Boolean(action);
+        if (optional && skips && random() < skips) continue;
+        const count = action ? Number(open) : runLoop(loops.get(id));
         if (action && count) doAction(action);
         done += count;
         if (stop || (count === 0 && !optional)) break;
@@ -154,8 +165,10 @@ function playOnce(model, random, sessions) {
   while (session < sessions && !over) {
     session += 1;
     doneInSession.push(0);
+    hadSomething.push(false);
     stop = null;
     betweenSessions = false;
+    inThisSitting = 0;
     for (const resource of design.resources) {
       if (resource.resets) held.set(resource.id, startOf(resource));
     }
@@ -166,10 +179,12 @@ function playOnce(model, random, sessions) {
     }
     history.push(new Map(held));
   }
-  return { history, over, endingsHit, firstDone, timesDone, earned, spent, doneInSession, cutShort };
+  return { history, over, endingsHit, firstDone, timesDone, earned, spent, doneInSession, hadSomething, cutShort };
 }
 
 /**
+ * @param {object} design a design without file problems
+ * @param {{ sessions?: number, trials?: number, seed?: number, player?: { stopsAfter?: number, skips?: number, avoids?: string[], pays?: number } }} [options]
  * @returns {{
  *   sessions: number, trials: number,
  *   resources: Record<string, {low: number, mid: number, high: number}[]>,
@@ -180,12 +195,12 @@ function playOnce(model, random, sessions) {
  *   cutShort: boolean,
  * }}
  */
-export function simulate(design, { sessions = design.lasts ?? 30, trials: wanted = 200, seed = 1 } = {}) {
+export function simulate(design, { sessions = design.lasts ?? 30, trials: wanted = 200, seed = 1, player = {} } = {}) {
   const model = buildModel(design);
   const random = randomFrom(seed);
   const runs = [];
   for (let actions = 0; runs.length < wanted && (runs.length < MIN_TRIALS || actions < MAX_ACTIONS_IN_TOTAL);) {
-    const run = playOnce(model, random, sessions);
+    const run = playOnce(model, random, sessions, player);
     runs.push(run);
     actions += run.doneInSession.reduce((sum, count) => sum + count, 0);
   }
@@ -229,10 +244,10 @@ export function simulate(design, { sessions = design.lasts ?? 30, trials: wanted
     };
   }
 
-  // Stuck: from some session to the last one, the player could not do anything at all.
+  // Stuck: from some session to the last one, there was nothing the player could do.
   const stuckAt = runs
-    .filter((run) => !run.over && run.doneInSession.at(-1) === 0)
-    .map((run) => run.doneInSession.findLastIndex((count) => count > 0) + 2)
+    .filter((run) => !run.over && !run.hadSomething.at(-1))
+    .map((run) => run.hadSomething.lastIndexOf(true) + 2)
     .sort(ascending);
   const stuck = stuckAt.length ? { share: stuckAt.length / trials, session: quantile(stuckAt, 0.5) } : null;
 

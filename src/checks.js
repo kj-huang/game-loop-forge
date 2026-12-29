@@ -8,7 +8,7 @@
 // about, or null for the whole design. Context: { design, model, play, reading }.
 
 import { mentions, isRandomGain } from './model.js';
-import { PITCH_TO_WRITE, cardsById, cardsFor, drives, drivesById, phases } from './data.js';
+import { PITCH_TO_WRITE, PLACE_TO_WRITE, cardsById, cardsFor, conditionsOf, drives, drivesById, phases } from './data.js';
 
 const list = (items) => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
 const names = (things) => list(things.map((thing) => `"${thing.name}"`));
@@ -23,6 +23,7 @@ const careRules = (design) => design.rules.filter((rule) => rule.type === 'care'
 const isPaid = (action, model) => Object.keys(action.costs ?? {}).some((id) => model.resources.get(id).kind === 'money');
 /** Something only money can buy, such as a costume, is not earned. */
 const isEarned = (c, id) => givenBy(c, id).some((action) => !isPaid(action, c.model));
+const placeOf = (design) => (design.nation.place === PLACE_TO_WRITE ? 'this country' : design.nation.place);
 const isEnding = (rule) => ['win', 'lose', 'end'].includes(rule.type);
 
 /** Everything real money can turn into or multiply, each with the chain of names that leads there. */
@@ -305,6 +306,7 @@ export const checks = [
     basis: 'This project\'s own rule.',
     run: ({ design }) => [
       ...about(design.pitch === PITCH_TO_WRITE, 'Who is the player, what do they do, and why do they care?'),
+      ...about(design.nation?.place === PLACE_TO_WRITE, 'Which country, region or city is this for?'),
       ...design.rules.filter((rule) => rule.from && rule.text === cardsById.get(rule.from)?.rule).map((rule) => ({
         on: rule.id, message: `How exactly does "${cardsById.get(rule.from).name}" work in your game? Its rule is "${rule.id}".`,
       })),
@@ -472,6 +474,95 @@ export const checks = [
         'How does the player know that this is a good moment to stop?');
     },
   },
+
+  // Nationwide designs. These only run when the file has a "nation" part.
+  ...[
+    {
+      id: 'nation-no-way-out', level: 'warning',
+      title: 'Nothing protects people who say no',
+      why: 'A player can delete a game. Nobody can delete their country, so saying no has to be safe by design.',
+      fix: 'Add a care rule: taking part is voluntary, saying no costs nothing, and people can see and delete what is stored about them.',
+      basis: 'This project\'s own rule.',
+      run: ({ design }) => about(!careRules(design).length, `No care rule says what happens to people in ${placeOf(design)} who do not want to take part.`),
+    },
+    {
+      id: 'nation-goals', level: 'question',
+      title: 'The goals are not ranked',
+      why: 'Goals for a country compete for the same money and attention. Without an order, every argument starts again from the beginning.',
+      fix: 'List at least two of the eight goals in "nation.goals", most important first.',
+      basis: 'The ranked Nation Goals of the Nationcraft Framework, Yu-kai Chou.',
+      run: ({ design }) => about((design.nation.goals?.length ?? 0) < 2, `What matters most for ${placeOf(design)}, and what comes second?`),
+    },
+    {
+      id: 'nation-conditions', level: 'question',
+      title: 'No starting condition is scored',
+      why: 'The same programme can work in one country and fail in the next, because the people and the institutions are different.',
+      fix: 'Score the conditions that could stop this design. Three honest scores are worth more than eighteen guesses.',
+      basis: 'The Nation Variables of the Nationcraft Framework, Yu-kai Chou.',
+      run: ({ design }) => about(!conditionsOf(design.nation).length, `Which conditions in ${placeOf(design)} will decide whether this works?`),
+    },
+    {
+      id: 'nation-evidence', level: 'question',
+      title: 'A score has no reason',
+      why: 'A number about a whole country is easy to believe and easy to get wrong.',
+      fix: 'Write how you know in "because": a survey, a statistic, or who you asked.',
+      basis: 'This project\'s own rule.',
+      run: ({ design }) => conditionsOf(design.nation).filter(({ because }) => !because?.trim())
+        .map(({ id, name, score }) => ({ on: id, message: `How do you know that ${name} is ${score} in ${placeOf(design)}?` })),
+    },
+    {
+      id: 'nation-condition-open', level: 'question',
+      title: 'A strong condition has no answer yet',
+      why: 'Conditions near either end of the scale shape the design most. Low ones slow it down. High ones make it easy to push through something that is wrong.',
+      fix: 'Write what the design does about it in "so".',
+      basis: 'The Nation Variables and their scale come from the Nationcraft Framework, Yu-kai Chou. The questions are this project\'s own.',
+      run: ({ design }) => conditionsOf(design.nation).filter(({ side, so }) => side && !so?.trim())
+        .map(({ id, name, score, ask }) => ({ on: id, message: `${name} is ${score}. ${ask}` })),
+    },
+    {
+      id: 'nation-precedent', level: 'question',
+      title: 'Nobody has looked at who tried this before',
+      why: 'Something similar has usually been tried. What differed there tells you more than the success story.',
+      fix: 'Fill in "nation.precedent": what was done, which conditions were alike, and which were not.',
+      basis: 'Matching a country to historical cases, from the Nationcraft Framework, Yu-kai Chou.',
+      run: ({ design }) => about(!design.nation.precedent, `Which place with conditions like ${placeOf(design)} has tried something like this?`),
+    },
+    {
+      id: 'nation-one-citizen', level: 'question',
+      title: 'Everyone is treated as the same person',
+      why: 'A pensioner, a night-shift worker and a newcomer meet the same programme in three different ways.',
+      fix: 'List at least two groups in "nation.groups", with what could keep each of them out.',
+      basis: 'Yu-kai Chou\'s article on applying the Octalysis Framework to public policy, on citizens not being one average person.',
+      run: ({ design }) => about((design.nation.groups?.length ?? 0) < 2, 'Who are the different people this has to work for, and who is easiest to leave out?'),
+    },
+    {
+      id: 'nation-slow-start', level: 'question',
+      title: 'The first result comes late for people who want it soon',
+      why: 'Where a promise about later counts for little, people leave before a slow programme has shown them anything.',
+      fix: 'Give something that lasts in the first sessions, or say who keeps people going until then.',
+      basis: 'Time Orientation in the Nationcraft Framework, Yu-kai Chou. The comparison with the simulation is this project\'s own.',
+      run: ({ design, model, play }) => {
+        const patience = conditionsOf(design.nation).find(({ id }) => id === 'time-orientation');
+        if (patience?.side !== 'low') return [];
+        const lasting = design.actions.filter((action) => [...model.gives(action)].some((id) => model.resources.get(id).kind === 'progress'));
+        const first = Math.min(...lasting.map((action) => play.actions[action.id].first ?? Infinity));
+        return about(first > 3, `Time Orientation is ${patience.score}, and a typical player has ${first === Infinity ? 'nothing lasting to show at the end' : `nothing lasting to show before session ${first}`}. What keeps them here until then?`);
+      },
+    },
+    {
+      id: 'nation-penalty', level: 'question',
+      title: 'People can lose standing',
+      why: 'When a government keeps the score, a lost point can turn into a lost right.',
+      fix: 'Take the penalty out, or write a care rule: what can be lost, who decides, and how to appeal.',
+      basis: 'This project\'s own rule.',
+      run: ({ design, model }) => {
+        const lasting = (id) => model.resources.get(id).kind === 'progress';
+        const lost = new Set(design.actions.flatMap((action) => [...Object.keys(action.risk?.lose ?? {}), ...Object.keys(action.costs ?? {})]).filter(lasting));
+        return [...lost].filter((id) => !careRules(design).some((rule) => mentions(rule.text).includes(id)))
+          .map((id) => ({ on: id, message: `People can lose ${model.resources.get(id).name}. What does that cost them in real life, who decides it, and how do they appeal?` }));
+      },
+    },
+  ].map((check) => ({ ...check, group: 'nation', run: (context) => (context.design.nation ? check.run(context) : []) })),
 ];
 
 export const checksById = new Map(checks.map((check) => [check.id, check]));

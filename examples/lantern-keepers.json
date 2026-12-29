@@ -58,5 +58,24 @@
     "onboarding": { "goal": "The first neighbour is lit within one night.", "cards": ["first-win"] },
     "scaffolding": { "goal": "The player starts to care who gets lit next.", "cards": ["shared-total"] },
     "endgame": { "goal": "With the village awake, the player leaves a lantern for someone else to find.", "cards": ["secret"] }
-  }
+  },
+  "tests": [
+    {
+      "id": "patient-keeper", "name": "Someone who plays every night to the end",
+      "expect": [
+        { "of": "light-home", "first": [1, 5] },
+        { "of": "all-lit", "share": [0.9, 1], "first": [15, 28] }
+      ]
+    },
+    {
+      "id": "forgetful-keeper", "name": "Someone who forgets to listen one night in five",
+      "player": { "skips": 0.2 },
+      "expect": [{ "of": "all-lit", "share": [0.75, 1] }]
+    },
+    {
+      "id": "small-pouch", "name": "What if the pouch only held 40 embers, as in the first version?",
+      "change": { "ember.cap": 40 },
+      "expect": [{ "of": "all-lit", "share": [0, 0] }]
+    }
+  ]
 }

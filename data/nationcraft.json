@@ -1,0 +1,146 @@
+{
+  "credit": "The 18 variables, their scale and the eight goals come from the Nationcraft Framework by Yu-kai Chou. The explanations and questions here are this project's own words.",
+  "groups": [
+    { "id": "culture", "name": "Culture" },
+    { "id": "history", "name": "History and politics" },
+    { "id": "economy", "name": "Economy" }
+  ],
+  "variables": [
+    {
+      "id": "authority-dynamics", "number": 1, "group": "culture", "name": "Authority Dynamics",
+      "low": "People question orders and expect to be asked first.",
+      "high": "People tend to go along with what those in charge decide.",
+      "askLow": "Who else has to be seen agreeing before people join in?",
+      "askHigh": "People may go along with this even when it is wrong for them. How do you hear from those who disagree?"
+    },
+    {
+      "id": "collectivism-individualism", "number": 2, "group": "culture", "name": "Collectivism vs. Individualism",
+      "low": "People decide for themselves.",
+      "high": "People act as a group and expect others to do the same.",
+      "askLow": "What does one person get out of this, even if nobody else joins?",
+      "askHigh": "What happens to someone who does not want to join when all their neighbours do?"
+    },
+    {
+      "id": "achievement-harmony", "number": 3, "group": "culture", "name": "Achievement vs. Harmony",
+      "low": "Getting along matters more than getting ahead.",
+      "high": "Winning and standing out are admired.",
+      "askLow": "Does anything here rank people in public? What could they build together instead?",
+      "askHigh": "What is in it for people who will never be near the top?"
+    },
+    {
+      "id": "time-orientation", "number": 4, "group": "culture", "name": "Time Orientation",
+      "low": "Today counts for more than a promise about later.",
+      "high": "People accept effort now for a result that is years away.",
+      "askLow": "What do people get out of the very first week?",
+      "askHigh": "Patience can hide a plan that is not working. Which early sign would make you stop?"
+    },
+    {
+      "id": "uncertainty-adaptability", "number": 5, "group": "culture", "name": "Uncertainty & Adaptability",
+      "low": "Change worries people, and they want to see it work first.",
+      "high": "People try new things easily and put up with rough edges.",
+      "askLow": "Where can people watch this work on a small scale before it reaches them?",
+      "askHigh": "What stays the same from one version to the next, so that everyone can keep up?"
+    },
+    {
+      "id": "specialization-equity", "number": 6, "group": "culture", "name": "Specialization vs. Equity",
+      "low": "Everyone is expected to get the same chance and a fair share.",
+      "high": "The best qualified are expected to lead, and to get more for it.",
+      "askLow": "Does the design give more to people who already have more?",
+      "askHigh": "Which part of this needs no special skill, so that anyone can help?"
+    },
+    {
+      "id": "stability-turmoil", "number": 7, "group": "history", "name": "Stability vs. Turmoil",
+      "low": "There was war, disaster or upheaval not long ago.",
+      "high": "There has been no major crisis for decades.",
+      "askLow": "What needs to be repaired or acknowledged before you ask people for anything?",
+      "askHigh": "Why would people who have only known calm see a need for this?"
+    },
+    {
+      "id": "pragmatism-idealism", "number": 8, "group": "history", "name": "Pragmatism vs. Idealism",
+      "low": "Principles and beliefs decide, even when they cost something.",
+      "high": "What works decides.",
+      "askLow": "Which shared belief does this serve, in the words people use themselves?",
+      "askHigh": "Which promise will you keep even when breaking it would work better?"
+    },
+    {
+      "id": "social-stratification", "number": 9, "group": "history", "name": "Social Stratification",
+      "low": "Rank and class carry little weight.",
+      "high": "Rank and class are an accepted part of life.",
+      "askLow": "Does anyone get special treatment here, and could you defend it in public?",
+      "askHigh": "Can someone with the lowest standing take part without asking anybody's permission?"
+    },
+    {
+      "id": "nonpartisanship-tribalism", "number": 10, "group": "history", "name": "Non-Partisanship vs. Tribalism",
+      "low": "Political camps fight over almost everything.",
+      "high": "Rival camps can still agree on a plan.",
+      "askLow": "Would this survive a change of government? Who from the other side has agreed to it?",
+      "askHigh": "When everyone agrees, who checks whether the plan is right?"
+    },
+    {
+      "id": "homogeneity-diversity", "number": 11, "group": "history", "name": "Homogeneity vs. Diversity",
+      "low": "There are many languages, faiths or regional ways of life.",
+      "high": "Most people share a language and a way of life.",
+      "askLow": "Who adapts this for each language and region, and how much may they change?",
+      "askHigh": "Which small groups does the one message miss?"
+    },
+    {
+      "id": "geopolitical-leverage", "number": 12, "group": "history", "name": "Geopolitical Leverage",
+      "low": "Other countries can easily put pressure on this one.",
+      "high": "This country can set terms for others.",
+      "askLow": "Which parts depend on a foreign company, loan or network, and what if they go?",
+      "askHigh": "What does this do to people in other countries?"
+    },
+    {
+      "id": "governance-transparency", "number": 13, "group": "history", "name": "Governance Transparency",
+      "low": "Decisions and money are hard to see from outside.",
+      "high": "Institutions show their work and answer for it.",
+      "askLow": "How can people check for themselves that the numbers and the money are real?",
+      "askHigh": "What becomes public about each person who takes part, and did they agree to it?"
+    },
+    {
+      "id": "land-resources", "number": 14, "group": "economy", "name": "Land Resources",
+      "low": "There is little land, few raw materials or a poor location.",
+      "high": "The country is rich in resources or well placed.",
+      "askLow": "What does this need that has to be imported?",
+      "askHigh": "Would this go on if the money from those resources stopped?"
+    },
+    {
+      "id": "labor-force", "number": 15, "group": "economy", "name": "Labor Force",
+      "low": "Many skilled people have left, or few could train.",
+      "high": "There are enough skilled people in the right places.",
+      "askLow": "Who will run this every day, and who trains them?",
+      "askHigh": "What are these people not doing while they do this?"
+    },
+    {
+      "id": "capital-quality", "number": 16, "group": "economy", "name": "Capital Quality",
+      "low": "Money is scarce or keeps losing its value.",
+      "high": "Money is stable and industry is strong.",
+      "askLow": "Does anything people earn here lose its worth when prices rise?",
+      "askHigh": "Who keeps paying after the first budget ends?"
+    },
+    {
+      "id": "commercial-friendliness", "number": 17, "group": "economy", "name": "Commercial Friendliness",
+      "low": "Running a business is slow, costly or risky.",
+      "high": "Business is easy to start and open to newcomers.",
+      "askLow": "Which permit or fee would keep a shop or a school from joining?",
+      "askHigh": "What does a company earn from this, and what does it learn about people?"
+    },
+    {
+      "id": "utility-infrastructure", "number": 18, "group": "economy", "name": "Utility Infrastructure",
+      "low": "Power, transport or internet is missing in many places.",
+      "high": "Power, transport and internet work nearly everywhere.",
+      "askLow": "How does someone take part without a phone, a connection or a ride?",
+      "askHigh": "What happens on the day the network is down?"
+    }
+  ],
+  "goals": [
+    { "id": "citizen-wellness", "name": "Citizen Wellness", "plain": "People are healthy and content with their lives." },
+    { "id": "political-stability", "name": "Political Stability", "plain": "Government keeps working, and unrest stays rare." },
+    { "id": "economic-prosperity", "name": "Economic Prosperity", "plain": "People have work and income, and the country has something to trade." },
+    { "id": "societal-safety", "name": "Societal Safety", "plain": "People are safe from crime, disaster and attack." },
+    { "id": "social-harmony", "name": "Social Harmony", "plain": "Different groups trust each other and get along." },
+    { "id": "innovation-technology", "name": "Innovation & Technology", "plain": "The country invents things and puts them to use." },
+    { "id": "international-relations", "name": "International Relations", "plain": "Other countries work with this one." },
+    { "id": "environmental-sustainability", "name": "Environmental Sustainability", "plain": "What people use today is still there for those who come later." }
+  ]
+}

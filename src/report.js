@@ -1,8 +1,9 @@
 // Writes a design out as one Markdown document people can read and argue about.
 
 import { checkDesign } from './check.js';
-import { cardsFor, credit, drives, phases } from './data.js';
-import { describeAmounts, describeLoop, describeOdds, ruleParts, ruleTypes } from './describe.js';
+import { cardsFor, credit, drives, nationcraft, phases } from './data.js';
+import { conditionRows, describeAmounts, describeLoop, describeOdds, describeResult, goalNames, ruleParts, ruleTypes } from './describe.js';
+import { runTests } from './harness.js';
 
 const cell = (text) => String(text ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
 const table = (head, rows) => [head, head.map(() => '---'), ...rows].map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
@@ -45,10 +46,35 @@ export function writeReport(design, options) {
   add(design.pitch);
   const facts = [
     design.players?.who && `**For:** ${design.players.who}`,
-    design.players?.min && `**Players:** ${design.players.min}${design.players.max && design.players.max !== design.players.min ? ` to ${design.players.max}` : ''}`,
+    design.players?.min && `**Players:** ${design.players.min}${!design.players.max ? ' or more' : design.players.max !== design.players.min ? ` to ${design.players.max}` : ''}`,
     design.session && `**Session:** ${design.session}`,
   ].filter(Boolean);
   if (facts.length) add(facts.join('  \n'));
+
+  const tests = runTests(design);
+  const { nation } = design;
+  if (nation) {
+    add(`## The place: ${nation.place}`);
+    const goals = goalNames(nation);
+    if (goals.length) add('### What matters most', '', ...goals.map((name, i) => `${i + 1}. ${name}`));
+    const conditions = conditionRows(nation);
+    if (conditions.length) {
+      add('### Starting conditions');
+      add('Scores run from 1 to 10 and say how easily a government can carry out change here. High is not better. Do not add them up.');
+      add(table(['Condition', 'Score', 'Which means', 'How we know', 'What the design does'], conditions));
+    }
+    if (nation.precedent) {
+      const { what, alike, differs, source } = nation.precedent;
+      add('### Who tried this before', '', what, '', `- **Alike:** ${alike}`, `- **Different:** ${differs}`, ...(source ? [`- **Source:** ${source}`] : []));
+    }
+    if (nation.groups?.length) {
+      add('### Who it has to work for');
+      add(table(['Who', 'What could keep them out', 'What the design does', 'Simulated'], nation.groups.map(({ who, barrier, so, test }) => {
+        const played = tests.find(({ id }) => id === test);
+        return [who, barrier, so, played ? `${played.passed ? 'Holds' : 'Fails'} (\`${test}\`)` : 'Not yet'];
+      })));
+    }
+  }
 
   add('## Loops');
   add(...design.loops.map((loop) => `- **${loop.name}** (${scaleNames[loop.scale].toLowerCase()}): ${describeLoop(design, loop)}`));
@@ -109,6 +135,14 @@ export function writeReport(design, options) {
     }));
   }
 
+  if (tests.length) {
+    add('## Tests');
+    for (const { name, passed, results } of tests) {
+      add(`### ${name}: ${passed ? 'holds' : 'fails'}`);
+      add(...results.map((result) => `- ${result.passed ? '' : '**Fails:** '}${describeResult(design, result)}${result.close ? ' (close call)' : ''}`));
+    }
+  }
+
   const levels = { error: 'Must be fixed', warning: 'Probably will not work as written', question: 'Questions to answer' };
   for (const [level, heading] of Object.entries(levels)) {
     const some = findings.filter((finding) => finding.level === level);
@@ -118,6 +152,6 @@ export function writeReport(design, options) {
     add('## Decided on purpose', '', ...accepted.map((finding) => `- **${finding.title}** (\`${finding.check}\`${finding.on ? `, ${finding.on}` : ''}). ${finding.because}`));
   }
 
-  add('---', '', `<sub>${credit}</sub>`);
+  add('---', '', `<sub>${credit}${nation ? ` ${nationcraft.credit}` : ''}</sub>`);
   return `${out.join('\n').trim()}\n`;
 }

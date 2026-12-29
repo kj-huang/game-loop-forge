@@ -19,6 +19,25 @@ test('every starter with every pair of drives gives a design that works', () => 
   }
 });
 
+test('a nationwide design asks about the country and starts out voluntary', () => {
+  const named = forge({ title: 'Test', starter: 'explore-learn-open', nation: ' Halvora ' });
+  assert.equal(named.nation.place, 'Halvora');
+  assert.ok(named.rules.some((rule) => rule.id === 'voluntary' && rule.type === 'care'));
+  const asked = checkDesign(named).findings.filter((finding) => finding.group === 'nation');
+  assert.ok(asked.length >= 4 && asked.every((finding) => finding.level === 'question'));
+  assert.equal(forge({ title: 'Test', starter: 'explore-learn-open' }).nation, undefined);
+  assert.ok(forge({ title: 'Test', starter: 'join-see-shape' }).nation);
+});
+
+test('a nationwide design can become a starter without its country', () => {
+  const starter = starterFrom('mine', readJson('examples/ready-together.json'));
+  const next = forge({ title: 'Next', starter: 'mine' }, { starters: [starter] });
+  assert.doesNotMatch(JSON.stringify(next), /Halvora/);
+  assert.equal(next.rules.filter((rule) => rule.id === 'voluntary').length, 1);
+  assert.deepEqual(next.nation.variables, {});
+  assert.equal(next.tests, undefined);
+});
+
 test('three drives all show up', () => {
   const { reading } = checkDesign(forge({ title: 'Test', starter: 'draft-play-score', drives: ['meaning', 'ownership', 'avoidance'] }));
   for (const id of ['meaning', 'ownership', 'avoidance']) assert.ok(reading.levels[id] >= 3, id);

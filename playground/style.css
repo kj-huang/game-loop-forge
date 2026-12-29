@@ -72,9 +72,12 @@ figure { margin: 0; }
 figcaption { margin-top: 20px; font-size: 14px; }
 #rings-text { display: grid; gap: 8px; }
 
-#findings > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
-#findings p { margin: 0; }
+#findings > li, #test-results > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+#findings p, #test-results p { margin: 0; }
 #findings .fix { color: var(--soft); }
+#test-results { margin-top: 20px; }
+#test-results ul { color: var(--soft); }
+#test-results .failed { color: var(--critical); }
 #findings .more { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 #findings .more input { flex: 1 1 260px; width: auto; }
 #findings .link, #accepted .link { min-height: 32px; padding: 0; border: 0; background: none; text-decoration: underline; font-weight: 400; color: var(--soft); }
@@ -112,7 +115,7 @@ th:first-child { text-align: left; }
 #words { display: grid; gap: 32px; }
 #words .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px 32px; }
 #words label { display: block; font-size: 14px; color: var(--soft); margin-top: 8px; }
-#words textarea { resize: vertical; }
+#words textarea { resize: vertical; field-sizing: content; min-height: calc(2lh + 18px); }
 #words .numbers { font-size: 14px; color: var(--soft); margin: 8px 0 0; }
 
 #file { font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; margin-top: 16px; }

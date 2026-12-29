@@ -343,5 +343,55 @@
         { "id": "quiet", "type": "care", "text": "Notify members only when a person replies to them. Nobody loses {trust} for being away." }
       ]
     }
+  },
+  {
+    "id": "join-see-shape", "name": "Join in, see it work, have a say", "kind": "product",
+    "goodFor": "Nationwide and city programmes",
+    "nationwide": true,
+    "design": {
+      "session": "A quarter of an hour in the week",
+      "resources": [
+        { "id": "time", "name": "Free moments", "kind": "limit", "start": 3, "resets": true },
+        { "id": "effort", "name": "Effort given", "kind": "spend" },
+        { "id": "result", "name": "Visible results", "kind": "progress" }
+      ],
+      "actions": [
+        {
+          "id": "join-in", "name": "Do your part", "does": "Do one small thing that helps, near where you live.",
+          "costs": { "time": 1 }, "gains": { "effort": 1 },
+          "choice": "Do the quick job nearby, or the one that is needed more and takes longer.",
+          "feedback": "You see at once what your part added.", "cards": ["shared-total"]
+        },
+        {
+          "id": "invite", "name": "Bring someone along", "does": "Ask someone who has not joined yet to do one thing with you.",
+          "costs": { "time": 1 }, "gains": { "effort": { "amount": 2, "chance": 0.5 } },
+          "choice": "Ask someone who will surely say yes, or someone nobody has asked.",
+          "feedback": "They answer you in person, whatever they decide.", "cards": ["bring-a-friend"]
+        },
+        {
+          "id": "see-result", "name": "See the result", "does": "Something in your street or town visibly changes because enough people helped.",
+          "costs": { "effort": 6 }, "gains": { "result": 1 },
+          "choice": "Everyone's effort goes to one place first: the one in the worst state, or the one most people pass every day.",
+          "feedback": "It has a place, a date and the number of people who did it.", "cards": ["visible-progress"]
+        },
+        {
+          "id": "have-say", "name": "Have a say", "does": "Vote on what comes next, or put forward an idea of your own.",
+          "needs": { "result": 1 }, "costs": { "time": 1 }, "gains": { "effort": 1 },
+          "choice": "Back the plan most people like, or the one your own street needs.",
+          "feedback": "You are told what was decided and why, also when your idea was not chosen.", "cards": ["new-verb"]
+        }
+      ],
+      "loops": [
+        { "id": "small-step", "name": "One small step", "scale": "moment", "steps": ["join-in", "have-say?"] },
+        { "id": "week", "name": "One week", "scale": "session", "steps": ["small-step", "invite?"] },
+        { "id": "town", "name": "The town changes", "scale": "long", "steps": ["see-result"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "The first task takes under five minutes and needs no account, no phone and no equipment." },
+        { "id": "order", "type": "turn", "text": "{join-in} comes first. After the first of the {result}, everyone may also {have-say}." },
+        { "id": "one-voice", "type": "limit", "text": "Each person has one vote, however much {effort} they gave." },
+        { "id": "handed-over", "type": "end", "text": "After 8 {result} the town runs the programme itself and decides whether to go on.", "when": { "result": 8 } }
+      ]
+    }
   }
 ]
