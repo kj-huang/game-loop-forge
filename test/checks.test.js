@@ -101,6 +101,21 @@ const cases = {
     d.actions.forEach((action) => { action.cards = ['starter-gift', 'first-win']; });
     d.journey = {};
   }, null],
+  'no-prompt': [(d) => { delete find(d.loops, 'village').prompt; }, 'village'],
+  'prompt-without-ability': [(d) => {
+    // Light that does not come back: after the first night there is none left to walk with.
+    delete find(d.resources, 'light').resets;
+  }, 'night'],
+  'fixed-results': [(d) => {
+    find(d.actions, 'walk').gains.ember = { amount: 1, per: 'home' };
+    find(d.actions, 'listen').gains.voice = 1;
+    d.actions.forEach((action) => { action.cards = ['home-base']; });
+    d.journey = {};
+  }, null],
+  'nothing-kept': [(d) => {
+    d.resources.filter((r) => r.id !== 'light').forEach((r) => { r.resets = true; });
+  }, null],
+  'habit-unexamined': [(d) => { d.rules = d.rules.filter((rule) => rule.type !== 'care'); }, null],
   'paid-chance': [(d) => { addMoney(d, { ember: 5 }); find(d.actions, 'listen').costs.ember = 1; }, 'listen'],
   'paid-progress': [(d) => { addMoney(d, { home: 1 }); }, 'home'],
   'paid-relief': [(d) => { addMoney(d, { light: 5 }); }, 'light'],
@@ -181,6 +196,14 @@ const quiet = {
     find(d.actions, 'walk').costs.match = 1;
     d.rules.push({ id: 'dark', type: 'end', text: 'It ends when no {match} is left.', when: { match: { atMost: 0 } } });
   }],
+  'a long loop may wait until the player can afford it': ['prompt-without-ability', (d) => {
+    find(d.actions, 'light-home').costs.voice = 3;
+  }],
+  'a one-session game need not keep anything': ['nothing-kept', (d) => {
+    d.resources.filter((r) => r.id !== 'light').forEach((r) => { r.resets = true; });
+    d.lasts = 1;
+  }],
+  'a habit with a care rule has been looked at': ['habit-unexamined', () => {}],
   'a one-session game stops when it ends': ['no-stopping-point', (d) => {
     cases['no-stopping-point'][0](d);
     d.lasts = 1;
@@ -195,6 +218,25 @@ for (const [name, [id, change]] of Object.entries(quiet)) {
     assert.ok(!idsOf(result).includes(id), JSON.stringify(result.findings.filter((f) => f.check === id).map((f) => f.message)));
   });
 }
+
+test('the habit measures are counted from the simulated plays', () => {
+  const { habit } = checkDesign(cleanDesign());
+  assert.deepEqual(habit.loops.map(({ id, opener, able }) => [id, opener, able]).at(0), ['night', 'walk', 1]);
+  const village = habit.loops.find((loop) => loop.id === 'village');
+  assert.ok(village.prompt && village.able > 0.2 && village.able < 0.8, JSON.stringify(village));
+  assert.ok(habit.uncertain > 0.5 && habit.uncertain <= 1);
+  assert.deepEqual(habit.kept, ['ember', 'voice', 'home']);
+  assert.equal(habit.keptFrom, 1);
+});
+
+test('a first step with ? counts when the loop has no other', () => {
+  const design = cleanDesign();
+  find(design.loops, 'night').steps = ['listen?', 'steps'];
+  assert.equal(checkDesign(design).habit.loops[0].opener, 'walk');
+  find(design.loops, 'night').steps = ['listen?'];
+  find(design.loops, 'village').steps.push('steps');
+  assert.equal(checkDesign(design).habit.loops[0].opener, 'listen');
+});
 
 test('bought things that nothing uses are still pointed out', () => {
   const design = cleanDesign();

@@ -34,6 +34,9 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
   const endings = endingsOf(design);
   const firstDone = new Map();
   const timesDone = new Map(design.actions.map((action) => [action.id, 0]));
+  /** For each action, the last session it happened in and how many sessions it happened in. */
+  const lastDone = new Map();
+  const sessionsDone = new Map(design.actions.map((action) => [action.id, 0]));
   const endingsHit = new Map();
   const earned = new Map(design.resources.map((resource) => [resource.id, 0]));
   const spent = new Map(design.resources.map((resource) => [resource.id, 0]));
@@ -119,6 +122,10 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
     }
     timesDone.set(action.id, timesDone.get(action.id) + 1);
     if (!firstDone.has(action.id)) firstDone.set(action.id, session);
+    if (lastDone.get(action.id) !== session) {
+      lastDone.set(action.id, session);
+      sessionsDone.set(action.id, sessionsDone.get(action.id) + 1);
+    }
     doneInSession[session - 1] += 1;
     if (doneInSession[session - 1] >= MAX_ACTIONS_PER_SESSION) {
       cutShort = true;
@@ -213,7 +220,7 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
     }
     history.push(new Map(held));
   }
-  return { history, over, endingsHit, firstDone, timesDone, earned, spent, doneInSession, hadSomething, skippedInTotal, cutShort: cutShort || skippedTooOften };
+  return { history, over, endingsHit, firstDone, timesDone, sessionsDone, earned, spent, doneInSession, hadSomething, skippedInTotal, cutShort: cutShort || skippedTooOften };
 }
 
 /**
@@ -224,7 +231,8 @@ function playOnce(model, random, sessions, { stopsAfter = Infinity, skips = 0, a
  *   resources: Record<string, {low: number, mid: number, high: number}[]>, after each session, among plays still going
  *   atEnd: Record<string, number>, what a typical play holds when it is over
  *   flow: Record<string, {earned: number, spent: number}>, per session; what a risk takes counts as spent
- *   actions: Record<string, {reached: number, first: number | null, halfBy: number | null, perSession: number}>,
+ *   actions: Record<string, {reached: number, first: number | null, halfBy: number | null, perSession: number, inSessions: number}>,
+ *     `inSessions` is the share of all sessions played in which it happens at least once.
  *   endings: Record<string, {share: number, session: number, halfBy: number | null, perSession: number}>,
  *     `first` and `session` are typical among the plays in which it happens. `halfBy` is the session
  *     by which it has happened in half of all plays, or null.
@@ -266,6 +274,7 @@ export function simulate(design, { sessions = design.lasts ?? 30, trials: wanted
       first: firsts.length ? quantile(firsts, 0.5) : null,
       halfBy: halfBy(firsts),
       perSession: runs.reduce((sum, run) => sum + run.timesDone.get(id), 0) / played,
+      inSessions: runs.reduce((sum, run) => sum + run.sessionsDone.get(id), 0) / played,
     };
   }
 

@@ -50,8 +50,10 @@
   ],
   "loops": [
     { "id": "ten-minutes", "name": "Ten minutes", "scale": "moment", "steps": ["read", "write-note?"], "repeat": 2 },
-    { "id": "day", "name": "One day", "scale": "session", "steps": ["ten-minutes", "swap-notes?"] },
-    { "id": "shelf", "name": "Fill a shelf", "scale": "long", "steps": ["finish-book"] }
+    { "id": "day", "name": "One day", "scale": "session", "steps": ["ten-minutes", "swap-notes?"],
+      "prompt": "The player picks the moment themselves on the first day, such as the first coffee. The app shows the last note they wrote then, and stays quiet otherwise." },
+    { "id": "shelf", "name": "Fill a shelf", "scale": "long", "steps": ["finish-book"],
+      "prompt": "The last page of the book." }
   ],
   "rules": [
     { "id": "setup", "type": "setup", "text": "Ask for the last book the person loved. Suggest three short ones, all under 250 pages." },

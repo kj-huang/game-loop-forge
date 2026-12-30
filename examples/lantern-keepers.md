@@ -138,6 +138,18 @@ The third column counts what is written in the actions and phases. It shows emph
 
 - `all-lit` (win) comes true in 100% of plays, typically in session 22.
 
+## Coming back
+
+| Loop | What prompts it | First step | Sessions in which that step happens |
+| --- | --- | --- | --- |
+| One night | The evening itself. The lantern sits lit on the home screen, and the game sends no messages. | Walk on | 100% |
+| Wake the village | A villager knocks on your door once you carry their voice and enough embers. | Light a home | 50% |
+
+- 94% of the actions carried out have a result that is not known in advance.
+- A typical player ends session 1 with more Embers, Voices found, Homes lit than they began with, and keeps it.
+
+A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
+
 ## Tests
 
 ### Someone who plays every night to the end: holds

@@ -39,8 +39,10 @@
   ],
   "loops": [
     { "id": "an-evening", "name": "Ten minutes", "scale": "moment", "steps": ["visit?", "prepare?"] },
-    { "id": "week", "name": "One week", "scale": "session", "steps": ["an-evening"], "repeat": 2 },
-    { "id": "season", "name": "The street gets ready", "scale": "long", "steps": ["drill"] }
+    { "id": "week", "name": "One week", "scale": "session", "steps": ["an-evening"], "repeat": 2,
+      "prompt": "A neighbour rings the bell, or the note they left last week is still on the fridge." },
+    { "id": "season", "name": "The street gets ready", "scale": "long", "steps": ["drill"],
+      "prompt": "The street picks a day together, and a paper sign goes up on the corner the week before." }
   ],
   "rules": [
     { "id": "first-card", "type": "setup", "text": "A fire volunteer from the street brings every household a printed card, in its own language, with ten things to get ready. Each council may change up to three of them. It needs no phone and no account." },

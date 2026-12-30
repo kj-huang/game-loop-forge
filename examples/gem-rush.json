@@ -39,7 +39,8 @@
   ],
   "loops": [
     { "id": "grind", "name": "Grind", "scale": "moment", "steps": ["battle"], "repeat": 10 },
-    { "id": "daily", "name": "Daily visit", "scale": "session", "steps": ["grind", "buy-gems?", "refill?", "summon?"] }
+    { "id": "daily", "name": "Daily visit", "scale": "session", "steps": ["grind", "buy-gems?", "refill?", "summon?"],
+      "prompt": "A notification every three hours says that your energy is full and a chest is waiting." }
   ],
   "rules": [
     { "id": "daily-login", "type": "limit", "text": "Miss a day and the login streak starts again from zero." },

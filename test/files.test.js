@@ -32,7 +32,7 @@ for (const name of examples) {
     const { findings } = checkDesign(readJson(`examples/${name}`));
     if (name === 'gem-rush.json') {
       const found = new Set(findings.map((finding) => finding.check));
-      for (const id of ['paid-chance', 'paid-progress', 'paid-relief', 'no-spending-limit', 'punishes-absence', 'pressure-heavy']) assert.ok(found.has(id), id);
+      for (const id of ['paid-chance', 'paid-progress', 'paid-relief', 'no-spending-limit', 'punishes-absence', 'pressure-heavy', 'habit-unexamined']) assert.ok(found.has(id), id);
     } else {
       assert.deepEqual(findings, []);
     }

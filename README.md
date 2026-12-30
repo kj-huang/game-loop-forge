@@ -148,7 +148,7 @@ The server runs on your computer, opens no network connection, and only writes t
 
 ## What this is based on
 
-The Core Drives explain motivation. The checks on loops and economies come from other work, including Adams and Dormans on game economies, Daniel Cook on loops, and Salen and Zimmerman on rules. Researchers still describe the Octalysis Framework as lacking empirical validation, so the forge uses it to ask questions and never to grade. [Sources, limits and what we decided ourselves](docs/theory.md).
+The Core Drives explain motivation. The checks on loops and economies come from other work, including Adams and Dormans on game economies, Daniel Cook on loops, and Salen and Zimmerman on rules. The checks on what brings a player back follow B.J. Fogg's Behavior Model and Nir Eyal's Hook Model, and count their parts from the simulated plays. Researchers still describe the Octalysis Framework as lacking empirical validation, so the forge uses it to ask questions and never to grade. [Sources, limits and what we decided ourselves](docs/theory.md).
 
 ## Contribute
 

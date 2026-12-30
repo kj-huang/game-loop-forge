@@ -14,6 +14,10 @@ The eight Core Drives, White Hat and Black Hat, Left Brain and Right Brain, and 
 
 The 18 starting conditions, their scale from 1 to 10 and the eight goals in the optional part for nationwide designs come from the [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/), also by Yu-kai Chou. The names of the conditions and goals are his. The wording of the explanations and questions, the checks and the invented example country are this project's own. Some questions start from policy advice on his page. His country analyses, scores and historical cases are not included. He has not reviewed or approved this part either.
 
+## The Behavior Model and the Hook Model
+
+The checks on what brings a player back use ideas from the Fogg Behavior Model by B.J. Fogg, described at [behaviormodel.org](https://behaviormodel.org/), and from the Hook Model by Nir Eyal, described in his book *Hooked: How to Build Habit-Forming Products*. Neither author has reviewed or approved this project. The names are used only to say where the ideas come from. The measures, thresholds, questions and wording are this project's own, and no text or diagram of theirs is included. We have not read their terms of use. If you plan to use either model in paid work, check with its author first.
+
 ## Using this in commercial work
 
 The [MIT Licence](LICENSE) covers the code and text of this repository, and nothing else. It gives you no rights in the Octalysis Framework or the Nationcraft Framework.
@@ -35,6 +39,8 @@ This page is information and not legal advice.
 - 本專案的說明文字、機制卡、檢查項目和計分方式都是自行撰寫，並非周郁凱的原文或評分方法。部分機制卡描述的是遊戲中常見的機制，他的遊戲技巧清單裡也有同類項目，但卡片上的文字與規則由本專案撰寫。
 
 本專案另有一個可自由選用的部分，專供全國性設計使用，採用的是周郁凱的另一套框架 [Nationcraft Framework](https://yukaichou.com/nationcraft-framework/)（英文）：18 項起始條件、1 到 10 的量表和八個目標都來自這個框架，條件與目標的名稱也是他訂的。說明與提問的文字、檢查項目和虛構的範例國家則由本專案自行撰寫，其中部分提問參考了他網頁上的政策建議。本專案沒有收錄他的各國分析、評分或歷史案例，這個部分同樣未經他審閱或認可。
+
+「玩家為什麼會回來」的檢查採用了 B.J. Fogg 的行為模型（Fogg Behavior Model，詳見 [behaviormodel.org](https://behaviormodel.org/)，英文）和 Nir Eyal 在《鉤癮效應》（*Hooked: How to Build Habit-Forming Products*）提出的鉤癮模型（Hook Model）。本專案未經兩位作者審閱或認可，使用這些名稱只是為了說明概念的來源。衡量方式、門檻、提問和文字都由本專案自行撰寫，沒有收錄他們的原文或圖表。我們沒有讀過這兩個模型的使用條款，如果打算用在收費工作，請先向作者確認。
 
 [MIT 授權](LICENSE)只涵蓋本專案的程式碼與文字，並未授予八角框架或 Nationcraft Framework 的任何權利。周郁凱的網站與 [The Octalysis Group](https://octalysisgroup.com/2018/05/octalysis-gamification-licensing/)（英文）表示，將框架用於商業用途需要取得授權。如果打算用在收費工作、產品或客戶專案，請先透過[周郁凱網站的聯絡頁面](https://yukaichou.com/contact-gamification-expert/)（英文）向他們確認，頁面上列有框架授權。至於 Nationcraft Framework，我們沒有找到專屬的授權條款，請一併詢問。
 

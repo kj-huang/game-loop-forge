@@ -171,6 +171,18 @@ The third column counts what is written in the actions and phases. It shows emph
 
 - `street-ready` (end) comes true in 100% of plays, typically in session 11.
 
+## Coming back
+
+| Loop | What prompts it | First step | Sessions in which that step happens |
+| --- | --- | --- | --- |
+| One week | A neighbour rings the bell, or the note they left last week is still on the fridge. | Knock on a door | 100% |
+| The street gets ready | The street picks a day together, and a paper sign goes up on the corner the week before. | Hold a street drill | 37% |
+
+- 65% of the actions carried out have a result that is not known in advance.
+- A typical player ends session 1 with more Things ready at home, Neighbours who would knock, Street readiness than they began with, and keeps it.
+
+A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
+
 ## Tests
 
 ### A household that uses both evenings: holds

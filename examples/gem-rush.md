@@ -129,6 +129,17 @@ The third column counts what is written in the actions and phases. It shows emph
 
 - `winning` (win) never comes true.
 
+## Coming back
+
+| Loop | What prompts it | First step | Sessions in which that step happens |
+| --- | --- | --- | --- |
+| Daily visit | A notification every three hours says that your energy is full and a chest is waiting. | Auto-battle | 100% |
+
+- 0% of the actions carried out have a result that is not known in advance.
+- A typical player ends session 1 with more Gems, Gold, Heroes, Event tickets than they began with, and keeps it.
+
+A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
+
 ## Probably will not work as written
 
 - **A loop does not feed itself** (`open-loop`). Nothing gained in "Grind" ever changes the next round of it. Let something this loop produces make its own actions cheaper, stronger or newly possible.
@@ -153,6 +164,7 @@ The third column counts what is written in the actions and phases. It shows emph
 - **A phase of the journey is empty** (`empty-phase`). Endgame: Why does someone who has seen everything stay? Pick one card for the phase, or say in its "goal" what carries the player through.
 - **The design does not deliver a drive you aimed for** (`aim-missed`). You aim for 7 on Empowerment of Creativity & Feedback and the design shows 0. Where can two good players do completely different things and both be right? Add a card for this drive to an action the player repeats, or lower the aim.
 - **Most of the pull is pressure** (`pressure-heavy`). 83% of the pull is scarcity, surprise or loss (Black Hat). How does the player feel an hour after stopping? After each moment of pressure, give the player something that shows mastery, choice or meaning.
+- **The whole cycle is here, and nothing says whom it serves** (`habit-unexamined`). "Daily visit" has a prompt, the design leans on surprise, and players keep something from session 1. Would the player thank you for this habit? Add a care rule: what the habit gives the player, and how they silence the prompts or stop without losing what they kept.
 
 ---
 
