@@ -147,6 +147,18 @@ The third column counts what is written in the actions and phases. It shows emph
 
 - `done` (end) comes true in 100% of plays, typically in session 36.
 
+## Coming back
+
+| Loop | What prompts it | First step | Sessions in which that step happens |
+| --- | --- | --- | --- |
+| One day | The player picks the moment themselves on the first day, such as the first coffee. The app shows the last note they wrote then, and stays quiet otherwise. | Read | 100% |
+| Fill a shelf | The last page of the book. | Finish the book | 8% |
+
+- 42% of the actions carried out have a result that is not known in advance.
+- A typical player ends session 1 with more Pages read, Notes, Books finished than they began with, and keeps it.
+
+A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
+
 ---
 
 <sub>The eight Core Drives, White Hat / Black Hat, Left Brain / Right Brain and the four phases come from the Octalysis Framework by Yu-kai Chou. The explanations here are this project's own words.</sub>

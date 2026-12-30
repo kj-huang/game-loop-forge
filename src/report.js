@@ -34,7 +34,7 @@ export function flowDiagram(design) {
 const findingLine = (finding) => `- **${finding.title}** (\`${finding.check}\`). ${finding.message} ${finding.fix}`;
 
 export function writeReport(design, options) {
-  const { findings, accepted, play, reading } = checkDesign(design, options);
+  const { findings, accepted, play, reading, habit } = checkDesign(design, options);
   const out = [];
   const add = (...lines) => out.push(...lines, '');
 
@@ -136,6 +136,19 @@ export function writeReport(design, options) {
         : `- \`${rule.id}\` (${rule.type}) comes true in ${Math.round(share * 100)}% of plays, typically in session ${session}.`;
     }));
   }
+
+  add('## Coming back');
+  const share = (part) => `${Math.round(part * 100)}%`;
+  const nameOf = (list, id) => list.find((item) => item.id === id).name;
+  add(table(['Loop', 'What prompts it', 'First step', 'Sessions in which that step happens'],
+    habit.loops.map((loop) => [loop.name, loop.prompt ?? '–', nameOf(design.actions, loop.opener), share(loop.able)])));
+  add(
+    `- ${share(habit.uncertain)} of the actions carried out have a result that is not known in advance.`,
+    habit.keptFrom
+      ? `- A typical player ends session ${habit.keptFrom} with more ${habit.kept.map((id) => nameOf(design.resources, id)).join(', ')} than they began with, and keeps it.`
+      : '- A typical player never ends a session with more that lasts than they began with.',
+  );
+  add('A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.');
 
   if (tests.length) {
     add('## Tests');

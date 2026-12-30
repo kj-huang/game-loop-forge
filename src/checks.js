@@ -5,8 +5,9 @@
 //   question  theory has something to ask here, and "yes, on purpose" is a fine answer
 //
 // run(context) returns a list of { on, message }. `on` is the id the finding is
-// about, or null for the whole design. Context: { design, model, play, reading }.
+// about, or null for the whole design. Context: { design, model, play, reading, habit }.
 
+import { ABLE_ENOUGH, KEPT_BY } from './habit.js';
 import { isEnding, isRandomGain, mentions } from './model.js';
 import { PITCH_TO_WRITE, PLACE_TO_WRITE, cardsById, cardsFor, conditionsOf, drives, drivesById, phases } from './data.js';
 
@@ -384,6 +385,60 @@ export const checks = [
     run: ({ reading }) => {
       const { left, right } = reading.sides;
       return about(left + right >= 10 && left > 2 * right, 'Would anyone still do this if it paid nothing?');
+    },
+  },
+
+  // Coming back. The four parts of the cycle are measured in src/habit.js.
+  {
+    id: 'no-prompt', level: 'question', group: 'habit',
+    title: 'Nothing tells the player to start a loop',
+    why: 'A player who wants to play and is able to still needs something that says "now". Without it the loop waits for them to remember.',
+    fix: 'Write the loop\'s "prompt": a message, a time of day, a friend, a feeling, or the last thing the previous session showed.',
+    basis: 'B.J. Fogg, "A Behavior Model for Persuasive Design" (2009): a behaviour needs motivation, ability and a prompt at the same moment. Nir Eyal\'s Hook Model begins with the same step and calls it a trigger. The field and the question are this project\'s own.',
+    run: ({ habit }) => habit.loops.filter((loop) => !loop.prompt)
+      .map((loop) => ({ on: loop.id, message: `What tells the player that now is the time for "${loop.name}"?` })),
+  },
+  {
+    id: 'prompt-without-ability', level: 'question', group: 'habit',
+    title: 'A sitting often begins with a step the player cannot take',
+    why: 'Being called to do something you cannot do is annoying, and it teaches people to ignore the next call.',
+    fix: 'Make the first step free or cheaper, let what pays for it come back between sessions, or move the prompt to the moment the player can afford it.',
+    basis: `Simulated from your numbers. The idea is ability in B.J. Fogg's Behavior Model (2009): a prompt only works when the behaviour is easy enough at that moment. The threshold of ${percent(ABLE_ENOUGH)} is this project's own.`,
+    run: (c) => c.habit.loops.filter((loop) => loop.scale !== 'long' && loop.able < ABLE_ENOUGH)
+      .map((loop) => ({
+        on: loop.id,
+        message: `"${loop.name}" starts with "${c.model.actions.get(loop.opener).name}", which happened in ${percent(loop.able)} of the sessions in ${simulated(c)}. What does the player do in the others?`,
+      })),
+  },
+  {
+    id: 'fixed-results', level: 'question', group: 'habit',
+    title: 'Every result is known in advance',
+    why: 'When each round pays exactly what the last one did, there is nothing left to find out, and the reward fades into a wage.',
+    fix: 'Give one repeated action a range or a chance, or use a card that hides something. A game of pure skill can accept this check.',
+    basis: 'The variable reward in Nir Eyal\'s Hook Model ("Hooked", 2014), which builds on B.F. Skinner\'s work on reinforcement schedules. This is a practitioner\'s model. The measure is this project\'s own.',
+    run: ({ habit, reading }) => about(habit.uncertain === 0 && reading.levels.unpredictability === 0,
+      'No action in the simulated plays had an uncertain result, and no card adds surprise. What does the player not know before they act?'),
+  },
+  {
+    id: 'nothing-kept', level: 'question', group: 'habit',
+    title: 'The player leaves little behind',
+    why: 'What a player has built, collected or learned is a reason to return. With nothing kept, session five starts exactly where session one did.',
+    fix: 'Let an early action add to something that lasts and that later actions use. A game meant to start fresh every time can accept this check.',
+    basis: `Simulated from your numbers. The idea is investment in Nir Eyal's Hook Model ("Hooked", 2014). The threshold of ${KEPT_BY} sessions is this project's own.`,
+    run: ({ habit, play }) => about(play.sessions > 1 && (habit.keptFrom ?? Infinity) > KEPT_BY,
+      `A typical player ${habit.keptFrom ? `holds nothing lasting before the end of session ${habit.keptFrom}` : 'never ends a session with more that lasts than they began with'}. What would they miss if they did not come back?`),
+  },
+  {
+    id: 'habit-unexamined', level: 'question', group: 'habit',
+    title: 'The whole cycle is here, and nothing says whom it serves',
+    why: 'A prompt, an uncertain reward and something kept are the parts of a habit. A habit can serve the player or only the maker, and the file does not say which.',
+    fix: 'Add a care rule: what the habit gives the player, and how they silence the prompts or stop without losing what they kept.',
+    basis: 'Nir Eyal\'s own two questions about a habit-forming product: would its maker use it, and does it improve the user\'s life ("Hooked", 2014). Asking for a care rule is this project\'s own rule.',
+    run: ({ design, habit, reading }) => {
+      const prompted = habit.loops.filter((loop) => loop.prompt);
+      const surprise = habit.uncertain > 0 ? `${percent(habit.uncertain)} of actions have an uncertain result` : 'the design leans on surprise';
+      return about(prompted.length && reading.levels.unpredictability > 0 && habit.keptFrom && !careRules(design).length,
+        `${names(prompted)} ${prompted.length === 1 ? 'has a prompt' : 'have prompts'}, ${surprise}, and players keep something from session ${habit.keptFrom}. Would the player thank you for this habit?`);
     },
   },
 

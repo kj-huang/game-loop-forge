@@ -149,6 +149,17 @@ The third column counts what is written in the actions and phases. It shows emph
 | Serve the queue | 1 | 10 |
 | Invite a food critic | 1 | 6 |
 
+## Coming back
+
+| Loop | What prompts it | First step | Sessions in which that step happens |
+| --- | --- | --- | --- |
+| One evening | Someone takes the box off the shelf after dinner and deals out the stalls. | Pick a recipe | 100% |
+
+- 0% of the actions carried out have a result that is not known in advance.
+- A typical player never ends a session with more that lasts than they began with.
+
+A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
+
 ## Decided on purpose
 
 - **A time scale has no loop** (`missing-scale`). Each evening stands alone. The long game is the group getting better at reading each other.

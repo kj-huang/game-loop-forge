@@ -3,6 +3,7 @@
 
 import { buildModel, changeDesign, endingsOf, findNestingCycle, mentions, parseStep } from './model.js';
 import { readDrives } from './drives.js';
+import { readHabit } from './habit.js';
 import { simulate } from './simulate.js';
 import { validate } from './schema.js';
 import { cardsFor, drivesById, nationcraft, phases, schema } from './data.js';
@@ -148,16 +149,17 @@ export function findFileProblems(design) {
 
 /**
  * Checks a parsed design file.
- * `play` and `reading` are null when the file itself has problems.
+ * `play`, `reading` and `habit` are null when the file itself has problems.
  */
 export function checkDesign(design, options = {}) {
   const problems = findFileProblems(design);
-  if (problems.length) return { findings: problems, accepted: [], play: null, reading: null };
+  if (problems.length) return { findings: problems, accepted: [], play: null, reading: null, habit: null };
 
   const model = buildModel(design);
   const play = simulate(design, options);
   const reading = readDrives(design);
-  const context = { design, model, play, reading };
+  const habit = readHabit(design, model, play);
+  const context = { design, model, play, reading, habit };
 
   const waivers = (design.accept ?? []).map((entry) => ({ ...entry, used: false }));
   const findings = [];
@@ -187,5 +189,5 @@ export function checkDesign(design, options = {}) {
 
   const order = ['error', 'warning', 'question'];
   findings.sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
-  return { findings, accepted, play, reading };
+  return { findings, accepted, play, reading, habit };
 }

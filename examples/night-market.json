@@ -49,7 +49,8 @@
   ],
   "loops": [
     { "id": "one-turn", "name": "One turn", "scale": "moment", "steps": ["pick-recipe", "cook?", "serve", "invite-critic?"], "repeat": 10 },
-    { "id": "one-evening", "name": "One evening", "scale": "session", "steps": ["one-turn"] }
+    { "id": "one-evening", "name": "One evening", "scale": "session", "steps": ["one-turn"],
+      "prompt": "Someone takes the box off the shelf after dinner and deals out the stalls." }
   ],
   "rules": [
     { "id": "setup", "type": "setup", "text": "Each player takes a stall with 1 dish already on it, 2 {recipe} and 3 {coin}. Lay five recipes along the street." },

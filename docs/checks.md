@@ -282,6 +282,58 @@ Points and possessions bring people in. If the activity is not enjoyable in itse
 
 **Where this comes from:** Left Brain and Right Brain drives in the Octalysis Framework, Yu-kai Chou; Deci, Koestner and Ryan (1999) on rewards and intrinsic motivation. The threshold is this project's own.
 
+## Coming back
+
+### Nothing tells the player to start a loop
+
+`no-prompt` · question
+
+A player who wants to play and is able to still needs something that says "now". Without it the loop waits for them to remember.
+
+**What to do:** Write the loop's "prompt": a message, a time of day, a friend, a feeling, or the last thing the previous session showed.
+
+**Where this comes from:** B.J. Fogg, "A Behavior Model for Persuasive Design" (2009): a behaviour needs motivation, ability and a prompt at the same moment. Nir Eyal's Hook Model begins with the same step and calls it a trigger. The field and the question are this project's own.
+
+### A sitting often begins with a step the player cannot take
+
+`prompt-without-ability` · question
+
+Being called to do something you cannot do is annoying, and it teaches people to ignore the next call.
+
+**What to do:** Make the first step free or cheaper, let what pays for it come back between sessions, or move the prompt to the moment the player can afford it.
+
+**Where this comes from:** Simulated from your numbers. The idea is ability in B.J. Fogg's Behavior Model (2009): a prompt only works when the behaviour is easy enough at that moment. The threshold of 80% is this project's own.
+
+### Every result is known in advance
+
+`fixed-results` · question
+
+When each round pays exactly what the last one did, there is nothing left to find out, and the reward fades into a wage.
+
+**What to do:** Give one repeated action a range or a chance, or use a card that hides something. A game of pure skill can accept this check.
+
+**Where this comes from:** The variable reward in Nir Eyal's Hook Model ("Hooked", 2014), which builds on B.F. Skinner's work on reinforcement schedules. This is a practitioner's model. The measure is this project's own.
+
+### The player leaves little behind
+
+`nothing-kept` · question
+
+What a player has built, collected or learned is a reason to return. With nothing kept, session five starts exactly where session one did.
+
+**What to do:** Let an early action add to something that lasts and that later actions use. A game meant to start fresh every time can accept this check.
+
+**Where this comes from:** Simulated from your numbers. The idea is investment in Nir Eyal's Hook Model ("Hooked", 2014). The threshold of 3 sessions is this project's own.
+
+### The whole cycle is here, and nothing says whom it serves
+
+`habit-unexamined` · question
+
+A prompt, an uncertain reward and something kept are the parts of a habit. A habit can serve the player or only the maker, and the file does not say which.
+
+**What to do:** Add a care rule: what the habit gives the player, and how they silence the prompts or stop without losing what they kept.
+
+**Where this comes from:** Nir Eyal's own two questions about a habit-forming product: would its maker use it, and does it improve the user's life ("Hooked", 2014). Asking for a care rule is this project's own rule.
+
 ## Care for the player
 
 ### Real money leads to a random result

@@ -42,8 +42,10 @@
   ],
   "loops": [
     { "id": "steps", "name": "Step by step", "scale": "moment", "steps": ["walk"], "repeat": 7 },
-    { "id": "night", "name": "One night", "scale": "session", "steps": ["steps", "listen?"] },
-    { "id": "village", "name": "Wake the village", "scale": "long", "steps": ["light-home"] }
+    { "id": "night", "name": "One night", "scale": "session", "steps": ["steps", "listen?"],
+      "prompt": "The evening itself. The lantern sits lit on the home screen, and the game sends no messages." },
+    { "id": "village", "name": "Wake the village", "scale": "long", "steps": ["light-home"],
+      "prompt": "A villager knocks on your door once you carry their voice and enough embers." }
   ],
   "rules": [
     { "id": "setup", "type": "setup", "text": "Your own window is lit. The rest of the village is dark and silent, and one neighbour knocks on your door." },

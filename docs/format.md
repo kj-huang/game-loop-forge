@@ -76,6 +76,7 @@ The order in which things repeat. A step is the id of an action or of another lo
 - `scale` is `moment` (seconds to minutes), `session` (one sitting) or `long` (days to months).
 - `steps` run in order. A step the player cannot afford ends the round. Add `?` to a step to skip it instead.
 - `repeat` is how many times the loop goes round each time it starts. Default 1.
+- `prompt` is what tells the player to start this loop now: a message, a time of day, a friend, a feeling. Write it for loops that are not a step of another loop. The forge reads only whether it is there. [Why it asks](theory.md#what-brings-people-back).
 
 In the simulation, every loop that is not a step of another loop starts once per session: `moment` loops first, then `session`, then `long`. `scale` does not make a loop run less often. To slow a loop down, make its steps cost more. When a rule ends a session early, only the `long` loops still go on.
 

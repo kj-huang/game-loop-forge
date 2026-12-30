@@ -42,9 +42,30 @@ The bands from 1 to 3 and from 8 to 10 are his too, and several of our questions
 | Formal elements | Setup, limits, goals and endings | Tracy Fullerton, *Game Design Workshop* |
 | Dark patterns | Warnings about buying progress and about selling relief from a limit | Zagal, Björk and Lewis, [Dark Patterns in the Design of Games](https://core.ac.uk/outputs/301007767) (2013) |
 
+## What brings people back
+
+Two models describe the moment a person acts and the cycle that makes them act again. The forge takes four parts from them and counts each one from the file and the simulated plays.
+
+- **B.J. Fogg's Behavior Model** says that a behaviour happens when motivation, ability and a prompt are there at the same moment. When motivation is low the behaviour has to be easy, and without a prompt nothing happens however willing and able the person is. The model is in [A Behavior Model for Persuasive Design](https://doi.org/10.1145/1541948.1541999) (2009), which calls the prompt a trigger, and on [behaviormodel.org](https://behaviormodel.org/).
+- **Nir Eyal's Hook Model**, from his book *Hooked: How to Build Habit-Forming Products* (2014), is a cycle of four steps: a trigger, an action, a variable reward, and an investment that makes the next round more likely. For the action he uses Fogg's model.
+
+| Part | What the forge counts | Check |
+| --- | --- | --- |
+| Prompt (Fogg), trigger (Eyal) | Whether each loop that is not a step of another has a `prompt` | `no-prompt` |
+| Ability (Fogg), action (Eyal) | The share of simulated sessions in which the first step of the loop happens | `prompt-without-ability` |
+| Variable reward (Eyal) | The share of the actions carried out whose result is not known in advance | `fixed-results` |
+| Investment (Eyal) | The first session a typical player ends holding more of something that lasts than they began with | `nothing-kept` |
+
+A fifth check, `habit-unexamined`, asks whom the habit serves when all the parts are present and no care rule has been written. It starts from two questions Eyal puts to makers of such products: would you use it yourself, and does it improve the user's life.
+
+All five are questions. Every report shows the four numbers under "Coming back". The code is in [src/habit.js](../src/habit.js).
+
+Motivation, the third part of Fogg's model, is not counted here. The Core Drives describe what kind of motivation a design leans on, and nothing in a file says how strong it is at the moment a prompt arrives.
+
 ## How strong is the evidence?
 
 - **The Octalysis Framework is a practitioner's tool.** [Weber, Grönewald and Ludwig](https://ceur-ws.org/Vol-3147/paper8.pdf) (2022) reviewed the literature and observed a class of ten master's students. They found that the framework can help, especially when there is no time for extensive user research, and that its use is often simplified and can be overwhelming. They also wrote that it still needs empirical validation. A [2023 review of the literature](https://ideas.repec.org/a/pal/palcom/v10y2023i1d10.1057_s41599-023-02243-3.html) lists showing its effectiveness as an open challenge.
+- **The Behavior Model and the Hook Model are practitioners' tools too.** We could not open the original pages while writing this, so what we say about both rests on the abstract of Fogg's paper and on other people's summaries of his site and of Eyal's book. A [scoping review by Duarte-Anselmi and colleagues](https://doi.org/10.1186/s12889-025-24525-y) (2025) found six health programmes built on Fogg's model. The authors call the model effective. A summary we read notes that none of the six followed people for long. For the Hook Model we found one peer-reviewed paper, [a case study by Lukyanchikova and colleagues](https://doi.org/10.3390/software2020014) (2023) that describes how Instagram and Uber use the four steps. Of both papers we have read the abstract and not the full text. We found no controlled study showing that the four steps together cause people to return.
 - **Rewards can weaken interest, sometimes.** [Deci, Koestner and Ryan](https://pubmed.ncbi.nlm.nih.gov/10589297/) (1999) reviewed 128 studies and found that rewards given for doing, finishing or doing well at a task reduced people's own interest in it. Positive feedback did the opposite. [Cameron, Banko and Pierce](https://pmc.ncbi.nlm.nih.gov/articles/PMC2731358) (2001) dispute how general that is and found that rewards can help with dull tasks.
 - **Nationcraft has not been evaluated by others, as far as we could find.** Everything we know about it comes from Yu-kai Chou's own pages. For the six conditions about culture he draws on GLOBE, Schwartz, the World Values Survey and Geert Hofstede. Hofstede's work is disputed: see [McSweeney](https://doi.org/10.1177/0018726702551004) (2002), of which we have read a summary and not the full paper. Treat a score as an assumption to check.
 - **"Dark pattern" is a contested term.** [Deterding, Stenros and Montola](https://eprints.whiterose.ac.uk/156460/1/DiGRA_2020_paper_189.pdf) (2020) criticise it for calling designs dark in themselves when so much depends on context. Our checks on money are warnings. If your context is different, accept one and write down why.
@@ -55,10 +76,12 @@ The bands from 1 to 3 and from 8 to 10 are his too, and several of our questions
 - **The drive levels.** The forge counts what is written in a design, with a fixed number of points for each kind of evidence. The table is at the top of [src/drives.js](../src/drives.js). This is not Chou's scoring method, and the levels show emphasis only.
 - **Which drive a mechanic card belongs to.** Most mechanics touch several.
 - **Every threshold**, such as when a design counts as pressure-heavy.
+- **How the parts of a habit are measured.** Neither Fogg nor Eyal gives a formula. The four measures, the 80% of sessions and the three sessions are ours. A written `prompt` only counts as present, because the forge cannot judge whether it would work.
 - **The simulated players.** They make no clever decisions. Unless a [test](simulation.md) says otherwise, a player follows the loops exactly and never spends real money. They are good at finding dead ends and poor at predicting skilled play.
 
 ## What this cannot tell you
 
 - Whether the game is fun.
+- Whether anyone comes back. The simulated player turns up for every session. The numbers under "Coming back" describe what waits for a player who returns, and not how many will.
 - Whether a rule is legal. Rules on paid random items, on children and on refunds differ by country and by app store, and they change. Check yours.
 - Whether tactical, spatial or social play works. The format covers amounts and repetition. A game like chess lives almost entirely outside it.
