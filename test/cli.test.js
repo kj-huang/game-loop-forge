@@ -118,6 +118,21 @@ test('exit codes suit a build', () => {
   for (const command of ['check', 'test']) assert.equal(JSON.parse(run(command, file, '--json').stdout).findings[0].level, 'error', command);
 });
 
+test('check, play, test and report reject extra files', () => {
+  for (const command of ['check', 'play', 'test', 'report']) {
+    const { status, stdout, stderr } = run(command, 'examples/slow-reader.json', 'does-not-exist.json');
+    assert.equal(status, 2, command);
+    assert.match(stderr, /accepts only one file/, command);
+    assert.equal(stdout, '', command);
+  }
+});
+
+test('compare accepts a field and multiple values after the design file', () => {
+  const { status, stdout, stderr } = run('compare', 'examples/slow-reader.json', 'sitting.cap', '20', '40');
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /^sitting\.cap +20 +40$/m);
+});
+
 test('mistakes get a message and no stack trace', () => {
   const mistakes = [['check'], ['check', 'missing.json'], ['nope'], ['new'], ['new', join(folder, 'a.json')], ['cards', 'fun'],
     ['explain', 'nope'], ['explain'], ['play', 'examples/night-market.json', '--sessions', '0'], ['--nope'],

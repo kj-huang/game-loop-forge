@@ -59,6 +59,7 @@ const [command, target, ...rest] = positionals;
 
 function readDesign() {
   if (!target) throw new UsageError(`Name the design file: node bin/forge.js ${command} my-game.json`);
+  if (command !== 'compare' && rest.length) throw new UsageError(`${command} accepts only one file.`);
   let text;
   try {
     text = readFileSync(target, 'utf8');
