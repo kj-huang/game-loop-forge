@@ -36,10 +36,10 @@ Then [send it](#send-it).
 An example is a finished design. Your own game is welcome, and so is a traditional one that belongs to nobody, such as mancala or hide-and-seek.
 
 1. Open the [playground](https://kj-huang.github.io/game-loop-forge/), choose the starter that is closest to your game, and forge a design.
-2. Make it yours. The form changes the words. To change what players do, or the amounts, edit the text in the box under "The file". [The format](format.md) explains each part. When you rename or remove something, the page lists every place that still uses it, and you can work through that list one by one.
+2. Make it yours. The **Loops** tab changes the loops and their steps, **Actions and resources** changes what players do and the amounts, and **Rules** changes the pitch and the rules. Everything else is in the text on the **File** tab. [The format](format.md) explains each part. When you rename or remove something, the page lists every place that still uses it, and you can work through that list one by one.
 3. Answer the questions until the page says "Nothing to fix". When something is meant to be that way, click **This is on purpose**, give your reason and click **Accept**.
-4. Read the whole design once more. "Nothing to fix" only means that the parts fit together, so names and rules from the starter can still be there. Look at the `journey` part near the end of the file too, because the form does not show it.
-5. Copy everything in the box under "The file".
+4. Read the whole design once more. "Nothing to fix" only means that the parts fit together, so names and rules from the starter can still be there. Look at the `journey` part near the end of the file too, because only the File tab shows it.
+5. Copy everything in the box on the **File** tab.
 6. On GitHub, [create a new file](https://github.com/kj-huang/game-loop-forge/new/main/examples). If GitHub asks, click **Fork this repository** first. Name the file after your game, such as `hide-and-seek.json`, and paste.
 
 While the page shows an error, it does not remember your changes. Click **Save the design** before you close or reload it. **Open a design** brings the file back.

@@ -3,121 +3,78 @@
 <meta charset="utf-8">
 <title>Game loop forge</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Pick a starter loop and the reasons people should play. Get a set of rules that already runs, and see where it breaks.">
+<meta name="description" content="Write down what players do and how it repeats, in as many loops as the game needs. The page plays it 200 times and lists what to fix.">
 <meta property="og:title" content="Game loop forge">
-<meta property="og:description" content="Find out that nobody can win your game before you build it. Design the rules, then let the page play them 200 times.">
+<meta property="og:description" content="Find out that nobody can win your game before you build it. Design the loops, then let the page play them 200 times.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kj-huang.github.io/game-loop-forge/playground/">
 <meta property="og:image" content="https://kj-huang.github.io/game-loop-forge/docs/playground.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%23c4381f' stroke-width='5'/><circle cx='25' cy='9' r='5' fill='%23191414'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='11' fill='none' stroke='%230077b3' stroke-width='5'/><circle cx='25' cy='9' r='5' fill='%23191414'/></svg>">
 <link rel="stylesheet" href="style.css">
 
-<header class="band forge">
-  <div class="wrap split">
-    <form id="brief">
-      <h1>Game loop forge</h1>
-      <p>Pick a loop and the reasons people should play. You get rules that already run, and a list of what to fix.</p>
-      <label for="title">Name</label>
-      <input id="title" autocomplete="off" maxlength="80">
-      <label for="starter">Starter loop</label>
+<noscript><p class="pad">This page needs JavaScript. The command line tool in the repository does the same job.</p></noscript>
+
+<div id="start" hidden>
+  <header class="hero">
+    <p class="brand"><span class="logo" aria-hidden="true"></span>Game loop forge</p>
+    <h1>Find out whether your game holds together before you build it.</h1>
+    <p class="lead">Write down what players do and how it repeats. The forge plays it 200 times, counts what happens, and lists what to fix. A game can have as many loops as it needs.</p>
+  </header>
+  <main class="ways">
+    <form id="brief" class="card way first">
+      <span class="pill dark">Best for a first try</span>
+      <h2>Start from a starter</h2>
+      <p class="soft">Three questions. You get loops and rules that already run.</p>
+      <label for="title">1. What is it called?</label>
+      <input id="title" autocomplete="off" maxlength="80" value="My first game">
+      <label for="starter">2. What kind of loop is at its heart?</label>
       <select id="starter"></select>
       <fieldset>
-        <legend>Why people play, strongest first</legend>
-        <select id="drive-1" aria-label="Strongest drive"></select>
-        <select id="drive-2" aria-label="Second drive"></select>
-        <select id="drive-3" aria-label="Third drive"></select>
+        <legend>3. Why would people play? Pick up to three, strongest first.</legend>
+        <div id="drive-picks" class="chips"></div>
       </fieldset>
-      <div class="row">
-        <button class="primary">Forge a new design</button>
-        <button type="button" id="undo" hidden>Undo</button>
-      </div>
-      <label for="example">Or look at an example</label>
-      <div class="row">
-        <select id="example">
-          <option value="lantern-keepers">Lantern Keepers, a video game</option>
-          <option value="night-market">Night Market, a board game</option>
-          <option value="slow-reader">Slow Reader, a reading app</option>
-          <option value="ready-together">Ready Together, a nationwide programme</option>
-          <option value="gem-rush">Gem Rush, a bad idea on purpose</option>
-        </select>
-        <button type="button" id="open-example">Open</button>
-      </div>
+      <button class="primary">Forge my design</button>
     </form>
-    <figure>
-      <svg id="rings" aria-hidden="true"></svg>
-      <figcaption><ul id="rings-text"></ul></figcaption>
-    </figure>
-  </div>
-</header>
-
-<noscript><p class="band">This page needs JavaScript. The command line tool in the repository does the same job.</p></noscript>
-
-<main>
-  <section class="band">
-    <div class="wrap">
-      <h2 id="verdict" aria-live="polite" tabindex="-1"></h2>
-      <ul id="findings"></ul>
-      <details id="accepted" hidden><summary></summary><ul></ul></details>
-    </div>
-  </section>
-
-  <div id="results">
-    <section class="band tint">
-      <div class="wrap">
-        <h2>Why people would play</h2>
-        <p class="note">Bars count what the actions and phases contain. The line marks what you aim for. This shows emphasis. It cannot tell you whether the game is fun.</p>
-        <div id="drives"></div>
-      </div>
+    <section class="card way" aria-labelledby="examples-title">
+      <h2 id="examples-title">Look at a finished one</h2>
+      <p class="soft">Open an example and change it. Each shows how many loops it has.</p>
+      <ul id="examples"></ul>
     </section>
-    <section class="band">
-      <div class="wrap">
-        <h2>What happens when someone plays it</h2>
-        <p class="note" id="play-note"></p>
-        <div id="charts"></div>
-        <ul id="endings"></ul>
-        <details><summary>Show the numbers</summary><div class="scroll"><table id="numbers"></table></div></details>
-      </div>
+    <section class="card way narrow" aria-labelledby="own-title">
+      <h2 id="own-title">Bring your own</h2>
+      <p class="soft">Carry on with a design file you saved, or start with an almost empty page.</p>
+      <label class="drop" id="drop" for="open-start">Drop a design file here, or choose one<input type="file" id="open-start" accept=".json,application/json"></label>
+      <p id="start-problem" role="alert"></p>
+      <button type="button" id="start-empty">Start empty</button>
+      <p class="small soft" id="carry-on" hidden></p>
     </section>
-  </div>
-
-  <section class="band" id="tests" hidden>
-    <div class="wrap">
-      <h2>How it should play out</h2>
-      <p class="note">The tests in the file say what should happen for different players. Each one is played 1,000 times.</p>
-      <button type="button" id="run-tests">Run the tests</button>
-      <ul id="test-results" aria-live="polite"></ul>
-    </div>
+  </main>
+  <section class="how">
+    <div><p class="cap">Step 1</p><h3>Sketch the loops</h3><p class="soft small">What repeats every few seconds, every sitting, and over weeks.</p></div>
+    <div><p class="cap">Step 2</p><h3>Give them numbers</h3><p class="soft small">What each step costs, what it gives, and what can go wrong.</p></div>
+    <div><p class="cap">Step 3</p><h3>Let it play</h3><p class="soft small">200 simulated players follow your loops for the whole game.</p></div>
+    <div><p class="cap">Step 4</p><h3>Fix what it finds</h3><p class="soft small">Contradictions, dead ends, and questions worth asking yourself.</p></div>
   </section>
+</div>
 
-  <section class="band tint">
-    <div class="wrap">
-      <h2>Make it yours</h2>
-      <p class="note">Change the words here. Amounts, steps and cards are in the file below.</p>
-      <div id="words"></div>
-    </div>
-  </section>
+<div id="work" hidden>
+  <header class="bar">
+    <span class="logo" aria-hidden="true"></span>
+    <input id="name" aria-label="Name of the design" autocomplete="off" maxlength="80">
+    <nav id="tabs" role="tablist" aria-label="Parts of the design"></nav>
+    <div id="status" aria-live="polite"></div>
+    <button type="button" id="undo" hidden>Undo</button>
+    <button type="button" id="new">New</button>
+    <button type="button" id="save-json" class="primary">Save</button>
+  </header>
+  <p id="lock-note" class="pad" role="alert" hidden>The file cannot be used as it is. Correct it below, or undo. The other tabs come back once it works.</p>
+  <main id="tab" role="tabpanel" tabindex="-1"></main>
+</div>
 
-  <section class="band">
-    <div class="wrap">
-      <h2>The file</h2>
-      <p class="note">Everything above comes from this text. Edit it here, or save it and use it with the command line tool. Your design stays in this browser once it has no errors.</p>
-      <div class="row">
-        <button type="button" id="save-json">Save the design</button>
-        <button type="button" id="save-report">Save as a document</button>
-        <label class="button" for="open">Open a design<input type="file" id="open" accept=".json,application/json"></label>
-      </div>
-      <p id="file-problem" role="alert"></p>
-      <textarea id="file" spellcheck="false" aria-label="Design file" rows="28"></textarea>
-    </div>
-  </section>
-</main>
-
-<footer class="band">
-  <div class="wrap">
-    <p>Free and open source. <a href="https://github.com/kj-huang/game-loop-forge">See the code on GitHub</a>, or <a href="https://github.com/kj-huang/game-loop-forge/blob/main/docs/first-pull-request.md">add your own card or example</a>. What you type here stays in your browser.</p>
-    <p>The Core Drives, White Hat and Black Hat, and the four phases come from the Octalysis Framework by <a href="https://yukaichou.com">Yu-kai Chou</a>. The conditions and goals of a country come from his Nationcraft Framework. This is not an official tool of his, and the scores are not his. His site asks for a licence for commercial use of the Octalysis Framework.</p>
-  </div>
+<footer>
+  <p>Free and open source. <a href="https://github.com/kj-huang/game-loop-forge">See the code on GitHub</a>, or <a href="https://github.com/kj-huang/game-loop-forge/blob/main/docs/first-pull-request.md">add your own card or example</a>. What you type here stays in your browser.</p>
+  <p>The Core Drives, White Hat and Black Hat, and the four phases come from the Octalysis Framework by <a href="https://yukaichou.com">Yu-kai Chou</a>. The conditions and goals of a country come from his Nationcraft Framework. This is not an official tool of his, and the scores are not his. His site asks for a licence for commercial use of the Octalysis Framework.</p>
 </footer>
 <div id="tip" role="status" hidden></div>
 <script type="module" src="app.js"></script>

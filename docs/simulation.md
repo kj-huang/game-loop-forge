@@ -18,7 +18,7 @@ Run `test` on a design that has no tests yet, and it prints some that describe h
 node bin/forge.js test my-game.json
 ```
 
-Paste them just before the last `}` of the file, put a comma after the line above them, and change the numbers to what you **want**. In the playground, paste them into the box under "The file", and a button to run them appears. Here are two of the tests in [Lantern Keepers](../examples/lantern-keepers.md):
+Paste them just before the last `}` of the file, put a comma after the line above them, and change the numbers to what you **want**. In the playground, paste them into the box on the File tab. The Play it tab then has a button to run them. Here are two of the tests in [Lantern Keepers](../examples/lantern-keepers.md):
 
 ```json
 "tests": [
