@@ -100,7 +100,7 @@ A design is one JSON file. Resources are what the rules count, actions are what 
 
 - [Every field of the format](docs/format.md)
 - [The mechanic cards](docs/cards.md): common mechanics, each with a starting rule
-- Finished examples: [a board game](examples/night-market.md), [a video game](examples/lantern-keepers.md), [a reading app](examples/slow-reader.md), [a nationwide programme](examples/ready-together.md), and [a game that gets nearly everything wrong](examples/gem-rush.md)
+- Finished examples: [a board game](examples/night-market.md), [a video game](examples/lantern-keepers.md), [a real-time strategy game](examples/riverholds.md), [a reading app](examples/slow-reader.md), [a nationwide programme](examples/ready-together.md), and [a game that gets nearly everything wrong](examples/gem-rush.md)
 
 ## Designing for a whole country
 

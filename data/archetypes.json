@@ -265,6 +265,67 @@
     }
   },
   {
+    "id": "gather-advance-conquer", "name": "Gather, advance, conquer", "kind": "game",
+    "goodFor": "Real-time strategy and empire-building games",
+    "design": {
+      "session": "One match, 25 to 40 minutes",
+      "resources": [
+        { "id": "clock", "name": "Minutes left", "kind": "limit", "start": 30, "cap": 30, "resets": true },
+        { "id": "worker", "name": "Workers", "kind": "spend", "start": 3, "cap": 12, "resets": true },
+        { "id": "food", "name": "Food", "kind": "spend", "start": 4, "resets": true },
+        { "id": "gold", "name": "Gold", "kind": "spend", "resets": true },
+        { "id": "age", "name": "Age", "kind": "progress", "start": 1, "cap": 4, "resets": true },
+        { "id": "army", "name": "Army", "kind": "spend", "resets": true },
+        { "id": "banner", "name": "Banners", "kind": "spend" },
+        { "id": "province", "name": "Provinces held", "kind": "progress", "start": 1 }
+      ],
+      "actions": [
+        { "id": "train-worker", "name": "Train a worker", "does": "Pay food at the town hall for one more worker.",
+          "costs": { "food": 4 }, "gains": { "worker": 1 },
+          "choice": "Food spent on a worker pays back over the whole match. The same food is one step closer to the next age.",
+          "feedback": "The new worker walks out of the town hall and the income number goes up.", "cards": ["growing-workforce", "room-to-grow"] },
+        { "id": "farm", "name": "Gather food", "does": "Send the workers to the fields, the woods and the shore.",
+          "costs": { "clock": 1 }, "gains": { "food": { "amount": [1, 2], "per": "worker" } },
+          "choice": "Every worker on food is a worker who is not on gold.",
+          "feedback": "Workers carry sacks home and the food count ticks up with each one." },
+        { "id": "mine", "name": "Mine gold", "does": "Send the workers to the mine.",
+          "costs": { "clock": 1 }, "gains": { "gold": { "amount": 1, "per": "worker" } }, "risk": { "chance": 0.15, "lose": { "worker": 1 } },
+          "choice": "The mine by the town is safe and small. The one on the hill is rich, and raiders can reach it.",
+          "feedback": "Carts roll in, or the alarm bell rings and a worker is gone.", "cards": ["hidden-map"] },
+        { "id": "advance", "name": "Advance to the next age", "does": "Pay a large sum at once to open stronger soldiers and buildings.",
+          "costs": { "food": { "amount": 12, "per": "age" }, "gold": { "amount": 6, "per": "age" } }, "gains": { "age": 1 },
+          "choice": "Advance early with a thin town, or grow first and arrive later with more behind you.",
+          "feedback": "Every building changes its look at once, and the other side is told.", "cards": ["ages"] },
+        { "id": "muster", "name": "Raise soldiers", "does": "Pay for a group of soldiers. A later age makes each group stronger.",
+          "costs": { "food": 8, "gold": 8 }, "gains": { "army": { "amount": 2, "per": "age" } },
+          "choice": "Choose one of three kinds of soldier. Each kind beats one of the others and loses to the third.",
+          "feedback": "The soldiers line up outside the barracks and the army count goes up.", "cards": ["counters"] },
+        { "id": "attack", "name": "Attack the keep", "does": "March the army on the enemy keep. A bigger land faces a stronger keep.",
+          "costs": { "army": { "amount": 5, "per": "province" } }, "gains": { "banner": { "amount": 1, "chance": 0.7 } },
+          "choice": "Attack now with what you have, or wait one more round while the other side grows too.",
+          "feedback": "The keep falls and its banner comes down, or the army breaks and walks home.", "cards": ["big-test"] },
+        { "id": "claim", "name": "Claim a province", "does": "Spend banners between matches to take the next province on the map.",
+          "costs": { "banner": { "amount": 1, "per": "province" } }, "gains": { "province": 1 },
+          "choice": "Two provinces border yours. Each one changes the map of the next match.",
+          "feedback": "The province takes your colour on the map.", "cards": ["home-base"] }
+      ],
+      "loops": [
+        { "id": "economy", "name": "Keep the town working", "scale": "moment", "steps": ["train-worker?", "farm", "mine"], "repeat": 2 },
+        { "id": "war", "name": "Raise and march", "scale": "moment", "steps": ["muster?", "attack?"], "repeat": 2 },
+        { "id": "match", "name": "One match", "scale": "session", "steps": ["economy", "advance?", "war"], "repeat": 8 },
+        { "id": "campaign", "name": "The campaign", "scale": "long", "steps": ["claim"] }
+      ],
+      "rules": [
+        { "id": "start", "type": "setup", "text": "Every match starts with a town hall, 3 {worker}, 4 {food} and the first {age}." },
+        { "id": "order", "type": "turn", "text": "Everything happens at once. While the town works you may {train-worker}, {advance}, {muster} and {attack} whenever you can pay." },
+        { "id": "housing", "type": "limit", "text": "The town houses 12 {worker}. There are four ages, and nobody can skip one." },
+        { "id": "time-up", "type": "end", "text": "The match ends when {clock} reaches 0. Whoever holds more of the map takes it.", "when": { "clock": { "atMost": 0 } }, "ends": "session" },
+        { "id": "finish", "type": "win", "text": "The campaign is won when {province} reaches 6.", "when": { "province": 6 } },
+        { "id": "rest", "type": "care", "text": "A match against the computer can be paused and saved at any time. Nothing is lost between matches." }
+      ]
+    }
+  },
+  {
     "id": "practise-prove-advance", "name": "Practise, prove, advance", "kind": "product",
     "goodFor": "Learning, training and habit products",
     "design": {

@@ -102,7 +102,7 @@ node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
 
 - [格式的每個欄位](docs/format.md)（英文）
 - [機制卡](docs/cards.md)：常見的遊戲機制，每張都附一條可以直接修改的規則（英文）
-- 完整範例（英文）：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[閱讀 App](examples/slow-reader.md)、[全國性計畫](examples/ready-together.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
+- 完整範例（英文）：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[即時戰略遊戲](examples/riverholds.md)、[閱讀 App](examples/slow-reader.md)、[全國性計畫](examples/ready-together.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
 
 ## 為整個國家設計
 
