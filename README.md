@@ -6,9 +6,9 @@ Design the rules and loops of a game from the reasons people play. Then check an
 
 **[Try it in your browser](https://kj-huang.github.io/game-loop-forge/)**. There is nothing to install and no account.
 
-[![The playground: a brief on the left, the three nested loops of the design on the right](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
+[![The playground: the loops of a design side by side, grouped by how long one round takes, with what each loop takes and gives](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
 
-You choose a starter loop and up to three reasons people should want to play. The forge writes a first set of rules that already runs. It then lists what contradicts itself, what runs out, and what only you can decide.
+You choose a starter loop and up to three reasons people should want to play. The forge writes a first set of rules that already runs. It then lists what contradicts itself, what runs out, and what only you can decide. A design can have as many loops as the game needs, and the playground shows how they feed each other.
 
 > The reasons come from the eight Core Drives of the [Octalysis Framework](https://yukaichou.com/) by Yu-kai Chou. This is not an official Octalysis project, and Yu-kai Chou has not reviewed it. His site asks for a licence for commercial use of the framework. Read [NOTICE.md](NOTICE.md) before you use this in paid work.
 
