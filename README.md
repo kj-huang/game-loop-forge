@@ -142,13 +142,27 @@ You can shape the server without touching the forge itself:
 
 The server runs on your computer, opens no network connection, and only writes to its `designs/` folder. What a tool returns is sent to the AI app you connected.
 
+## Design with an AI: skills and a prompt book
+
+This part is optional. The [prompt book](docs/prompt-book.md) has prompts to copy into an AI app, sorted by five parts of a game:
+
+| Part | What the prompts turn into numbers |
+| --- | --- |
+| Player types | Who plays, what they do and skip, why they play, and what a community needs |
+| Experiences | When the player meets each piece of story, character, art and space, and how often |
+| Business metrics | Who gives and gets what, so that players, makers and the community all come out ahead |
+| Feedback mechanisms | Learning curves, small, medium and large wins, feedback loops, prompts and hooks |
+| Game process and rules | Rules, mechanisms, simulation, playtests, technology and interfaces |
+
+Behind each part is a skill, a page of instructions an AI reads before it helps. The five are in [`.claude/skills/`](.claude/skills/). Claude Code loads them by itself in a copy of this repository, and you can paste one into any other AI app. They add no checks and no scores. They tell the AI to keep measured, chosen and assumed numbers apart.
+
 ## Use it in a build
 
 `check` exits with 1 when a design has errors, and `test` does so when a test fails. Add `--strict` to `check` to fail on warnings too, and `--json` to either for output another program can read. To use the forge from JavaScript, import `forge`, `checkDesign`, `simulate`, `runTests` and `writeReport` from [src/index.js](src/index.js).
 
 ## What this is based on
 
-The Core Drives explain motivation. The checks on loops and economies come from other work, including Adams and Dormans on game economies, Daniel Cook on loops, and Salen and Zimmerman on rules. The checks on what brings a player back follow B.J. Fogg's Behavior Model and Nir Eyal's Hook Model, and count their parts from the simulated plays. Researchers still describe the Octalysis Framework as lacking empirical validation, so the forge uses it to ask questions and never to grade. [Sources, limits and what we decided ourselves](docs/theory.md).
+The Core Drives explain motivation. The checks on loops and economies come from other work, including Adams and Dormans on game economies, Daniel Cook on loops, and Salen and Zimmerman on rules. The checks on what brings a player back follow B.J. Fogg's Behavior Model and Nir Eyal's Hook Model, and count their parts from the simulated plays. The skills and the prompt book borrow a few more ideas about players and practice, which the same page lists. Researchers still describe the Octalysis Framework as lacking empirical validation, so the forge uses it to ask questions and never to grade. [Sources, limits and what we decided ourselves](docs/theory.md).
 
 ## Contribute
 

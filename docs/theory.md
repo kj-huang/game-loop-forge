@@ -62,6 +62,20 @@ All five are questions. Every report shows the four numbers under "Coming back".
 
 Motivation, the third part of Fogg's model, is not counted here. The Core Drives describe what kind of motivation a design leans on, and nothing in a file says how strong it is at the moment a prompt arrives.
 
+## The skills and the prompt book
+
+The [five skills](../.claude/skills/) and the [prompt book](prompt-book.md) cover players, experiences, business, feedback and process. They add no checks. They use the ideas above, and a few more as ways to think of questions. We could not open any of the original texts below while writing, so each entry rests on an abstract or on other people's summaries, and none of them is linked for that reason.
+
+| Idea | Used for | Source, and how well it is supported |
+| --- | --- | --- |
+| Four player types | Thinking of players the designer forgot | Richard Bartle, "Hearts, Clubs, Diamonds, Spades: Players Who Suit MUDs" (1996). It came from watching players of one kind of online game and is a designer's observation. |
+| Motives as separate scales | Describing a person as a mix | Nick Yee, "Motivations for Play in Online Games" (2006). A survey of about 3,000 players of online role-playing games, which grouped ten motives into achievement, social and immersion. It covers one genre. |
+| Competence, autonomy, relatedness | Questions about feedback, choice and other people | Ryan, Rigby and Przybylski, "The Motivational Pull of Video Games" (2006). Four studies. By the abstract, the three needs each predicted enjoyment and wanting to play again. |
+| Mechanics, story, aesthetics, technology | Asking whether the parts of a game support one theme | Jesse Schell, *The Art of Game Design*. A designer's lens, with no study behind it that we know of. |
+| Getting faster with practice | The note that a fixed challenge gets easier | Newell and Rosenbloom (1981) described the gain as a power law. Heathcote, Brown and Mewhort (2000) found that single learners fit an exponential curve better and that averaging produced the power law. Both agree that gains shrink with practice. Neither studied games. |
+
+What we decided ourselves in the skills: how a player type is written as a test, the three sizes of win and their pairing with the three loop scales, the head-start comparison for feedback loops, the count of how often a piece of feedback is seen, the ledger of who gives and gets what, and the meaning of "everyone comes out ahead". Retention, lifetime value and the other business sums are definitions the trade uses, with many variants. They are arithmetic on numbers you supply, and the forge measures none of them.
+
 ## How strong is the evidence?
 
 - **The Octalysis Framework is a practitioner's tool.** [Weber, Grönewald and Ludwig](https://ceur-ws.org/Vol-3147/paper8.pdf) (2022) reviewed the literature and observed a class of ten master's students. They found that the framework can help, especially when there is no time for extensive user research, and that its use is often simplified and can be overwhelming. They also wrote that it still needs empirical validation. A [2023 review of the literature](https://ideas.repec.org/a/pal/palcom/v10y2023i1d10.1057_s41599-023-02243-3.html) lists showing its effectiveness as an open challenge.

@@ -28,6 +28,8 @@ The forge itself needs no packages. `npm install` only fetches what the MCP test
 | The file format | `src/design.schema.json` and `docs/format.md` |
 | How tests are run and judged | `src/harness.js` |
 | What a new MCP server contains | `templates/mcp/` |
+| A prompt in the prompt book | `docs/prompt-book.md` |
+| What an AI is told before it helps | `.claude/skills/`, one folder for each part of the prompt book |
 
 `docs/checks.md`, `docs/cards.md`, `docs/nation.md` and the Markdown files in `examples/` are generated. After changing data or checks, run `npm run docs`.
 
