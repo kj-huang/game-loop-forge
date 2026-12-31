@@ -2,6 +2,8 @@
 
 [English](README.md) | 繁體中文
 
+[![listed on skills.pub](https://skills.pub/api/claim/badge?repo=kj-huang%2Fgame-loop-forge)](https://skills.pub/en/repo/kj-huang/game-loop-forge)
+
 從「玩家為什麼想玩」出發，設計遊戲的規則與循環，並在動手製作之前先檢查、先模擬。
 
 **[直接在瀏覽器試用](https://kj-huang.github.io/game-loop-forge/)**，不必安裝，也不必註冊（介面為英文，設計內容可以用中文填寫）。
