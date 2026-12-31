@@ -37,7 +37,7 @@
     "ruleType": "score",
     "rule": "Each finished challenge opens one stricter version. It awards a mark and no extra power." },
 
-  { "id": "toy-first", "name": "Toy first", "drive": "creativity", "also": ["unpredictability"], "phases": ["discovery"],
+  { "id": "choose-one-small-thing", "name": "Choose one small thing", "drive": "creativity", "also": [], "phases": ["discovery"], "what": "Before the first play, the player makes one small choice that is theirs, so the game already feels partly made by them.", "ruleType": "setup", "rule": "The first screen offers three harmless choices, such as a name, a color, or a companion. None of them can be wrong, and the choice can be changed later." }, { "id": "toy-first", "name": "Toy first", "drive": "creativity", "also": ["unpredictability"], "phases": ["discovery"],
     "what": "Before any rules, hand over something that is pleasant to poke at.",
     "ruleType": "setup",
     "rule": "For the first minute there is no goal and nothing can be lost." },
