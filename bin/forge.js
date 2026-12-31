@@ -31,6 +31,7 @@ Options
   test     --json
   compare  --sessions <n>
   report   --out <file>, --force
+  cards    --phase <phase>
   mcp      --force (refresh the forge's files and keep yours)
 `;
 
@@ -47,7 +48,7 @@ const { values: options, positionals } = (() => {
         title: { type: 'string' }, starter: { type: 'string' }, drives: { type: 'string' }, pitch: { type: 'string' },
         who: { type: 'string' }, minors: { type: 'boolean' }, nation: { type: 'string' }, force: { type: 'boolean' },
         strict: { type: 'boolean' }, json: { type: 'boolean' }, sessions: { type: 'string' }, out: { type: 'string' },
-        help: { type: 'boolean', short: 'h' },
+        phase: { type: 'string' }, help: { type: 'boolean', short: 'h' },
       },
     });
   } catch (error) {
@@ -238,11 +239,17 @@ const commands = {
   cards() {
     const chosen = target ? drives.filter((drive) => drive.id === target) : drives;
     if (!chosen.length) throw new UsageError(`There is no drive called "${target}". Choose from: ${drives.map((drive) => drive.id).join(', ')}.`);
+    const phase = options.phase;
+    if (phase !== undefined && !phases.some((item) => item.id === phase)) {
+      throw new UsageError(`There is no phase called "${phase}". Choose from: ${phases.map((item) => item.id).join(', ')}.`);
+    }
     for (const drive of chosen) {
+      const matching = cards.filter((card) => card.drive === drive.id && (!phase || card.phases.includes(phase)));
+      if (phase && !matching.length) continue;
       console.log(paint('bold', `${drive.number}. ${drive.name} (${drive.id})`));
       console.log(`   ${drive.plain}\n`);
-      cards.filter((card) => card.drive === drive.id).forEach((card) => {
-        const when = card.phases.map((id) => phases.find((phase) => phase.id === id).name).join(', ');
+      matching.forEach((card) => {
+        const when = card.phases.map((id) => phases.find((item) => item.id === id).name).join(', ');
         console.log(`   ${paint('bold', card.id)}  ${paint('dim', when)}\n     ${card.what}\n     Rule: ${card.rule}\n`);
       });
     }
