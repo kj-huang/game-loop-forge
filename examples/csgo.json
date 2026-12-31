@@ -1,37 +1,37 @@
 {
   "$schema": "../src/design.schema.json",
   "format": 1,
-  "title": "Last Round",
+  "title": "Counter-Strike: Global Offensive",
   "kind": "game",
-  "pitch": "Five against five, one life a round, first team to eight. Winning a round pays more than losing it, and money buys the gear that wins rounds. The losing side is paid just enough to come back.",
+  "pitch": "A reading of the loops in a competitive match of Counter-Strike: Global Offensive. Five against five, one life a round. Winning a round pays more than losing it, and money buys the gear that wins rounds. The losing side is paid just enough to come back. The real match is first to 16 of 30 rounds, halved here. The numbers are a sketch for the simulator and are not the game's own.",
   "players": { "who": "Adults who play competitive team games with friends", "min": 10, "max": 10 },
   "session": "One match, up to fifteen rounds",
   "lasts": 30,
   "drives": { "accomplishment": 8, "social": 7, "scarcity": 6 },
   "resources": [
     { "id": "round", "name": "Rounds left", "kind": "limit", "start": 15, "resets": true },
-    { "id": "money", "name": "Team money", "kind": "spend", "start": 4, "cap": 16, "resets": true },
+    { "id": "money", "name": "Money", "kind": "spend", "start": 4, "cap": 16, "resets": true, "notes": "Each player has their own money in the game, from $800 at the start to at most $16,000. It is counted here once for the team, in rough thousands." },
     { "id": "rifle", "name": "Rifles bought", "kind": "spend", "cap": 2, "resets": true },
     { "id": "live", "name": "Round in play", "kind": "limit", "cap": 1, "resets": true, "notes": "1 while a round is being fought. It makes sure a round is won with rifles or on pistols, never both." },
     { "id": "won", "name": "Rounds won", "kind": "progress", "resets": true },
-    { "id": "elo", "name": "Rating points", "kind": "spend" },
+    { "id": "elo", "name": "Rating points", "kind": "spend", "notes": "The game keeps its rating hidden and shows only the rank. The points here stand in for it." },
     { "id": "rank", "name": "Rank", "kind": "progress", "start": 1, "cap": 10 }
   ],
   "actions": [
     {
       "id": "buy", "name": "Buy",
-      "does": "Spend the team's money on rifles, armour and smoke before the round starts.",
+      "does": "Spend money on rifles, armour and grenades during the buy time.",
       "costs": { "money": 5 }, "gains": { "rifle": 1 },
-      "choice": "Buy now and be broke if you lose, or save together and buy properly next round.",
-      "feedback": "Everyone can see what everyone else bought, and somebody says the plan out loud.",
+      "choice": "Force a buy now and be broke if you lose, or save together and buy properly next round.",
+      "feedback": "Everyone can see what their teammates can afford, and somebody calls the plan.",
       "cards": ["limited-moves", "team-goal"]
     },
     {
       "id": "go-live", "name": "Start the round",
       "does": "The buy time ends and the round is live. Every team is paid at least the loser's bonus for it.",
       "costs": { "round": 1 }, "gains": { "live": 1, "money": 3 },
-      "choice": "Go together on one site, or split and trust two players to hold alone.",
-      "feedback": "A countdown, then footsteps, and the map call from whoever sees something first.",
+      "choice": "Go together on one bomb site, or split and trust two players to hold alone.",
+      "feedback": "The freeze time ends, then footsteps, and a call from whoever sees something first.",
       "cards": ["many-routes"]
     },
     {
@@ -46,7 +46,7 @@
       "does": "Without rifles you lose most rounds. Now and then you take one anyway.",
       "costs": { "live": 1 }, "gains": { "won": { "amount": 1, "chance": 0.2 } },
       "choice": "Hide and keep what little you have, or rush for an upset that would break the other team's money.",
-      "feedback": "The loser's bonus is shown at the end of the round, a little larger after each loss in a row.",
+      "feedback": "The loss bonus arrives at the end of the round, larger after several losses in a row.",
       "cards": ["push-your-luck"]
     },
     {
@@ -54,7 +54,7 @@
       "does": "The match ends and every round you won counts towards your rating.",
       "gains": { "elo": { "amount": [1, 3], "per": "won" } },
       "choice": "Queue again while the team is warm, or stop for the night on this result.",
-      "feedback": "The scoreboard, then a bar that moves towards the next rank or away from it.",
+      "feedback": "The scoreboard, and now and then a new rank badge.",
       "cards": ["visible-progress"]
     },
     {
@@ -70,21 +70,21 @@
     { "id": "one-match", "name": "One match", "scale": "session", "steps": ["one-round"],
       "prompt": "A friend who is already in the lobby sends an invite." },
     { "id": "the-ladder", "name": "The ladder", "scale": "long", "steps": ["result", "rank-up?"],
-      "prompt": "The scoreboard at the end of a match, which shows how far the next rank is." }
+      "prompt": "The scoreboard at the end of a match, and the chance that the rank badge changes." }
   ],
   "rules": [
-    { "id": "setup", "type": "setup", "text": "Two teams of five. Each team starts with 4 {money}, which buys pistols only." },
+    { "id": "setup", "type": "setup", "text": "Two teams of five. Each half starts with a pistol round, when nobody can afford a rifle." },
     { "id": "order", "type": "turn", "text": "Before each round the team may {buy}. Then you {go-live}. The round is decided by {gun-round} if rifles were bought and by {save-round} if not. Players who are out watch until the next round." },
-    { "id": "wallet", "type": "limit", "text": "A team holds at most 16 {money}, and gear is lost when its owner goes down." },
-    { "id": "match", "type": "win", "text": "The first team to win 8 rounds takes the match.", "when": { "won": 8 }, "ends": "session" },
-    { "id": "top", "type": "end", "text": "At {rank} 10 the ladder has no more steps. Matches go on.", "when": { "rank": 10 } },
-    { "id": "leave", "type": "care", "text": "A team may vote to concede after the eighth round. Rank moves only on results, cannot be bought, and does not decay while you are away." }
+    { "id": "wallet", "type": "limit", "text": "{money} has a ceiling, and gear is lost when its owner dies." },
+    { "id": "match", "type": "win", "text": "In this sketch the first team to win 8 rounds takes the match.", "when": { "won": 8 }, "ends": "session" },
+    { "id": "top", "type": "end", "text": "The game has 18 ranks, counted here as 10. At the top the ladder has no more steps and matches go on.", "when": { "rank": 10 } },
+    { "id": "leave", "type": "care", "text": "A team may vote to surrender. Rank moves only on results and cannot be bought. Weapon cases and skins are left out of this reading." }
   ],
   "journey": {
     "discovery": { "goal": "A friend needs a fifth player tonight.", "cards": ["bring-a-friend"] },
-    "onboarding": { "goal": "Unranked matches against players who are also new, where the first round win comes quickly.", "cards": ["first-win"] },
+    "onboarding": { "goal": "Casual matches before the first ranked ones.", "cards": ["first-win"] },
     "scaffolding": { "goal": "The player learns to read the other team's money as well as their own.", "cards": ["rising-challenge"] },
-    "endgame": { "goal": "A regular five reviews its own matches and coaches newer friends.", "cards": ["mentor"] }
+    "endgame": { "goal": "A regular five watches its own demos and coaches newer friends.", "cards": ["mentor"] }
   },
   "tests": [
     {

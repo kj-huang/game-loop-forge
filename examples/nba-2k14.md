@@ -1,6 +1,6 @@
-# Sixth Man
+# NBA 2K14
 
-You are the last pick of the draft. You play only your own minutes, get graded on every possession, and turn those grades into a better player. The season decides whether the coach starts you.
+A reading of the loops in MyCAREER, the career mode of NBA 2K14. You make a rookie, play only your own minutes, get a teammate grade for every possession, and turn what you earn into a better player. The season decides whether the coach starts you. The numbers are a sketch for the simulator and are not the game's own.
 
 **For:** Basketball fans who want one player's story, not a whole team's  
 **Players:** 1  
@@ -18,7 +18,7 @@ flowchart LR
   r_grade(["Teammate grade"])
   r_point(["Skill points"])
   r_trust(["Coach's trust"])
-  r_rating(["Skill level"])
+  r_rating(["Overall rating"])
   r_role(["Role on the team"])
   a_play-possession["Play a possession"]
   r_touches --> a_play-possession
@@ -45,7 +45,7 @@ flowchart LR
 Run the play, take or pass the shot, and get back on defence. The better you are, the more often it comes off.
 
 - **Costs:** 1 Touches left tonight
-- **Gives:** 0 to 2 Teammate grade for each Skill level
+- **Gives:** 0 to 2 Teammate grade for each Overall rating
 - **Risk:** 20% chance to lose 2 Teammate grade
 - **Choice:** Take the open shot yourself, or make the extra pass that the grade likes and the box score does not.
 - **Feedback:** The grade in the corner moves up or down at once, with two words saying why.
@@ -56,16 +56,16 @@ A passing grade turns into skill points and a little of the coach's trust. A big
 
 - **Costs:** 6 Teammate grade
 - **Gives:** 1 to 2 Skill points for each Role on the team, 1 Coach's trust
-- **Feedback:** The grade is stamped on the screen, and a reporter asks one question about the night.
+- **Feedback:** The final grade is shown with your stat line and what the game earned you.
 
 ### Spend skill points
 
 Raise one part of your game. Every step costs more than the one before.
 
-- **Costs:** 1 Skill points for each Skill level
-- **Gives:** 1 Skill level
+- **Costs:** 1 Skill points for each Overall rating
+- **Gives:** 1 Overall rating
 - **Choice:** Shooting shows up in the score tonight. Defence and passing show up in the coach's trust.
-- **Feedback:** The bar for that skill grows and a new move appears on the practice court.
+- **Feedback:** The attribute goes up and your overall rating may move with it.
 
 ### Earn a bigger role
 
@@ -74,13 +74,13 @@ When the coach trusts you enough, he changes the rotation. Each step up takes lo
 - **Costs:** 3 Coach's trust for each Role on the team
 - **Gives:** 1 Role on the team
 - **Choice:** Ask for the starting place now, or stay with the second unit where the plays already run through you.
-- **Feedback:** The coach calls you into the office, and at the next game your name is read out with the starters.
+- **Feedback:** Your minutes go up, and at the next game your name is read out with the starters.
 
 ## Rules
 
 ### Setting up
 
-1. You make your player, choose a position and are drafted last. You start on the bench with a **Skill level** of 1.
+1. You make your player, choose a position, play the Rookie Showcase and are drafted. You start on the bench with a **Overall rating** of 1.
 
 ### Playing
 
@@ -92,11 +92,11 @@ When the coach trusts you enough, he changes the rotation. Each step up takes lo
 
 ### Winning
 
-1. The story is told when you reach **Role on the team** 4 with a **Skill level** of 10.
+1. A career has no fixed end. This sketch stops when you reach **Role on the team** 4 with a **Overall rating** of 10.
 
 ### Looking after the player
 
-1. Any game can be simulated and no game has to be played on a set day. Skill points are only earned by playing and are never sold.
+1. Any game can be simulated and no game has to be played on a set day. This reading counts only what is earned by playing and leaves out currency that can be bought.
 
 ## The player's journey
 
@@ -108,7 +108,7 @@ The player builds someone who looks and moves the way they want.
 
 ### Onboarding
 
-A showcase game before the draft where every good decision is named on screen.
+The Rookie Showcase before the draft, where the grade reacts to every decision.
 
 - **Early first win:** The player does something that clearly works within the first few minutes.
 
@@ -157,10 +157,10 @@ The third column counts what is written in the actions and phases. It shows emph
 | Loop | What prompts it | First step | Sessions in which that step happens |
 | --- | --- | --- | --- |
 | One night | The calendar shows tomorrow's opponent and the player you will be guarding. | Play a possession | 100% |
-| The season | The coach's note after a game says what he wants to see before he changes the rotation. | Earn a bigger role | 16% |
+| The season | The team screen shows where you stand in the rotation. | Earn a bigger role | 16% |
 
 - 96% of the actions carried out have a result that is not known in advance.
-- A typical player ends session 1 with more Skill points, Coach's trust, Skill level, Role on the team than they began with, and keeps it.
+- A typical player ends session 1 with more Skill points, Coach's trust, Overall rating, Role on the team than they began with, and keeps it.
 
 A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
 

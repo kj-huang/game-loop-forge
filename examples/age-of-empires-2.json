@@ -1,9 +1,9 @@
 {
   "$schema": "../src/design.schema.json",
   "format": 1,
-  "title": "Four Ages",
+  "title": "Age of Empires II",
   "kind": "game",
-  "pitch": "You lead a village of three people from a campfire to a walled city in forty minutes, against a neighbour doing the same. Every villager you add makes the next one cheaper to afford, until there is no more room.",
+  "pitch": "A reading of the loops in a one-against-one match of Age of Empires II. You start with a Town Centre and three villagers and climb through four ages against someone doing the same. Every villager you add helps to pay for the next, until the population limit stops you. The numbers are a sketch for the simulator and are not the game's own.",
   "players": { "who": "People who like to out-plan a friend in real time", "min": 2, "max": 4 },
   "session": "One match, about 40 minutes",
   "lasts": 1,
@@ -11,7 +11,7 @@
   "resources": [
     { "id": "minute", "name": "Minutes", "kind": "limit", "start": 40, "resets": true, "notes": "The match clock. One round of the core loop stands for a minute." },
     { "id": "food", "name": "Food", "kind": "spend", "start": 4, "resets": true },
-    { "id": "villager", "name": "Villagers", "kind": "progress", "start": 3, "cap": 30, "resets": true, "notes": "The cap is the housing limit. It stops the economy from doubling for ever." },
+    { "id": "villager", "name": "Villagers", "kind": "progress", "start": 3, "cap": 30, "resets": true, "notes": "The real population limit is 200 and includes the army. It is scaled down here, and it is what stops the economy from doubling for ever." },
     { "id": "age", "name": "Age", "kind": "progress", "start": 1, "cap": 4, "resets": true },
     { "id": "soldier", "name": "Soldiers", "kind": "spend", "resets": true },
     { "id": "ground", "name": "Ground taken", "kind": "progress", "resets": true }
@@ -21,13 +21,13 @@
       "id": "gather", "name": "Gather",
       "does": "Every villager brings in one food.",
       "costs": { "minute": 1 }, "gains": { "food": { "amount": 1, "per": "villager" } },
-      "choice": "Send people to the berries next to the hall, or to the deer further out that feed more and can be raided.",
+      "choice": "Send villagers to the sheep and berries next to the Town Centre, or to the deer and boar further out that feed more and can be raided.",
       "feedback": "The food counter ticks up once for each villager who walks back in.",
       "cards": ["limited-moves"]
     },
     {
       "id": "advance", "name": "Advance to the next age",
-      "does": "Pay a large sum of food. The whole town changes its look and new buildings open.",
+      "does": "Pay a large sum to leave the Dark Age for the Feudal Age, then the Castle Age, then the Imperial Age. New buildings, units and technologies open each time.",
       "costs": { "food": { "amount": 25, "per": "age" } }, "gains": { "age": 1 },
       "choice": "Advance now with a small village, or grow first and arrive later with more people.",
       "feedback": "A horn sounds for every player, and your buildings rebuild themselves in the style of the new age.",
@@ -38,14 +38,14 @@
       "does": "Pay food for one more pair of hands.",
       "costs": { "food": 5 }, "gains": { "villager": 1 },
       "choice": "Every villager queued is food that does not go towards the next age or an army.",
-      "feedback": "A new villager walks out of the hall and waits for a job.",
+      "feedback": "A new villager walks out of the Town Centre and waits for a job.",
       "cards": ["visible-progress"]
     },
     {
       "id": "raise-army", "name": "Raise soldiers",
       "does": "Pay food for soldiers. Later ages give stronger ones.",
       "needs": { "age": 2 }, "costs": { "food": 12 }, "gains": { "soldier": { "amount": 1, "per": "age" } },
-      "choice": "Spearmen, archers or riders. Each beats one of the others and loses to the third.",
+      "choice": "Infantry, archers or cavalry. Each has a counter, and the opponent can see what you built.",
       "feedback": "The soldiers line up outside the barracks and the army count goes up.",
       "cards": ["combine-tools"]
     },
@@ -53,7 +53,7 @@
       "id": "attack", "name": "Attack",
       "does": "March on the neighbour. The battle uses up soldiers and may take ground.",
       "costs": { "soldier": 4 }, "gains": { "ground": { "amount": 1, "chance": 0.6 } },
-      "choice": "Hit the gold miners at the edge, or go for the hall and risk the whole army.",
+      "choice": "Raid the gold miners at the edge, or go for the Town Centre and risk the whole army.",
       "feedback": "The minimap flashes where the fight is, and the taken ground turns your colour.",
       "cards": ["many-routes"]
     }
@@ -61,18 +61,18 @@
   "loops": [
     { "id": "one-minute", "name": "One minute", "scale": "moment", "steps": ["gather", "advance?", "train-villager?", "raise-army?", "attack?"], "repeat": 40 },
     { "id": "one-match", "name": "One match", "scale": "session", "steps": ["one-minute"],
-      "prompt": "A friend posts a lobby code in the group chat." }
+      "prompt": "A friend posts a lobby in the group chat." }
   ],
   "rules": [
-    { "id": "setup", "type": "setup", "text": "Each player starts with a hall, 3 {villager} and 4 {food}, out of sight of the others." },
-    { "id": "order", "type": "turn", "text": "Everyone plays at the same time. {raise-army} opens in the second age." },
-    { "id": "housing", "type": "limit", "text": "A town holds 30 {villager}." },
-    { "id": "conquest", "type": "win", "text": "The first player to take 6 {ground} wins.", "when": { "ground": 6 } },
-    { "id": "time", "type": "end", "text": "After 40 {minute} the match ends and the player with the most {ground} wins. If level, the higher {age} wins.", "when": { "minute": { "atMost": 0 } } },
-    { "id": "resign", "type": "care", "text": "A player may resign at any moment and watch the rest. Every match is saved so that both players can see afterwards where it turned." }
+    { "id": "setup", "type": "setup", "text": "Each player starts with a Town Centre, 3 {villager}, a scout and a little {food}, out of sight of the others." },
+    { "id": "order", "type": "turn", "text": "Everyone plays at the same time. In this sketch {raise-army} opens in the Feudal Age, which is when most build orders start an army." },
+    { "id": "housing", "type": "limit", "text": "The population limit holds the town to 30 {villager} here." },
+    { "id": "conquest", "type": "win", "text": "The match is a conquest. In this sketch it is won at 6 {ground}.", "when": { "ground": 6 } },
+    { "id": "time", "type": "end", "text": "A real match has no clock. This sketch stops at 40 {minute} so that a stalled game ends.", "when": { "minute": { "atMost": 0 } } },
+    { "id": "resign", "type": "care", "text": "A player may resign at any moment. Every match can be saved as a recording so that both players can see afterwards where it turned." }
   ],
   "journey": {
-    "discovery": { "goal": "A friend shows a recording of a walled city falling.", "cards": ["teaser"] },
+    "discovery": { "goal": "A friend shows a recording of a walled town falling to trebuchets.", "cards": ["teaser"] },
     "onboarding": { "goal": "In the first five minutes the player trains a villager and sees the food come in faster.", "cards": ["first-win"] },
     "scaffolding": { "goal": "The player learns a build order, then learns when to leave it.", "cards": ["rising-challenge"] },
     "endgame": { "goal": "Regular opponents study each other's saved matches.", "cards": ["small-league"] }

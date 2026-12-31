@@ -1,6 +1,6 @@
-# Four Ages
+# Age of Empires II
 
-You lead a village of three people from a campfire to a walled city in forty minutes, against a neighbour doing the same. Every villager you add makes the next one cheaper to afford, until there is no more room.
+A reading of the loops in a one-against-one match of Age of Empires II. You start with a Town Centre and three villagers and climb through four ages against someone doing the same. Every villager you add helps to pay for the next, until the population limit stops you. The numbers are a sketch for the simulator and are not the game's own.
 
 **For:** People who like to out-plan a friend in real time  
 **Players:** 2 to 4  
@@ -47,12 +47,12 @@ Every villager brings in one food.
 
 - **Costs:** 1 Minutes
 - **Gives:** 1 Food for each Villagers
-- **Choice:** Send people to the berries next to the hall, or to the deer further out that feed more and can be raided.
+- **Choice:** Send villagers to the sheep and berries next to the Town Centre, or to the deer and boar further out that feed more and can be raided.
 - **Feedback:** The food counter ticks up once for each villager who walks back in.
 
 ### Advance to the next age
 
-Pay a large sum of food. The whole town changes its look and new buildings open.
+Pay a large sum to leave the Dark Age for the Feudal Age, then the Castle Age, then the Imperial Age. New buildings, units and technologies open each time.
 
 - **Costs:** 25 Food for each Age
 - **Gives:** 1 Age
@@ -66,7 +66,7 @@ Pay food for one more pair of hands.
 - **Costs:** 5 Food
 - **Gives:** 1 Villagers
 - **Choice:** Every villager queued is food that does not go towards the next age or an army.
-- **Feedback:** A new villager walks out of the hall and waits for a job.
+- **Feedback:** A new villager walks out of the Town Centre and waits for a job.
 
 ### Raise soldiers
 
@@ -75,7 +75,7 @@ Pay food for soldiers. Later ages give stronger ones.
 - **Needs:** 2 Age
 - **Costs:** 12 Food
 - **Gives:** 1 Soldiers for each Age
-- **Choice:** Spearmen, archers or riders. Each beats one of the others and loses to the third.
+- **Choice:** Infantry, archers or cavalry. Each has a counter, and the opponent can see what you built.
 - **Feedback:** The soldiers line up outside the barracks and the army count goes up.
 
 ### Attack
@@ -84,40 +84,40 @@ March on the neighbour. The battle uses up soldiers and may take ground.
 
 - **Costs:** 4 Soldiers
 - **Gives:** 1 Ground taken (60% of the time)
-- **Choice:** Hit the gold miners at the edge, or go for the hall and risk the whole army.
+- **Choice:** Raid the gold miners at the edge, or go for the Town Centre and risk the whole army.
 - **Feedback:** The minimap flashes where the fight is, and the taken ground turns your colour.
 
 ## Rules
 
 ### Setting up
 
-1. Each player starts with a hall, 3 **Villagers** and 4 **Food**, out of sight of the others.
+1. Each player starts with a Town Centre, 3 **Villagers**, a scout and a little **Food**, out of sight of the others.
 
 ### Playing
 
-1. Everyone plays at the same time. **Raise soldiers** opens in the second age.
+1. Everyone plays at the same time. In this sketch **Raise soldiers** opens in the Feudal Age, which is when most build orders start an army.
 
 ### Limits
 
-1. A town holds 30 **Villagers**.
+1. The population limit holds the town to 30 **Villagers** here.
 
 ### Winning
 
-1. The first player to take 6 **Ground taken** wins.
+1. The match is a conquest. In this sketch it is won at 6 **Ground taken**.
 
 ### Ending
 
-1. After 40 **Minutes** the match ends and the player with the most **Ground taken** wins. If level, the higher **Age** wins.
+1. A real match has no clock. This sketch stops at 40 **Minutes** so that a stalled game ends.
 
 ### Looking after the player
 
-1. A player may resign at any moment and watch the rest. Every match is saved so that both players can see afterwards where it turned.
+1. A player may resign at any moment. Every match can be saved as a recording so that both players can see afterwards where it turned.
 
 ## The player's journey
 
 ### Discovery
 
-A friend shows a recording of a walled city falling.
+A friend shows a recording of a walled town falling to trebuchets.
 
 - **Open question:** Raise a question that only playing can answer.
 
@@ -173,7 +173,7 @@ The third column counts what is written in the actions and phases. It shows emph
 
 | Loop | What prompts it | First step | Sessions in which that step happens |
 | --- | --- | --- | --- |
-| One match | A friend posts a lobby code in the group chat. | Gather | 100% |
+| One match | A friend posts a lobby in the group chat. | Gather | 100% |
 
 - 12% of the actions carried out have a result that is not known in advance.
 - A typical player never ends a session with more that lasts than they began with.

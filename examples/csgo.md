@@ -1,6 +1,6 @@
-# Last Round
+# Counter-Strike: Global Offensive
 
-Five against five, one life a round, first team to eight. Winning a round pays more than losing it, and money buys the gear that wins rounds. The losing side is paid just enough to come back.
+A reading of the loops in a competitive match of Counter-Strike: Global Offensive. Five against five, one life a round. Winning a round pays more than losing it, and money buys the gear that wins rounds. The losing side is paid just enough to come back. The real match is first to 16 of 30 rounds, halved here. The numbers are a sketch for the simulator and are not the game's own.
 
 **For:** Adults who play competitive team games with friends  
 **Players:** 10  
@@ -15,7 +15,7 @@ Five against five, one life a round, first team to eight. Winning a round pays m
 ```mermaid
 flowchart LR
   r_round(["Rounds left"])
-  r_money(["Team money"])
+  r_money(["Money"])
   r_rifle(["Rifles bought"])
   r_live(["Round in play"])
   r_won(["Rounds won"])
@@ -48,28 +48,28 @@ flowchart LR
 
 ### Buy
 
-Spend the team's money on rifles, armour and smoke before the round starts.
+Spend money on rifles, armour and grenades during the buy time.
 
-- **Costs:** 5 Team money
+- **Costs:** 5 Money
 - **Gives:** 1 Rifles bought
-- **Choice:** Buy now and be broke if you lose, or save together and buy properly next round.
-- **Feedback:** Everyone can see what everyone else bought, and somebody says the plan out loud.
+- **Choice:** Force a buy now and be broke if you lose, or save together and buy properly next round.
+- **Feedback:** Everyone can see what their teammates can afford, and somebody calls the plan.
 
 ### Start the round
 
 The buy time ends and the round is live. Every team is paid at least the loser's bonus for it.
 
 - **Costs:** 1 Rounds left
-- **Gives:** 1 Round in play, 3 Team money
-- **Choice:** Go together on one site, or split and trust two players to hold alone.
-- **Feedback:** A countdown, then footsteps, and the map call from whoever sees something first.
+- **Gives:** 1 Round in play, 3 Money
+- **Choice:** Go together on one bomb site, or split and trust two players to hold alone.
+- **Feedback:** The freeze time ends, then footsteps, and a call from whoever sees something first.
 
 ### Win it with rifles
 
 With full gear the round is yours more often than not, and a win pays extra.
 
 - **Costs:** 1 Round in play, 1 Rifles bought
-- **Gives:** 1 Rounds won (55% of the time), 2 to 4 Team money (55% of the time)
+- **Gives:** 1 Rounds won (55% of the time), 2 to 4 Money (55% of the time)
 - **Feedback:** The kill feed, the count of players left on each side, and silence from the players who are out.
 
 ### Steal it on pistols
@@ -79,7 +79,7 @@ Without rifles you lose most rounds. Now and then you take one anyway.
 - **Costs:** 1 Round in play
 - **Gives:** 1 Rounds won (20% of the time)
 - **Choice:** Hide and keep what little you have, or rush for an upset that would break the other team's money.
-- **Feedback:** The loser's bonus is shown at the end of the round, a little larger after each loss in a row.
+- **Feedback:** The loss bonus arrives at the end of the round, larger after several losses in a row.
 
 ### Take the result
 
@@ -87,7 +87,7 @@ The match ends and every round you won counts towards your rating.
 
 - **Gives:** 1 to 3 Rating points for each Rounds won
 - **Choice:** Queue again while the team is warm, or stop for the night on this result.
-- **Feedback:** The scoreboard, then a bar that moves towards the next rank or away from it.
+- **Feedback:** The scoreboard, and now and then a new rank badge.
 
 ### Rank up
 
@@ -101,7 +101,7 @@ Enough rating points move you up one rank. Each rank asks for more, against bett
 
 ### Setting up
 
-1. Two teams of five. Each team starts with 4 **Team money**, which buys pistols only.
+1. Two teams of five. Each half starts with a pistol round, when nobody can afford a rifle.
 
 ### Playing
 
@@ -109,19 +109,19 @@ Enough rating points move you up one rank. Each rank asks for more, against bett
 
 ### Limits
 
-1. A team holds at most 16 **Team money**, and gear is lost when its owner goes down.
+1. **Money** has a ceiling, and gear is lost when its owner dies.
 
 ### Winning
 
-1. The first team to win 8 rounds takes the match.
+1. In this sketch the first team to win 8 rounds takes the match.
 
 ### Ending
 
-1. At **Rank** 10 the ladder has no more steps. Matches go on.
+1. The game has 18 ranks, counted here as 10. At the top the ladder has no more steps and matches go on.
 
 ### Looking after the player
 
-1. A team may vote to concede after the eighth round. Rank moves only on results, cannot be bought, and does not decay while you are away.
+1. A team may vote to surrender. Rank moves only on results and cannot be bought. Weapon cases and skins are left out of this reading.
 
 ## The player's journey
 
@@ -133,7 +133,7 @@ A friend needs a fifth player tonight.
 
 ### Onboarding
 
-Unranked matches against players who are also new, where the first round win comes quickly.
+Casual matches before the first ranked ones.
 
 - **Early first win:** The player does something that clearly works within the first few minutes.
 
@@ -145,7 +145,7 @@ The player learns to read the other team's money as well as their own.
 
 ### Endgame
 
-A regular five reviews its own matches and coaches newer friends.
+A regular five watches its own demos and coaches newer friends.
 
 - **Mentor:** Experienced players help new ones, and both get something out of it.
 
@@ -185,7 +185,7 @@ The third column counts what is written in the actions and phases. It shows emph
 | Loop | What prompts it | First step | Sessions in which that step happens |
 | --- | --- | --- | --- |
 | One match | A friend who is already in the lobby sends an invite. | Start the round | 100% |
-| The ladder | The scoreboard at the end of a match, which shows how far the next rank is. | Take the result | 100% |
+| The ladder | The scoreboard at the end of a match, and the chance that the rank badge changes. | Take the result | 100% |
 
 - 37% of the actions carried out have a result that is not known in advance.
 - A typical player ends session 1 with more Rating points, Rank than they began with, and keeps it.

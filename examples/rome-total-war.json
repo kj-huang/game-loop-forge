@@ -1,0 +1,91 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Rome: Total War",
+  "kind": "game",
+  "pitch": "A reading of the loops in the campaign of Rome: Total War. You lead one of the Roman families. On the campaign map you tax, recruit and march, and each siege is fought out as a battle. Every settlement you take pays for the next army. The numbers are a sketch for the simulator and are not the game's own.",
+  "players": { "who": "People who like a long campaign they can leave and come back to", "min": 1, "max": 1 },
+  "session": "One evening, six turns on the map",
+  "lasts": 12,
+  "drives": { "accomplishment": 7, "ownership": 7, "unpredictability": 5 },
+  "resources": [
+    { "id": "turn", "name": "Turns tonight", "kind": "limit", "start": 6, "resets": true },
+    { "id": "silver", "name": "Denarii", "kind": "spend", "start": 10 },
+    { "id": "legion", "name": "Armies", "kind": "spend", "start": 2, "cap": 8, "notes": "Upkeep sets the limit in the real game. A cap stands in for it here." },
+    { "id": "province", "name": "Settlements", "kind": "progress", "start": 2 },
+    { "id": "glory", "name": "Standing with the Senate", "kind": "spend" },
+    { "id": "office", "name": "Senate offices held", "kind": "progress", "start": 1, "notes": "A sketch of the ladder of Senate offices. Starting at 1 lets each office cost more than the last." }
+  ],
+  "actions": [
+    {
+      "id": "tax", "name": "Collect taxes",
+      "does": "End the turn. Every settlement pays into the treasury.",
+      "costs": { "turn": 1 }, "gains": { "silver": { "amount": 2, "per": "province" } },
+      "choice": "Tax hard and risk unrest, or tax lightly and let the settlement grow.",
+      "feedback": "The treasury figure at the foot of the map changes, in green or in red.",
+      "cards": ["home-base"]
+    },
+    {
+      "id": "recruit", "name": "Recruit an army",
+      "does": "Pay denarii to train units in one of your settlements.",
+      "costs": { "silver": 14 }, "gains": { "legion": 1 },
+      "choice": "Heavy infantry that holds, or cavalry that wins fast and dies fast.",
+      "feedback": "A new army stands next to the settlement on the map.",
+      "cards": ["combine-tools"]
+    },
+    {
+      "id": "siege", "name": "Lay siege",
+      "does": "March on a neighbouring settlement and fight the battle yourself. The Senate notices.",
+      "needs": { "legion": 2 }, "costs": { "silver": 6 },
+      "gains": { "province": { "amount": 1, "chance": 0.55 }, "glory": [1, 2] },
+      "risk": { "chance": 0.3, "lose": { "legion": 1 } },
+      "choice": "Assault the walls this turn, or sit outside and starve the settlement out over several.",
+      "feedback": "The camera drops from the map onto the field, and after the battle the settlement changes colour or your army is gone.",
+      "cards": ["big-test", "hidden-map"]
+    },
+    {
+      "id": "stand-for-office", "name": "Stand for office",
+      "does": "Use your standing with the Senate to win an office for a member of the family. Each office is harder to win than the last.",
+      "costs": { "glory": { "amount": 6, "per": "office" } }, "gains": { "office": 1 },
+      "choice": "Keep doing what the Senate asks to stay in favour, or take the settlement it did not ask for.",
+      "feedback": "The family tree shows the new title next to the family member's name.",
+      "cards": ["collection-set"]
+    }
+  ],
+  "loops": [
+    { "id": "one-turn", "name": "One turn", "scale": "moment", "steps": ["tax", "recruit?", "siege?"], "repeat": 6 },
+    { "id": "one-evening", "name": "One evening", "scale": "session", "steps": ["one-turn"],
+      "prompt": "The save opens on the map exactly as it was left, with the settlement you meant to take next." },
+    { "id": "the-family", "name": "The family's rise", "scale": "long", "steps": ["stand-for-office"],
+      "prompt": "A message from the Senate with a new mission." }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "You start with 2 {province}, 2 {legion}, 10 {silver} and 1 {office}. The rest of the map is covered until an army or a spy has seen it." },
+    { "id": "order", "type": "turn", "text": "In a turn you may {recruit} and {siege}, and the turn ends when you {tax}. A {siege} needs 2 {legion} in the same army." },
+    { "id": "upkeep", "type": "limit", "text": "In this sketch the treasury keeps 8 {legion} and no more." },
+    { "id": "republic", "type": "win", "text": "The real campaign asks for 50 settlements and Rome itself. This sketch is won with 20 {province} and 4 {office}.", "when": { "province": 20, "office": 4 } },
+    { "id": "save", "type": "care", "text": "The campaign is turn-based and can be saved at any point on the map. Nothing moves while it is closed." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The first screen is the map with most of it dark.", "cards": ["teaser"] },
+    "onboarding": { "goal": "An adviser walks the player through a first battle that is hard to lose.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The player plans three settlements ahead, because each one pays for the next.", "cards": ["visible-progress"] },
+    "endgame": { "goal": "With the campaign won, the player tries one of the factions it unlocked.", "cards": ["mastery-marks"] }
+  },
+  "tests": [
+    {
+      "id": "steady-consul", "name": "Someone who plays every evening",
+      "expect": [
+        { "of": "republic", "share": [0.9, 1], "first": [5, 9] },
+        { "of": "siege", "first": [1, 1] }
+      ]
+    },
+    {
+      "id": "flat-taxes", "name": "What if new settlements paid nothing, and the treasury got 4 a turn whatever its size?",
+      "change": { "tax.gains.silver": 4 },
+      "expect": [
+        { "of": "republic", "share": [0, 0.6] }
+      ]
+    }
+  ]
+}

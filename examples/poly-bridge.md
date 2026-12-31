@@ -1,33 +1,33 @@
-# Paper Span
+# Poly Bridge
 
-A river, a truck and a small budget. You draw a bridge, press play and watch what breaks. Each collapse shows you where the load went, and the next bridge is better for it.
+A reading of the loops in Poly Bridge. A gap, a vehicle and a small budget. You draw a bridge, start the simulation and watch what breaks. Each collapse shows you where the load went, and the next bridge is better for it. The numbers are a sketch for the simulator and are not the game's own.
 
 **For:** People who like to tinker alone and then show somebody  
 **Players:** 1  
-**Session:** Twenty minutes, one or two rivers
+**Session:** Twenty minutes, one or two levels
 
 ## Loops
 
-- **Build and break** (moment to moment): Draw → Press play → Get the truck across (if possible) → again
+- **Build and break** (moment to moment): Draw → Run the simulation → Solve the level (if possible) → again
 - **One sitting** (one session): Build and break ×6 → again
-- **The atlas** (long term): Go back for the medal → again
+- **The leaderboards** (long term): Rebuild it cheaper → again
 
 ```mermaid
 flowchart LR
   r_try(["Tries this sitting"])
   r_insight(["What you have worked out"])
-  r_river(["Rivers crossed"])
+  r_river(["Levels solved"])
   r_spare(["Budget left over"])
-  r_medal(["Under-budget medals"])
+  r_medal(["Cheaper rebuilds"])
   a_draw["Draw"]
   r_try --> a_draw
-  a_test["Press play"]
+  a_test["Run the simulation"]
   a_test --> r_insight
-  a_cross["Get the truck across"]
+  a_cross["Solve the level"]
   r_insight --> a_cross
   a_cross --> r_river
   a_cross --> r_spare
-  a_shave["Go back for the medal"]
+  a_shave["Rebuild it cheaper"]
   r_spare --> a_shave
   r_river -. needed .-> a_shave
   a_shave --> r_medal
@@ -40,44 +40,44 @@ flowchart LR
 Lay beams and cables between the fixed points. Every piece has a price.
 
 - **Costs:** 1 Tries this sitting
-- **Choice:** Wood is cheap and bends, steel is strong and eats the budget, cable only pulls.
+- **Choice:** Wood is cheap and weak, steel is strong and eats the budget, cable and rope only pull.
 - **Feedback:** The price ticks up beam by beam, and the bar turns red when you pass the budget.
 
-### Press play
+### Run the simulation
 
-Let the truck drive. The bridge holds or it does not, and either way you learn something.
+Let the vehicles drive. The bridge holds or it does not, and either way you learn something.
 
 - **Gives:** 1 to 2 What you have worked out
-- **Feedback:** Every beam shades from green to red as the load moves across, and the one that snaps is shown again slowly.
+- **Feedback:** Every piece shades towards red as the load moves across, and you see which one snaps first.
 
-### Get the truck across
+### Solve the level
 
 Use what the failures showed you to build the bridge that holds.
 
 - **Costs:** 3 What you have worked out
-- **Gives:** 1 Rivers crossed, 0 to 2 Budget left over
+- **Gives:** 1 Levels solved, 0 to 2 Budget left over
 - **Choice:** Hand in the bridge that works, or take it apart again to shave the price.
-- **Feedback:** The truck reaches the far bank, a flag goes up and the final price is stamped on the bridge.
+- **Feedback:** The vehicle reaches the flag on the far side and the final cost is shown against the budget.
 
-### Go back for the medal
+### Rebuild it cheaper
 
-Return to a river you have crossed and cross it again for much less.
+Return to a level you have solved and solve it again for much less.
 
-- **Needs:** 2 Rivers crossed
+- **Needs:** 2 Levels solved
 - **Costs:** 4 Budget left over
-- **Gives:** 1 Under-budget medals
-- **Choice:** Polish an old bridge, or move on to the next river while the idea is fresh.
-- **Feedback:** Your new price appears next to your old one, and next to what the cheapest known bridge cost.
+- **Gives:** 1 Cheaper rebuilds
+- **Choice:** Polish an old bridge, or move on to the next level while the idea is fresh.
+- **Feedback:** Your new cost moves you up the leaderboard for that level.
 
 ## Rules
 
 ### Setting up
 
-1. Each river gives fixed anchor points, a vehicle and a budget. The first river can be crossed with five straight beams.
+1. Each level gives fixed anchor points, its vehicles and a budget. The first can be solved with a few straight pieces of road.
 
 ### Playing
 
-1. You **Draw**, then **Press play**. You may **Draw** and **Press play** as often as you like, and nothing is lost when a bridge falls.
+1. You **Draw**, then **Run the simulation**. You may **Draw** and **Run the simulation** as often as you like, and nothing is lost when a bridge falls.
 
 ### Limits
 
@@ -85,11 +85,11 @@ Return to a river you have crossed and cross it again for much less.
 
 ### Winning
 
-1. The atlas is complete at 30 **Rivers crossed**. The 30 **Under-budget medals** are for those who want them.
+1. The campaign is counted here as 30 **Levels solved**. The **Cheaper rebuilds** are for those who want them.
 
 ### Looking after the player
 
-1. There are no lives, timers or penalties. Every bridge you ever handed in is kept, and the game never asks you to come back.
+1. There are no lives or penalties, and a failed bridge costs nothing.
 
 ## The player's journey
 
@@ -107,13 +107,13 @@ The first bridge holds on the first or second try.
 
 ### Scaffolding
 
-Each new river brings one new material or one new kind of vehicle.
+New worlds bring new materials and vehicles, such as hydraulics and boats that need the bridge to open.
 
 - **New verb:** Progress unlocks a new thing to do, where most games hand out a bigger number.
 
 ### Endgame
 
-Players build rivers for each other.
+Players build levels for each other in the sandbox and share them.
 
 - **Player-made content:** Veterans make levels, cards or challenges for other people.
 
@@ -139,9 +139,9 @@ The third column counts what is written in the actions and phases. It shows emph
 | Action | First done in session | Times per session |
 | --- | --- | --- |
 | Draw | 1 | 5.8 |
-| Press play | 1 | 5.8 |
-| Get the truck across | 1 | 2.9 |
-| Go back for the medal | 2 | 0.6 |
+| Run the simulation | 1 | 5.8 |
+| Solve the level | 1 | 2.9 |
+| Rebuild it cheaper | 2 | 0.6 |
 
 - `atlas-done` (win) comes true in 100% of plays, typically in session 10.
 
@@ -150,10 +150,10 @@ The third column counts what is written in the actions and phases. It shows emph
 | Loop | What prompts it | First step | Sessions in which that step happens |
 | --- | --- | --- | --- |
 | One sitting | An idea for the bridge that fell down yesterday, usually arriving while doing something else. | Draw | 100% |
-| The atlas | A friend's price for the same river, shown on the level map. | Go back for the medal | 62% |
+| The leaderboards | A friend's cost for the same level on its leaderboard. | Rebuild it cheaper | 62% |
 
 - 57% of the actions carried out have a result that is not known in advance.
-- A typical player ends session 1 with more What you have worked out, Rivers crossed, Budget left over, Under-budget medals than they began with, and keeps it.
+- A typical player ends session 1 with more What you have worked out, Levels solved, Budget left over, Cheaper rebuilds than they began with, and keeps it.
 
 A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
 
@@ -163,18 +163,18 @@ A prompt, a step the player is able to take, an uncertain result and something k
 
 - The rule "atlas-done" comes up in 100% of plays, wanted 90% to 100%
 - The rule "atlas-done" first comes up in session 10, wanted 8 to 12
-- "Go back for the medal" first comes up in session 2, wanted 1 to 5
+- "Rebuild it cheaper" first comes up in session 2, wanted 1 to 5
 - 0% of plays run out of things to do, wanted none
 
 ### Someone with time for two builds a sitting: holds
 
 - The rule "atlas-done" comes up in 0% of plays, wanted 0%
-- "Rivers crossed" at the end: 20, wanted 15 to 25
+- "Levels solved" at the end: 20, wanted 15 to 25
 - 0% of plays run out of things to do, wanted none
 
 ## Decided on purpose
 
-- **A loop does not feed itself** (`open-loop`, the-atlas). A medal makes the next medal no cheaper. What changes is how well the player builds, and a file of amounts cannot hold that.
+- **A loop does not feed itself** (`open-loop`, the-atlas). A cheaper rebuild makes the next one no cheaper. What changes is how well the player builds, and a file of amounts cannot hold that.
 
 ---
 

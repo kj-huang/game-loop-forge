@@ -105,7 +105,7 @@ node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
 - [格式的每個欄位](docs/format.md)（英文）
 - [機制卡](docs/cards.md)：常見的遊戲機制，每張都附一條可以直接修改的規則（英文）
 - 完整範例（英文）：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[閱讀 App](examples/slow-reader.md)、[全國性計畫](examples/ready-together.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
-- [另外九個範例](examples/README.md)（英文），各自借用一種常見遊戲類型的循環結構：即時戰略、戰略地圖、開放城市、合作廚房、造橋、籃球生涯、棒球球團、回合制團隊射擊，以及一騎當千的戰場
+- [九款真實遊戲的循環解析](examples/README.md#readings-of-real-games)（英文），從《世紀帝國 II》到《真・三國無雙》：說明每款遊戲的循環如何互相帶動，其中的數字只是示意，並非遊戲本身的數值
 
 ## 為整個國家設計
 

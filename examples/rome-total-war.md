@@ -1,6 +1,6 @@
-# Eagle Roads
+# Rome: Total War
 
-You head a family in an old republic. On the map you tax, recruit and march, and each siege is fought out on the field. Every province you take pays for the next army.
+A reading of the loops in the campaign of Rome: Total War. You lead one of the Roman families. On the campaign map you tax, recruit and march, and each siege is fought out as a battle. Every settlement you take pays for the next army. The numbers are a sketch for the simulator and are not the game's own.
 
 **For:** People who like a long campaign they can leave and come back to  
 **Players:** 1  
@@ -8,23 +8,23 @@ You head a family in an old republic. On the map you tax, recruit and march, and
 
 ## Loops
 
-- **One turn** (moment to moment): Collect taxes → Recruit a legion (if possible) → Lay siege (if possible) → again
+- **One turn** (moment to moment): Collect taxes → Recruit an army (if possible) → Lay siege (if possible) → again
 - **One evening** (one session): One turn ×6 → again
 - **The family's rise** (long term): Stand for office → again
 
 ```mermaid
 flowchart LR
   r_turn(["Turns tonight"])
-  r_silver(["Silver"])
-  r_legion(["Legions"])
-  r_province(["Provinces"])
-  r_glory(["Glory"])
-  r_office(["Offices held"])
+  r_silver(["Denarii"])
+  r_legion(["Armies"])
+  r_province(["Settlements"])
+  r_glory(["Standing with the Senate"])
+  r_office(["Senate offices held"])
   a_tax["Collect taxes"]
   r_turn --> a_tax
   a_tax --> r_silver
   r_province -. boosts .-> a_tax
-  a_recruit["Recruit a legion"]
+  a_recruit["Recruit an army"]
   r_silver --> a_recruit
   a_recruit --> r_legion
   a_siege["Lay siege"]
@@ -42,63 +42,63 @@ flowchart LR
 
 ### Collect taxes
 
-End the turn. Every province pays into the treasury.
+End the turn. Every settlement pays into the treasury.
 
 - **Costs:** 1 Turns tonight
-- **Gives:** 2 Silver for each Provinces
-- **Choice:** Tax hard and risk unrest, or tax lightly and let the towns grow.
-- **Feedback:** Coins run along the roads on the map into your capital.
+- **Gives:** 2 Denarii for each Settlements
+- **Choice:** Tax hard and risk unrest, or tax lightly and let the settlement grow.
+- **Feedback:** The treasury figure at the foot of the map changes, in green or in red.
 
-### Recruit a legion
+### Recruit an army
 
-Pay silver for a new legion in one of your towns.
+Pay denarii to train units in one of your settlements.
 
-- **Costs:** 14 Silver
-- **Gives:** 1 Legions
+- **Costs:** 14 Denarii
+- **Gives:** 1 Armies
 - **Choice:** Heavy infantry that holds, or cavalry that wins fast and dies fast.
-- **Feedback:** A new banner stands next to the town.
+- **Feedback:** A new army stands next to the settlement on the map.
 
 ### Lay siege
 
-March on a neighbouring town and fight the battle yourself.
+March on a neighbouring settlement and fight the battle yourself. The Senate notices.
 
-- **Needs:** 2 Legions
-- **Costs:** 6 Silver
-- **Gives:** 1 Provinces (55% of the time), 1 to 2 Glory
-- **Risk:** 30% chance to lose 1 Legions
-- **Choice:** Storm the walls today, or starve the town out and lose a season.
-- **Feedback:** The camera drops from the map onto the field, and after the battle the town changes colour or your banner falls.
+- **Needs:** 2 Armies
+- **Costs:** 6 Denarii
+- **Gives:** 1 Settlements (55% of the time), 1 to 2 Standing with the Senate
+- **Risk:** 30% chance to lose 1 Armies
+- **Choice:** Assault the walls this turn, or sit outside and starve the settlement out over several.
+- **Feedback:** The camera drops from the map onto the field, and after the battle the settlement changes colour or your army is gone.
 
 ### Stand for office
 
-Spend your glory in the capital to win an office for a member of the family. Each office is harder to win than the last.
+Use your standing with the Senate to win an office for a member of the family. Each office is harder to win than the last.
 
-- **Costs:** 6 Glory for each Offices held
-- **Gives:** 1 Offices held
-- **Choice:** Give the office to your best general, who then has to stay in the capital, or to an heir who needs the name.
-- **Feedback:** The family tree shows the new title, and the other families comment on it.
+- **Costs:** 6 Standing with the Senate for each Senate offices held
+- **Gives:** 1 Senate offices held
+- **Choice:** Keep doing what the Senate asks to stay in favour, or take the settlement it did not ask for.
+- **Feedback:** The family tree shows the new title next to the family member's name.
 
 ## Rules
 
 ### Setting up
 
-1. You start with 2 **Provinces**, 2 **Legions**, 10 **Silver** and the 1 **Offices held** your father held. The rest of the map is covered until an army or a spy has seen it.
+1. You start with 2 **Settlements**, 2 **Armies**, 10 **Denarii** and 1 **Senate offices held**. The rest of the map is covered until an army or a spy has seen it.
 
 ### Playing
 
-1. In a turn you may **Recruit a legion** and **Lay siege**, and the turn ends when you **Collect taxes**. A **Lay siege** needs 2 **Legions** in the same army.
+1. In a turn you may **Recruit an army** and **Lay siege**, and the turn ends when you **Collect taxes**. A **Lay siege** needs 2 **Armies** in the same army.
 
 ### Limits
 
-1. The treasury feeds 8 **Legions**. A ninth cannot be recruited.
+1. In this sketch the treasury keeps 8 **Armies** and no more.
 
 ### Winning
 
-1. The campaign is won with 20 **Provinces** and 4 **Offices held**.
+1. The real campaign asks for 50 settlements and Rome itself. This sketch is won with 20 **Settlements** and 4 **Senate offices held**.
 
 ### Looking after the player
 
-1. The game saves after every turn and after every battle. Nothing moves on the map while it is closed, and the turn counter tells you when six turns have passed tonight.
+1. The campaign is turn-based and can be saved at any point on the map. Nothing moves while it is closed.
 
 ## The player's journey
 
@@ -110,19 +110,19 @@ The first screen is the map with most of it dark.
 
 ### Onboarding
 
-An adviser walks the player through one siege that is hard to lose.
+An adviser walks the player through a first battle that is hard to lose.
 
 - **Early first win:** The player does something that clearly works within the first few minutes.
 
 ### Scaffolding
 
-The player plans three towns ahead, because each one pays for the next.
+The player plans three settlements ahead, because each one pays for the next.
 
 - **Visible progress:** The player can always see how far they have come and what is next.
 
 ### Endgame
 
-With the campaign won, the player tries a weaker family.
+With the campaign won, the player tries one of the factions it unlocked.
 
 - **Mastery marks:** Optional, harder ways to do something the player can already do.
 
@@ -148,7 +148,7 @@ The third column counts what is written in the actions and phases. It shows emph
 | Action | First done in session | Times per session |
 | --- | --- | --- |
 | Collect taxes | 1 | 5.7 |
-| Recruit a legion | 1 | 2.1 |
+| Recruit an army | 1 | 2.1 |
 | Lay siege | 1 | 4.4 |
 | Stand for office | 2 | 0.4 |
 
@@ -158,11 +158,11 @@ The third column counts what is written in the actions and phases. It shows emph
 
 | Loop | What prompts it | First step | Sessions in which that step happens |
 | --- | --- | --- | --- |
-| One evening | The save opens on the map exactly as it was left, with the town you meant to take next. | Collect taxes | 100% |
-| The family's rise | A messenger from the capital says an office falls vacant this year. | Stand for office | 40% |
+| One evening | The save opens on the map exactly as it was left, with the settlement you meant to take next. | Collect taxes | 100% |
+| The family's rise | A message from the Senate with a new mission. | Stand for office | 40% |
 
 - 35% of the actions carried out have a result that is not known in advance.
-- A typical player ends session 1 with more Silver, Legions, Provinces, Glory, Offices held than they began with, and keeps it.
+- A typical player ends session 1 with more Denarii, Armies, Settlements, Standing with the Senate, Senate offices held than they began with, and keeps it.
 
 A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
 
@@ -175,7 +175,7 @@ A prompt, a step the player is able to take, an uncertain result and something k
 - "Lay siege" first comes up in session 1, wanted 1
 - 0% of plays run out of things to do, wanted none
 
-### What if new provinces paid nothing, and the treasury got 4 a turn whatever its size?: holds
+### What if new settlements paid nothing, and the treasury got 4 a turn whatever its size?: holds
 
 - The rule "republic" comes up in 36.5% of plays, wanted 0% to 60%
 - 0% of plays run out of things to do, wanted none

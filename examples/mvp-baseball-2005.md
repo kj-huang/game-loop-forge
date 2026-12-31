@@ -1,6 +1,6 @@
-# Summer Pennant
+# MVP Baseball 2005
 
-You own a small-town ball club with a thin lineup and three farm teams. Each inning is a guessing game between pitcher and batter. Each win fills the stands, and the gate money brings up the next kid from the farm.
+A reading of the loops in Owner Mode of MVP Baseball 2005. You run a club with a thin lineup and three levels of minor league teams. Each at-bat is a guessing game between pitcher and batter. Each win fills the stands, and the gate money brings up the next kid from the farm. The numbers are a sketch for the simulator and are not the game's own.
 
 **For:** Baseball fans who like the at-bat and the front office  
 **Players:** 1 to 2  
@@ -41,7 +41,7 @@ flowchart LR
 
 ### Bat through an inning
 
-Guess the pitch and swing. More real hitters in the lineup means more chances to score.
+Read the pitch out of the pitcher's hand and swing. More real hitters in the lineup means more chances to score.
 
 - **Costs:** 1 Innings
 - **Gives:** 0 to 1 Runs for each Regulars who can hit (35% of the time)
@@ -63,8 +63,8 @@ With enough runs on the board, your pitchers hold on. A win sells tickets.
 See who is ready in the minors. Some weeks nobody is.
 
 - **Gives:** 1 Prospects ready (30% of the time)
-- **Choice:** Three farm teams, and time to watch only one of them play.
-- **Feedback:** A scout's one-line note on each player, with an arrow up or down.
+- **Choice:** Three minor league teams, and time to play only one of their games yourself.
+- **Feedback:** The minor league stat lines, where one name stands out.
 
 ### Call up a prospect
 
@@ -72,8 +72,8 @@ Pay for the move and put the kid in the lineup. Good regulars cost more to impro
 
 - **Costs:** 1 Prospects ready, 2 Gate money for each Regulars who can hit
 - **Gives:** 1 Regulars who can hit
-- **Choice:** Bring him up now while he is hot, or leave him a month and risk another club's offer.
-- **Feedback:** He walks into the clubhouse, gets a number, and the crowd reads his name on the board for the first time.
+- **Choice:** Bring him up now while he is hot, or leave him to develop for another month.
+- **Feedback:** His name is in tonight's lineup, and the announcer reads it out for the first time.
 
 ## Rules
 
@@ -91,23 +91,23 @@ Pay for the move and put the kid in the lineup. Good regulars cost more to impro
 
 ### Winning
 
-1. The club wins the pennant with its 15th **Wins** of the summer.
+1. A real season is 162 games. This sketch gives the pennant for the 15th **Wins**.
 
 ### Looking after the player
 
-1. The season moves only when you play. A game can be stopped after any inning and picked up there, and nothing in the club is ever sold for real money.
+1. The season moves only when you play or simulate a game, and nothing in the club is sold for real money.
 
 ## The player's journey
 
 ### Discovery
 
-The first thing the player does is hit a ball in an empty park.
+The first thing most players try is batting practice.
 
 - **Toy first:** Before any rules, hand over something that is pleasant to poke at.
 
 ### Onboarding
 
-The opening game is against the weakest club and ends with a crowd figure.
+The first home game ends with an attendance figure and the night's takings.
 
 - **Early first win:** The player does something that clearly works within the first few minutes.
 
@@ -119,7 +119,7 @@ The player watches the farm report as closely as the scoreboard.
 
 ### Endgame
 
-After a pennant, the player takes on the club with the smallest park.
+After a pennant, the player takes on a club with less money.
 
 - **Mastery marks:** Optional, harder ways to do something the player can already do.
 
@@ -155,8 +155,8 @@ The third column counts what is written in the actions and phases. It shows emph
 
 | Loop | What prompts it | First step | Sessions in which that step happens |
 | --- | --- | --- | --- |
-| One game | The schedule on the office wall shows tonight's opponent and who is pitching for them. | Bat through an inning | 100% |
-| Build the club | The morning paper on the owner's desk, with the standings and one line about a kid on the farm. | Read the farm report | 95% |
+| One game | The schedule shows tonight's opponent and who is pitching for them. | Bat through an inning | 100% |
+| Build the club | The standings, and a message about a player in the minors. | Read the farm report | 95% |
 
 - 98% of the actions carried out have a result that is not known in advance.
 - A typical player ends session 1 with more Gate money, Prospects ready, Regulars who can hit, Wins than they began with, and keeps it.

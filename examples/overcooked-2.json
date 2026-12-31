@@ -1,10 +1,10 @@
 {
   "$schema": "../src/design.schema.json",
   "format": 1,
-  "title": "Full Plates",
+  "title": "Overcooked! 2",
   "kind": "game",
-  "pitch": "Two to four friends run a kitchen that keeps moving under them. Orders come in faster than one person can cook them, so the only way through is to split the work and shout.",
-  "players": { "who": "Friends and families on one sofa", "min": 2, "max": 4 },
+  "pitch": "A reading of the loops in Overcooked! 2. Up to four friends run a kitchen that keeps moving under them. Orders come in faster than one person can cook them, so the only way through is to split the work and shout. The numbers are a sketch for the simulator and are not the game's own.",
+  "players": { "who": "Friends and families on one sofa", "min": 1, "max": 4 },
   "session": "A handful of four-minute levels",
   "lasts": 12,
   "drives": { "social": 9, "scarcity": 6, "accomplishment": 6 },
@@ -14,12 +14,12 @@
     { "id": "plate", "name": "Plates ready", "kind": "spend", "cap": 3, "resets": true },
     { "id": "tip", "name": "Tips", "kind": "spend", "resets": true },
     { "id": "star", "name": "Stars", "kind": "progress" },
-    { "id": "kitchen", "name": "Kitchens opened", "kind": "progress", "start": 1 }
+    { "id": "kitchen", "name": "Levels opened", "kind": "progress", "start": 1 }
   ],
   "actions": [
     {
       "id": "chop", "name": "Chop",
-      "does": "One player chops while another fetches.",
+      "does": "One player chops while another fetches, or throws the ingredient across the gap.",
       "costs": { "second": 1 }, "gains": { "prepped": 2 },
       "choice": "Chop for the order at the front, or for the three that share an ingredient.",
       "feedback": "The knife sound speeds up and the pile on the board grows.",
@@ -51,11 +51,11 @@
       "cards": ["mastery-marks"]
     },
     {
-      "id": "open-kitchen", "name": "Open the next kitchen",
-      "does": "Spend stars on the map to reach a kitchen with a new trick.",
+      "id": "open-kitchen", "name": "Open the next level",
+      "does": "Enough stars open the next level on the world map, with a new recipe or a new kind of kitchen. The real game counts your total stars. This sketch spends them.",
       "costs": { "star": { "amount": 1, "per": "kitchen" } }, "gains": { "kitchen": 1 },
-      "choice": "Two roads leave each kitchen: one to a harder level, one to a stranger one.",
-      "feedback": "The van drives along the road on the map and the new kitchen unfolds.",
+      "choice": "Go on to the next level, or go back for the third star on an old one.",
+      "feedback": "The bus drives along the road on the map and the new level unfolds.",
       "cards": ["new-verb", "locked-door"]
     }
   ],
@@ -64,19 +64,19 @@
     { "id": "one-level", "name": "One level", "scale": "session", "steps": ["one-order", "count-up?"],
       "prompt": "People are already on the sofa and somebody hands round the controllers." },
     { "id": "the-map", "name": "The map", "scale": "long", "steps": ["open-kitchen"],
-      "prompt": "After the stars are counted, the map shows how many the next road needs." }
+      "prompt": "After the stars are counted, the map shows how many the next level needs." }
   ],
   "rules": [
-    { "id": "setup", "type": "setup", "text": "Everyone starts in the same small kitchen with one board, one pan and no orders yet." },
+    { "id": "setup", "type": "setup", "text": "Everyone starts in the same kitchen, and the first order ticket appears at once." },
     { "id": "order", "type": "turn", "text": "All players act at once. Somebody has to {chop} before anybody can {cook}, and a plate has to exist before anybody can {serve}." },
     { "id": "space", "type": "limit", "text": "The counter holds 4 {prepped} and the pass holds 3 {plate}. Anything more falls on the floor." },
     { "id": "bell", "type": "limit", "text": "When the {second} run out the bell rings and nothing more can be cooked. Then you {count-up}." },
-    { "id": "all-open", "type": "win", "text": "The story is finished when 6 {kitchen} are open.", "when": { "kitchen": 6 } },
-    { "id": "no-blame", "type": "care", "text": "The score belongs to the team and is never split by player. A level can be left or restarted at any time and nothing earned is lost." }
+    { "id": "all-open", "type": "win", "text": "The story is counted here as 6 {kitchen}.", "when": { "kitchen": 6 } },
+    { "id": "no-blame", "type": "care", "text": "The score belongs to the team. A level can be left or restarted at any time and nothing earned is lost." }
   ],
   "journey": {
     "discovery": { "goal": "Someone watches two friends fail a level, laughing, and asks for a controller.", "cards": ["bring-a-friend"] },
-    "onboarding": { "goal": "The first level cannot be failed and has only one recipe.", "cards": ["first-win"] },
+    "onboarding": { "goal": "The first levels have one simple recipe and a kitchen that stays still.", "cards": ["first-win"] },
     "scaffolding": { "goal": "The group gives out jobs before the level starts without being told to.", "cards": ["team-goal"] },
     "endgame": { "goal": "The group goes back for three stars on every level.", "cards": ["mastery-marks"] }
   },

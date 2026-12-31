@@ -1,16 +1,16 @@
-# Full Plates
+# Overcooked! 2
 
-Two to four friends run a kitchen that keeps moving under them. Orders come in faster than one person can cook them, so the only way through is to split the work and shout.
+A reading of the loops in Overcooked! 2. Up to four friends run a kitchen that keeps moving under them. Orders come in faster than one person can cook them, so the only way through is to split the work and shout. The numbers are a sketch for the simulator and are not the game's own.
 
 **For:** Friends and families on one sofa  
-**Players:** 2 to 4  
+**Players:** 1 to 4  
 **Session:** A handful of four-minute levels
 
 ## Loops
 
 - **One order** (moment to moment): Chop → Cook and plate → Serve (if possible) → again
 - **One level** (one session): One order ×8 → Count the tips (if possible) → again
-- **The map** (long term): Open the next kitchen → again
+- **The map** (long term): Open the next level → again
 
 ```mermaid
 flowchart LR
@@ -19,7 +19,7 @@ flowchart LR
   r_plate(["Plates ready"])
   r_tip(["Tips"])
   r_star(["Stars"])
-  r_kitchen(["Kitchens opened"])
+  r_kitchen(["Levels opened"])
   a_chop["Chop"]
   r_second --> a_chop
   a_chop --> r_prepped
@@ -34,7 +34,7 @@ flowchart LR
   a_count-up["Count the tips"]
   r_tip --> a_count-up
   a_count-up --> r_star
-  a_open-kitchen["Open the next kitchen"]
+  a_open-kitchen["Open the next level"]
   r_star --> a_open-kitchen
   a_open-kitchen --> r_kitchen
 ```
@@ -43,7 +43,7 @@ flowchart LR
 
 ### Chop
 
-One player chops while another fetches.
+One player chops while another fetches, or throws the ingredient across the gap.
 
 - **Costs:** 1 Time on the clock
 - **Gives:** 2 Chopped ingredients
@@ -78,20 +78,20 @@ At the end of a level the tips turn into one, two or three stars.
 - **Choice:** Move on with one star, or play the level again for three.
 - **Feedback:** The stars stamp onto the screen one at a time while everyone watches.
 
-### Open the next kitchen
+### Open the next level
 
-Spend stars on the map to reach a kitchen with a new trick.
+Enough stars open the next level on the world map, with a new recipe or a new kind of kitchen. The real game counts your total stars. This sketch spends them.
 
-- **Costs:** 1 Stars for each Kitchens opened
-- **Gives:** 1 Kitchens opened
-- **Choice:** Two roads leave each kitchen: one to a harder level, one to a stranger one.
-- **Feedback:** The van drives along the road on the map and the new kitchen unfolds.
+- **Costs:** 1 Stars for each Levels opened
+- **Gives:** 1 Levels opened
+- **Choice:** Go on to the next level, or go back for the third star on an old one.
+- **Feedback:** The bus drives along the road on the map and the new level unfolds.
 
 ## Rules
 
 ### Setting up
 
-1. Everyone starts in the same small kitchen with one board, one pan and no orders yet.
+1. Everyone starts in the same kitchen, and the first order ticket appears at once.
 
 ### Playing
 
@@ -104,11 +104,11 @@ Spend stars on the map to reach a kitchen with a new trick.
 
 ### Winning
 
-1. The story is finished when 6 **Kitchens opened** are open.
+1. The story is counted here as 6 **Levels opened**.
 
 ### Looking after the player
 
-1. The score belongs to the team and is never split by player. A level can be left or restarted at any time and nothing earned is lost.
+1. The score belongs to the team. A level can be left or restarted at any time and nothing earned is lost.
 
 ## The player's journey
 
@@ -120,7 +120,7 @@ Someone watches two friends fail a level, laughing, and asks for a controller.
 
 ### Onboarding
 
-The first level cannot be failed and has only one recipe.
+The first levels have one simple recipe and a kitchen that stays still.
 
 - **Early first win:** The player does something that clearly works within the first few minutes.
 
@@ -144,7 +144,7 @@ The group goes back for three stars on every level.
 | Development & Accomplishment | 6 | 10 | `██████████` |
 | Empowerment of Creativity & Feedback | – | 10 | `██████████` |
 | Ownership & Possession | – | 0 | `░░░░░░░░░░` |
-| Social Influence & Relatedness | 9 | 9 | `█████████░` |
+| Social Influence & Relatedness | 9 | 7 | `███████░░░` |
 | Scarcity & Impatience | 6 | 10 | `██████████` |
 | Unpredictability & Curiosity | – | 8 | `████████░░` |
 | Loss & Avoidance | – | 2 | `██░░░░░░░░` |
@@ -161,7 +161,7 @@ The third column counts what is written in the actions and phases. It shows emph
 | Cook and plate | 1 | 8 |
 | Serve | 1 | 6.8 |
 | Count the tips | 1 | 1 |
-| Open the next kitchen | 1 | 0.6 |
+| Open the next level | 1 | 0.6 |
 
 - `all-open` (win) comes true in 100% of plays, typically in session 8.
 
@@ -170,10 +170,10 @@ The third column counts what is written in the actions and phases. It shows emph
 | Loop | What prompts it | First step | Sessions in which that step happens |
 | --- | --- | --- | --- |
 | One level | People are already on the sofa and somebody hands round the controllers. | Chop | 100% |
-| The map | After the stars are counted, the map shows how many the next road needs. | Open the next kitchen | 63% |
+| The map | After the stars are counted, the map shows how many the next level needs. | Open the next level | 63% |
 
 - 32% of the actions carried out have a result that is not known in advance.
-- A typical player ends session 1 with more Stars, Kitchens opened than they began with, and keeps it.
+- A typical player ends session 1 with more Stars, Levels opened than they began with, and keeps it.
 
 A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
 
