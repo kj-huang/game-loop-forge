@@ -58,7 +58,7 @@
     "ruleType": "turn",
     "rule": "A player who has finished the main goal may publish one challenge. They must have beaten it themselves." },
 
-  { "id": "starter-gift", "name": "Starter gift", "drive": "ownership", "also": [], "phases": ["discovery"],
+  { "id": "a-place-of-your-own", "name": "A place of your own", "drive": "ownership", "also": [], "phases": ["discovery"], "what": "Before the first play, the player is shown one small place that is already theirs, so there is something to come back to.", "ruleType": "setup", "rule": "The first screen shows the player's own place, empty but named. Nothing in it can be lost, and the first play adds one thing to it." }, { "id": "starter-gift", "name": "Starter gift", "drive": "ownership", "also": [], "phases": ["discovery"],
     "what": "The player is given one real, useful thing before they are asked for anything.",
     "ruleType": "setup",
     "rule": "Every new player keeps the item they used in the introduction." },
