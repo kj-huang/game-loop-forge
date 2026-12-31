@@ -18,7 +18,19 @@ You choose a starter loop and up to three reasons people should want to play. Th
 
 The [playground](https://kj-huang.github.io/game-loop-forge/) runs in your browser. Your design stays there until you save it as a file.
 
-To use the command line or run your own copy, you need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with `git clone https://github.com/kj-huang/game-loop-forge.git`. Then open a terminal in that folder. There is nothing else to install.
+With [Node.js](https://nodejs.org) 22.13 or newer, one command asks a few questions and writes a first design. There is nothing to download first:
+
+```bash
+npx game-loop-forge new my-game.json
+```
+
+```bash
+npx game-loop-forge check my-game.json
+```
+
+The other commands on this page work the same way: where it says `node bin/forge.js`, you can type `npx game-loop-forge`. Only the ones that name a file under `examples/` need a copy of this project.
+
+To run your own copy of the playground or change the forge itself, you need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with `git clone https://github.com/kj-huang/game-loop-forge.git`. Then open a terminal in that folder. There is nothing else to install.
 
 ```bash
 npm start
