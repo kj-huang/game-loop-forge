@@ -2,6 +2,8 @@
 
 English | [繁體中文](README.zh-TW.md)
 
+[![listed on skills.pub](https://skills.pub/api/claim/badge?repo=kj-huang%2Fgame-loop-forge)](https://skills.pub/en/repo/kj-huang/game-loop-forge)
+
 Design the rules and loops of a game from the reasons people play. Then check and simulate them before you build anything.
 
 **[Try it in your browser](https://kj-huang.github.io/game-loop-forge/)**. There is nothing to install and no account.
