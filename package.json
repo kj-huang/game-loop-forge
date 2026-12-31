@@ -4,10 +4,12 @@
   "description": "Design game rules and game loops from motivation theory, then check and simulate them.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://kj-huang.github.io/game-loop-forge/",
+  "bugs": "https://github.com/kj-huang/game-loop-forge/issues",
   "repository": { "type": "git", "url": "git+https://github.com/kj-huang/game-loop-forge.git" },
   "bin": "bin/forge.js",
   "exports": "./src/index.js",
-  "files": ["bin", "data", "examples", "src", "templates", "NOTICE.md"],
+  "files": ["bin", "data", "examples", "src", "templates", "NOTICE.md", "README.zh-TW.md"],
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node scripts/serve.js",

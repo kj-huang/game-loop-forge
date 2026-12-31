@@ -18,7 +18,19 @@
 
 打開[線上版](https://kj-huang.github.io/game-loop-forge/)就能使用。在你存成檔案之前，設計只會留在你的瀏覽器裡。
 
-如果想使用命令列，或在自己的電腦上執行，需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 `git clone https://github.com/kj-huang/game-loop-forge.git`），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
+只要有 [Node.js](https://nodejs.org) 22.13 以上版本，一行指令就會問你幾個問題，並寫出第一版設計，不必先下載任何東西：
+
+```bash
+npx game-loop-forge new my-game.json
+```
+
+```bash
+npx game-loop-forge check my-game.json
+```
+
+這一頁的其他指令也可以這樣用：看到 `node bin/forge.js` 的地方，都可以改打 `npx game-loop-forge`。只有用到 `examples/` 裡檔案的指令，需要先下載這個專案。
+
+如果想在自己的電腦上執行遊樂場，或修改 forge 本身，需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 `git clone https://github.com/kj-huang/game-loop-forge.git`），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
 
 ```bash
 npm start
