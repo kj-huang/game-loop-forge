@@ -16,7 +16,7 @@
     "ruleType": "turn",
     "rule": "A player who finishes the main goal adds one permanent thing to the world: a place, a card, a rule or a name." },
 
-  { "id": "first-win", "name": "Early first win", "drive": "accomplishment", "also": [], "phases": ["discovery", "onboarding"],
+  { "id": "see-the-summit", "name": "See the summit", "drive": "accomplishment", "also": [], "phases": ["discovery"], "what": "Before the first play, the player sees the hardest thing in the game, so the climb ahead has a shape.", "ruleType": "setup", "rule": "The first screen shows the final goal at full strength. The player cannot attempt it yet, and looking costs nothing." }, { "id": "first-win", "name": "Early first win", "drive": "accomplishment", "also": [], "phases": ["discovery", "onboarding"],
     "what": "The player does something that clearly works within the first few minutes.",
     "ruleType": "setup",
     "rule": "The first goal can be reached in one sitting, using only the first two actions." },
