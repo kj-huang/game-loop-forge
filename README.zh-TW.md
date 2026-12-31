@@ -42,7 +42,7 @@ node bin/forge.js check my-game.json
 
 ## 它能找出什麼問題
 
-範例 [Lantern Keepers](examples/lantern-keepers.md)（英文）是一款提燈走進濃霧的遊戲。第一版的玩家最多只能帶 40 個餘燼，點亮最後一戶人家卻要花 44 個。每條規則單獨看都很合理，但模擬 200 次之後，工具回報：
+範例 [Lantern Keepers](examples/lantern-keepers.md)（英文）是一款提燈走進濃霧的遊戲。第一版的玩家最多只能帶 40 個餘燼，點亮第十戶人家卻要花 45 個。每條規則單獨看都很合理，但模擬 200 次之後，工具回報：
 
 ```text
 warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 sessions.
