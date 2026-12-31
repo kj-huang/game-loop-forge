@@ -1,0 +1,100 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "真・三國無雙 (Dynasty Warriors)",
+  "kind": "game",
+  "pitch": "A reading of the loops that the 真・三國無雙 (Dynasty Warriors) series shares, not of one entry in it. One officer against an army. You cut through crowds to fill the Musou gauge, spend it to turn the fight, and then face the enemy officers one by one. What they drop makes the next battle bigger. The numbers are a sketch for the simulator and are not the game's own.",
+  "players": { "who": "People who want to feel powerful for half an hour", "min": 1, "max": 2 },
+  "session": "One battle, 20 to 30 minutes",
+  "lasts": 30,
+  "drives": { "accomplishment": 8, "ownership": 6, "unpredictability": 5 },
+  "resources": [
+    { "id": "minute", "name": "Time on the field", "kind": "limit", "start": 12, "resets": true },
+    { "id": "ko", "name": "K.O. count", "kind": "spend", "resets": true },
+    { "id": "morale", "name": "Your army's morale", "kind": "spend", "start": 1, "cap": 6, "resets": true },
+    { "id": "officer", "name": "Officers beaten", "kind": "spend", "resets": true },
+    { "id": "part", "name": "Weapon parts", "kind": "spend" },
+    { "id": "weapon", "name": "Weapon level", "kind": "progress", "start": 1, "cap": 8 },
+    { "id": "field", "name": "Battles won", "kind": "progress" }
+  ],
+  "actions": [
+    {
+      "id": "sweep", "name": "Sweep through a crowd",
+      "does": "Wade into a formation. A better weapon clears more of it with each swing.",
+      "costs": { "minute": 1 }, "gains": { "ko": { "amount": [20, 40], "per": "weapon" } },
+      "choice": "Clear the gate your allies are stuck at, or run for the supply camp behind the lines.",
+      "feedback": "Soldiers fly, the K.O. counter spins and the Musou gauge fills.",
+      "cards": ["many-routes"]
+    },
+    {
+      "id": "rally", "name": "Unleash the Musou attack",
+      "does": "Empty the gauge in one move that clears the space around you. In this sketch that is also what lifts your army's morale.",
+      "costs": { "ko": 100 }, "gains": { "morale": 1 },
+      "choice": "Use it now on the crowd, or hold it for the officer who is about to arrive.",
+      "feedback": "The camera pulls in, the music changes, and allied soldiers across the map start to push forward.",
+      "cards": ["combine-tools"]
+    },
+    {
+      "id": "duel", "name": "Take on an officer",
+      "does": "Fight a named enemy. An army with high morale keeps the crowd off your back.",
+      "needs": { "morale": 2 }, "costs": { "minute": 1 },
+      "gains": { "officer": { "amount": 1, "chance": 0.7 }, "part": { "amount": [1, 2], "chance": 0.5 } },
+      "risk": { "chance": 0.25, "lose": { "morale": 1 } },
+      "choice": "Fight him where he stands among his guards, or pull him back to your own lines first.",
+      "feedback": "He announces himself by name, and when he falls the message is shown to both armies.",
+      "cards": ["big-test", "random-reward"]
+    },
+    {
+      "id": "take-field", "name": "Defeat the commander",
+      "does": "With enough officers down, the way to the enemy commander is open and the battle can be ended.",
+      "costs": { "officer": 3 }, "gains": { "field": 1, "part": [1, 3] },
+      "feedback": "The victory screen, with the K.O. count and what was picked up.",
+      "cards": ["visible-progress"]
+    },
+    {
+      "id": "forge", "name": "Improve the weapon",
+      "does": "Turn what the officers dropped into a stronger weapon. Each level takes more. The entries of the series do this in different ways.",
+      "costs": { "part": { "amount": 3, "per": "weapon" } }, "gains": { "weapon": 1 },
+      "choice": "Put the parts into reach, speed or power. Each changes how the next battle is fought.",
+      "feedback": "The attack number goes up, and a longer combo opens.",
+      "cards": ["make-it-yours", "new-verb"]
+    }
+  ],
+  "loops": [
+    { "id": "one-push", "name": "One push", "scale": "moment", "steps": ["sweep", "rally?", "duel?"], "repeat": 6 },
+    { "id": "one-battle", "name": "One battle", "scale": "session", "steps": ["one-push", "take-field?"],
+      "prompt": "The stage list, with the next battle open and the officer you levelled yesterday." },
+    { "id": "the-armoury", "name": "The armoury", "scale": "long", "steps": ["forge"],
+      "prompt": "The results screen after a battle lists the parts picked up and what they are short of."}
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "Pick an officer. The battle opens with both armies on the map and {morale} at 1." },
+    { "id": "order", "type": "turn", "text": "You {sweep} to fill the gauge and {rally} to spend it. With {morale} at 2 or more you may {duel}. After 3 {officer} you may {take-field}." },
+    { "id": "sunset", "type": "limit", "text": "A battle has a time limit, counted here as 12 {minute}." },
+    { "id": "unified", "type": "win", "text": "The land is unified, in this sketch after 20 {field}.", "when": { "field": 20 } },
+    { "id": "retreat", "type": "care", "text": "Each battle is a stage of its own, and the end of a stage is a place to stop." }
+  ],
+  "journey": {
+    "discovery": { "goal": "Within the first minute the player has knocked a hundred soldiers into the air.", "cards": ["toy-first"] },
+    "onboarding": { "goal": "The first officer falls within five minutes.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "Battles won open new officers and new stages.", "cards": ["locked-door"] },
+    "endgame": { "goal": "The same battles on a harder setting, for the rarest weapons.", "cards": ["mastery-marks"] }
+  },
+  "tests": [
+    {
+      "id": "campaigner", "name": "Someone who plays one battle a night",
+      "expect": [
+        { "of": "unified", "share": [0.9, 1], "first": [18, 28] },
+        { "of": "forge", "first": [1, 4] }
+      ]
+    },
+    {
+      "id": "same-sword", "name": "What if the weapon never got better?",
+      "change": { "weapon.cap": 1 },
+      "expect": [
+        { "of": "unified", "share": [0, 0] },
+        { "of": "field", "amount": [3, 12] }
+      ]
+    }
+  ]
+}

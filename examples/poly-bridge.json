@@ -1,0 +1,91 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Poly Bridge",
+  "kind": "game",
+  "pitch": "A reading of the loops in Poly Bridge. A gap, a vehicle and a small budget. You draw a bridge, start the simulation and watch what breaks. Each collapse shows you where the load went, and the next bridge is better for it. The numbers are a sketch for the simulator and are not the game's own.",
+  "players": { "who": "People who like to tinker alone and then show somebody", "min": 1, "max": 1 },
+  "session": "Twenty minutes, one or two levels",
+  "lasts": 20,
+  "drives": { "creativity": 9, "accomplishment": 6, "scarcity": 5 },
+  "resources": [
+    { "id": "try", "name": "Tries this sitting", "kind": "limit", "start": 6, "resets": true, "notes": "Not a rule. It stands for how many builds fit in twenty minutes." },
+    { "id": "insight", "name": "What you have worked out", "kind": "spend", "cap": 6, "notes": "The only thing the player really keeps: a feel for triangles, arches and cables. Written as an amount so the forge can follow it." },
+    { "id": "river", "name": "Levels solved", "kind": "progress" },
+    { "id": "spare", "name": "Budget left over", "kind": "spend", "notes": "Each level has its own budget. What a handed-in bridge leaves unspent is added up here." },
+    { "id": "medal", "name": "Cheaper rebuilds", "kind": "progress" }
+  ],
+  "actions": [
+    {
+      "id": "draw", "name": "Draw",
+      "does": "Lay beams and cables between the fixed points. Every piece has a price.",
+      "costs": { "try": 1 },
+      "choice": "Wood is cheap and weak, steel is strong and eats the budget, cable and rope only pull.",
+      "feedback": "The price ticks up beam by beam, and the bar turns red when you pass the budget.",
+      "cards": ["limited-moves", "combine-tools"]
+    },
+    {
+      "id": "test", "name": "Run the simulation",
+      "does": "Let the vehicles drive. The bridge holds or it does not, and either way you learn something.",
+      "gains": { "insight": [1, 2] },
+      "feedback": "Every piece shades towards red as the load moves across, and you see which one snaps first.",
+      "cards": ["toy-first"]
+    },
+    {
+      "id": "cross", "name": "Solve the level",
+      "does": "Use what the failures showed you to build the bridge that holds.",
+      "costs": { "insight": 3 }, "gains": { "river": 1, "spare": [0, 2] },
+      "choice": "Hand in the bridge that works, or take it apart again to shave the price.",
+      "feedback": "The vehicle reaches the flag on the far side and the final cost is shown against the budget.",
+      "cards": ["many-routes"]
+    },
+    {
+      "id": "shave", "name": "Rebuild it cheaper",
+      "does": "Return to a level you have solved and solve it again for much less.",
+      "needs": { "river": 2 }, "costs": { "spare": 4 }, "gains": { "medal": 1 },
+      "choice": "Polish an old bridge, or move on to the next level while the idea is fresh.",
+      "feedback": "Your new cost moves you up the leaderboard for that level.",
+      "cards": ["mastery-marks", "show-and-tell"]
+    }
+  ],
+  "loops": [
+    { "id": "build-and-break", "name": "Build and break", "scale": "moment", "steps": ["draw", "test", "cross?"], "repeat": 6 },
+    { "id": "one-sitting", "name": "One sitting", "scale": "session", "steps": ["build-and-break"],
+      "prompt": "An idea for the bridge that fell down yesterday, usually arriving while doing something else." },
+    { "id": "the-atlas", "name": "The leaderboards", "scale": "long", "steps": ["shave"],
+      "prompt": "A friend's cost for the same level on its leaderboard." }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "Each level gives fixed anchor points, its vehicles and a budget. The first can be solved with a few straight pieces of road." },
+    { "id": "order", "type": "turn", "text": "You {draw}, then {test}. You may {draw} and {test} as often as you like, and nothing is lost when a bridge falls." },
+    { "id": "over-budget", "type": "limit", "text": "A bridge that costs more than the budget may be tested and cannot be handed in. What a handed-in bridge leaves unspent counts as {spare}." },
+    { "id": "atlas-done", "type": "win", "text": "The campaign is counted here as 30 {river}. The {medal} are for those who want them.", "when": { "river": 30 } },
+    { "id": "no-fail", "type": "care", "text": "There are no lives or penalties, and a failed bridge costs nothing." }
+  ],
+  "journey": {
+    "discovery": { "goal": "Someone sees a short clip of a ridiculous bridge that works anyway.", "cards": ["teaser"] },
+    "onboarding": { "goal": "The first bridge holds on the first or second try.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "New worlds bring new materials and vehicles, such as hydraulics and boats that need the bridge to open.", "cards": ["new-verb"] },
+    "endgame": { "goal": "Players build levels for each other in the sandbox and share them.", "cards": ["player-made"] }
+  },
+  "accept": [
+    { "check": "open-loop", "on": "the-atlas", "because": "A cheaper rebuild makes the next one no cheaper. What changes is how well the player builds, and a file of amounts cannot hold that." }
+  ],
+  "tests": [
+    {
+      "id": "tinkerer", "name": "Someone who builds six bridges a sitting",
+      "expect": [
+        { "of": "atlas-done", "share": [0.9, 1], "first": [8, 12] },
+        { "of": "shave", "first": [1, 5] }
+      ]
+    },
+    {
+      "id": "two-tries", "name": "Someone with time for two builds a sitting",
+      "change": { "try.start": 2 },
+      "expect": [
+        { "of": "atlas-done", "share": [0, 0] },
+        { "of": "river", "amount": [15, 25] }
+      ]
+    }
+  ]
+}
