@@ -133,9 +133,47 @@ test('compare accepts a field and multiple values after the design file', () => 
   assert.match(stdout, /^sitting\.cap +20 +40$/m);
 });
 
+test('cards filters by phase and omits drives with no matching cards', () => {
+  const all = run('cards');
+  assert.equal(all.status, 0);
+  assert.match(all.stdout, /1\. Epic Meaning & Calling \(meaning\)/);
+  assert.match(all.stdout, /8\. Loss & Avoidance \(avoidance\)/);
+
+  const onboarding = run('cards', '--phase', 'onboarding');
+  assert.equal(onboarding.status, 0, onboarding.stderr);
+  const cardsData = JSON.parse(readFileSync(join(root, 'data/cards.json'), 'utf8'));
+  const drivesData = JSON.parse(readFileSync(join(root, 'data/octalysis.json'), 'utf8')).drives;
+  for (const card of cardsData) {
+    const pattern = new RegExp(`^   ${card.id}  `, 'm');
+    if (card.phases.includes('onboarding')) assert.match(onboarding.stdout, pattern, card.id);
+    else assert.doesNotMatch(onboarding.stdout, pattern, card.id);
+  }
+  for (const drive of drivesData) {
+    const hasMatch = cardsData.some((card) => card.drive === drive.id && card.phases.includes('onboarding'));
+    const heading = `${drive.number}. ${drive.name} (${drive.id})`;
+    if (hasMatch) assert.ok(onboarding.stdout.includes(heading), drive.id);
+    else assert.ok(!onboarding.stdout.includes(heading), `${drive.id} should not print an empty heading`);
+  }
+
+  const socialEndgame = run('cards', 'social', '--phase', 'endgame');
+  assert.equal(socialEndgame.status, 0, socialEndgame.stderr);
+  assert.ok(socialEndgame.stdout.includes('5. Social Influence & Relatedness (social)'));
+  assert.ok(!socialEndgame.stdout.includes('1. Epic Meaning & Calling (meaning)'));
+  for (const card of cardsData.filter((c) => c.drive === 'social')) {
+    const pattern = new RegExp(`^   ${card.id}  `, 'm');
+    if (card.phases.includes('endgame')) assert.match(socialEndgame.stdout, pattern, card.id);
+    else assert.doesNotMatch(socialEndgame.stdout, pattern, card.id);
+  }
+
+  const badPhase = run('cards', '--phase', 'nope');
+  assert.equal(badPhase.status, 2);
+  assert.match(badPhase.stderr, /There is no phase called "nope"\. Choose from: discovery, onboarding, scaffolding, endgame\./);
+  assert.doesNotMatch(badPhase.stderr, /\n\s+at /);
+});
+
 test('mistakes get a message and no stack trace', () => {
   const mistakes = [['check'], ['check', 'missing.json'], ['nope'], ['new'], ['new', join(folder, 'a.json')], ['cards', 'fun'],
-    ['explain', 'nope'], ['explain'], ['play', 'examples/night-market.json', '--sessions', '0'], ['--nope'],
+    ['cards', '--phase', 'nope'], ['explain', 'nope'], ['explain'], ['play', 'examples/night-market.json', '--sessions', '0'], ['--nope'],
     ['new', join(folder, 'b.json'), '--title', 'x', '--starter', 'nope'], ['toString'], ['mcp', 'package.json'],
     ['test'], ['test', 'missing.json'], ['compare', 'examples/gem-rush.json'], ['compare', 'examples/gem-rush.json', 'nope.cap', '1'],
     ['compare', 'examples/lantern-keepers.json', 'ember.cap', 'many']];
