@@ -58,7 +58,7 @@
     "ruleType": "turn",
     "rule": "A player who has finished the main goal may publish one challenge. They must have beaten it themselves." },
 
-  { "id": "starter-gift", "name": "Starter gift", "drive": "ownership", "also": [], "phases": ["discovery"],
+  { "id": "still-there", "name": "Still there", "drive": "ownership", "also": [], "phases": ["scaffolding"], "what": "After a long break, the player returns to find their things exactly as they left them, so coming back feels safe.", "ruleType": "setup", "rule": "Nothing the player owns decays, expires, or is taken away while they are gone. The first screen back shows their things first, before any news." }, { "id": "starter-gift", "name": "Starter gift", "drive": "ownership", "also": [], "phases": ["discovery"],
     "what": "The player is given one real, useful thing before they are asked for anything.",
     "ruleType": "setup",
     "rule": "Every new player keeps the item they used in the introduction." },
