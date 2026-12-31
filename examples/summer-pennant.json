@@ -1,0 +1,90 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Summer Pennant",
+  "kind": "game",
+  "pitch": "You own a small-town ball club with a thin lineup and three farm teams. Each inning is a guessing game between pitcher and batter. Each win fills the stands, and the gate money brings up the next kid from the farm.",
+  "players": { "who": "Baseball fans who like the at-bat and the front office", "min": 1, "max": 2 },
+  "session": "One nine-inning game, about 30 minutes",
+  "lasts": 30,
+  "drives": { "unpredictability": 7, "ownership": 7, "accomplishment": 6 },
+  "resources": [
+    { "id": "inning", "name": "Innings", "kind": "limit", "start": 9, "resets": true },
+    { "id": "run", "name": "Runs", "kind": "spend", "resets": true },
+    { "id": "gate", "name": "Gate money", "kind": "spend", "start": 2 },
+    { "id": "prospect", "name": "Prospects ready", "kind": "spend", "start": 1, "cap": 5, "notes": "The farm teams play on their own. The cap is the number of places on them." },
+    { "id": "lineup", "name": "Regulars who can hit", "kind": "progress", "start": 2, "cap": 9 },
+    { "id": "win", "name": "Wins", "kind": "progress" }
+  ],
+  "actions": [
+    {
+      "id": "bat", "name": "Bat through an inning",
+      "does": "Guess the pitch and swing. More real hitters in the lineup means more chances to score.",
+      "costs": { "inning": 1 }, "gains": { "run": { "amount": [0, 1], "per": "lineup", "chance": 0.35 } },
+      "choice": "Sit on the fastball and look foolish on the curve, or protect the plate and give up the long ball.",
+      "feedback": "The crack of the bat is different for every kind of contact, and the crowd tells you before the camera does.",
+      "cards": ["push-your-luck", "random-reward"]
+    },
+    {
+      "id": "close-out", "name": "Close out the win",
+      "does": "With enough runs on the board, your pitchers hold on. A win sells tickets.",
+      "costs": { "run": 4 }, "gains": { "win": 1, "gate": [2, 4] },
+      "risk": { "chance": 0.2, "lose": { "gate": 1 } },
+      "choice": "Leave the tired starter in, or bring on the closer you might need tomorrow.",
+      "feedback": "The last out, the handshake line, and the attendance figure for the night.",
+      "cards": ["visible-progress"]
+    },
+    {
+      "id": "farm-report", "name": "Read the farm report",
+      "does": "See who is ready in the minors. Some weeks nobody is.",
+      "gains": { "prospect": { "amount": 1, "chance": 0.3 } },
+      "choice": "Three farm teams, and time to watch only one of them play.",
+      "feedback": "A scout's one-line note on each player, with an arrow up or down.",
+      "cards": ["rare-find"]
+    },
+    {
+      "id": "call-up", "name": "Call up a prospect",
+      "does": "Pay for the move and put the kid in the lineup. Good regulars cost more to improve on.",
+      "costs": { "prospect": 1, "gate": { "amount": 2, "per": "lineup" } }, "gains": { "lineup": 1 },
+      "choice": "Bring him up now while he is hot, or leave him a month and risk another club's offer.",
+      "feedback": "He walks into the clubhouse, gets a number, and the crowd reads his name on the board for the first time.",
+      "cards": ["collection-set", "caretaker"]
+    }
+  ],
+  "loops": [
+    { "id": "one-inning", "name": "One inning", "scale": "moment", "steps": ["bat"], "repeat": 9 },
+    { "id": "one-game", "name": "One game", "scale": "session", "steps": ["one-inning", "close-out?"],
+      "prompt": "The schedule on the office wall shows tonight's opponent and who is pitching for them." },
+    { "id": "the-club", "name": "Build the club", "scale": "long", "steps": ["farm-report", "call-up?"],
+      "prompt": "The morning paper on the owner's desk, with the standings and one line about a kid on the farm." }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "You take over a club with 2 real hitters in the {lineup}, 1 {prospect} and 2 {gate} in the till." },
+    { "id": "order", "type": "turn", "text": "You {bat} for nine innings. With 4 {run} or more you {close-out}. Between games you read the {farm-report} and may {call-up}." },
+    { "id": "roster", "type": "limit", "text": "The lineup has 9 places and the farm holds 5 {prospect}." },
+    { "id": "pennant", "type": "win", "text": "The club wins the pennant with its 15th {win} of the summer.", "when": { "win": 15 } },
+    { "id": "off-day", "type": "care", "text": "The season moves only when you play. A game can be stopped after any inning and picked up there, and nothing in the club is ever sold for real money." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The first thing the player does is hit a ball in an empty park.", "cards": ["toy-first"] },
+    "onboarding": { "goal": "The opening game is against the weakest club and ends with a crowd figure.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The player watches the farm report as closely as the scoreboard.", "cards": ["home-base"] },
+    "endgame": { "goal": "After a pennant, the player takes on the club with the smallest park.", "cards": ["mastery-marks"] }
+  },
+  "tests": [
+    {
+      "id": "owner", "name": "Someone who plays every game and reads every farm report",
+      "expect": [
+        { "of": "pennant", "share": [0.9, 1], "first": [16, 26] },
+        { "of": "call-up", "first": [1, 4] }
+      ]
+    },
+    {
+      "id": "no-farm", "name": "What if nobody could ever be called up?",
+      "change": { "lineup.cap": 2 },
+      "expect": [
+        { "of": "pennant", "share": [0.2, 0.8] }
+      ]
+    }
+  ]
+}

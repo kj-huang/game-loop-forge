@@ -1,0 +1,89 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Sixth Man",
+  "kind": "game",
+  "pitch": "You are the last pick of the draft. You play only your own minutes, get graded on every possession, and turn those grades into a better player. The season decides whether the coach starts you.",
+  "players": { "who": "Basketball fans who want one player's story, not a whole team's", "min": 1, "max": 1 },
+  "session": "One game of the season, 20 to 30 minutes",
+  "lasts": 30,
+  "drives": { "accomplishment": 9, "ownership": 7, "social": 4 },
+  "resources": [
+    { "id": "touches", "name": "Touches left tonight", "kind": "limit", "start": 14, "cap": 14, "resets": true },
+    { "id": "grade", "name": "Teammate grade", "kind": "spend", "resets": true },
+    { "id": "point", "name": "Skill points", "kind": "spend" },
+    { "id": "trust", "name": "Coach's trust", "kind": "spend" },
+    { "id": "rating", "name": "Skill level", "kind": "progress", "start": 1, "cap": 10 },
+    { "id": "role", "name": "Role on the team", "kind": "progress", "start": 1, "cap": 4, "notes": "1 bench, 2 sixth man, 3 starter, 4 the player the plays are drawn for." }
+  ],
+  "actions": [
+    {
+      "id": "play-possession", "name": "Play a possession",
+      "does": "Run the play, take or pass the shot, and get back on defence. The better you are, the more often it comes off.",
+      "costs": { "touches": 1 }, "gains": { "grade": { "amount": [0, 2], "per": "rating" } },
+      "risk": { "chance": 0.2, "lose": { "grade": 2 } },
+      "choice": "Take the open shot yourself, or make the extra pass that the grade likes and the box score does not.",
+      "feedback": "The grade in the corner moves up or down at once, with two words saying why.",
+      "cards": ["visible-progress", "limited-moves"]
+    },
+    {
+      "id": "final-buzzer", "name": "Hear the final buzzer",
+      "does": "A passing grade turns into skill points and a little of the coach's trust. A bigger role pays more.",
+      "costs": { "grade": 6 }, "gains": { "point": { "amount": [1, 2], "per": "role" }, "trust": 1 },
+      "feedback": "The grade is stamped on the screen, and a reporter asks one question about the night.",
+      "cards": ["random-reward"]
+    },
+    {
+      "id": "train", "name": "Spend skill points",
+      "does": "Raise one part of your game. Every step costs more than the one before.",
+      "costs": { "point": { "amount": 1, "per": "rating" } }, "gains": { "rating": 1 },
+      "choice": "Shooting shows up in the score tonight. Defence and passing show up in the coach's trust.",
+      "feedback": "The bar for that skill grows and a new move appears on the practice court.",
+      "cards": ["make-it-yours", "new-verb"]
+    },
+    {
+      "id": "earn-role", "name": "Earn a bigger role",
+      "does": "When the coach trusts you enough, he changes the rotation. Each step up takes longer to earn.",
+      "costs": { "trust": { "amount": 3, "per": "role" } }, "gains": { "role": 1 },
+      "choice": "Ask for the starting place now, or stay with the second unit where the plays already run through you.",
+      "feedback": "The coach calls you into the office, and at the next game your name is read out with the starters.",
+      "cards": ["locked-door"]
+    }
+  ],
+  "loops": [
+    { "id": "one-night", "name": "One night", "scale": "session", "steps": ["one-quarter", "final-buzzer?", "train?"],
+      "prompt": "The calendar shows tomorrow's opponent and the player you will be guarding." },
+    { "id": "one-quarter", "name": "Trip down the floor", "scale": "moment", "steps": ["play-possession"], "repeat": 14 },
+    { "id": "the-season", "name": "The season", "scale": "long", "steps": ["earn-role"],
+      "prompt": "The coach's note after a game says what he wants to see before he changes the rotation." }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "You make your player, choose a position and are drafted last. You start on the bench with a {rating} of 1." },
+    { "id": "order", "type": "turn", "text": "You control only your own player. After the game you may {train}, and the coach decides whether you {earn-role}." },
+    { "id": "minutes", "type": "limit", "text": "The ball comes to you 14 times a night at most, whatever your {role}." },
+    { "id": "franchise", "type": "win", "text": "The story is told when you reach {role} 4 with a {rating} of 10.", "when": { "role": 4, "rating": 10 } },
+    { "id": "simulate", "type": "care", "text": "Any game can be simulated and no game has to be played on a set day. Skill points are only earned by playing and are never sold." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The player builds someone who looks and moves the way they want.", "cards": ["make-it-yours"] },
+    "onboarding": { "goal": "A showcase game before the draft where every good decision is named on screen.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The player sees the grade, the points and the minutes pull each other up.", "cards": ["visible-progress"] },
+    "endgame": { "goal": "A starter chases the records of the players who came before.", "cards": ["mastery-marks"] }
+  },
+  "tests": [
+    {
+      "id": "whole-season", "name": "Someone who plays every game",
+      "expect": [
+        { "of": "franchise", "share": [0.9, 1], "first": [14, 22] },
+        { "of": "earn-role", "first": [2, 6] }
+      ]
+    },
+    {
+      "id": "no-growth", "name": "What if skill points changed nothing about your player?",
+      "change": { "rating.cap": 1 },
+      "expect": [
+        { "of": "franchise", "share": [0, 0] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Four Ages",
+  "kind": "game",
+  "pitch": "You lead a village of three people from a campfire to a walled city in forty minutes, against a neighbour doing the same. Every villager you add makes the next one cheaper to afford, until there is no more room.",
+  "players": { "who": "People who like to out-plan a friend in real time", "min": 2, "max": 4 },
+  "session": "One match, about 40 minutes",
+  "lasts": 1,
+  "drives": { "accomplishment": 8, "creativity": 7, "scarcity": 6 },
+  "resources": [
+    { "id": "minute", "name": "Minutes", "kind": "limit", "start": 40, "resets": true, "notes": "The match clock. One round of the core loop stands for a minute." },
+    { "id": "food", "name": "Food", "kind": "spend", "start": 4, "resets": true },
+    { "id": "villager", "name": "Villagers", "kind": "progress", "start": 3, "cap": 30, "resets": true, "notes": "The cap is the housing limit. It stops the economy from doubling for ever." },
+    { "id": "age", "name": "Age", "kind": "progress", "start": 1, "cap": 4, "resets": true },
+    { "id": "soldier", "name": "Soldiers", "kind": "spend", "resets": true },
+    { "id": "ground", "name": "Ground taken", "kind": "progress", "resets": true }
+  ],
+  "actions": [
+    {
+      "id": "gather", "name": "Gather",
+      "does": "Every villager brings in one food.",
+      "costs": { "minute": 1 }, "gains": { "food": { "amount": 1, "per": "villager" } },
+      "choice": "Send people to the berries next to the hall, or to the deer further out that feed more and can be raided.",
+      "feedback": "The food counter ticks up once for each villager who walks back in.",
+      "cards": ["limited-moves"]
+    },
+    {
+      "id": "advance", "name": "Advance to the next age",
+      "does": "Pay a large sum of food. The whole town changes its look and new buildings open.",
+      "costs": { "food": { "amount": 25, "per": "age" } }, "gains": { "age": 1 },
+      "choice": "Advance now with a small village, or grow first and arrive later with more people.",
+      "feedback": "A horn sounds for every player, and your buildings rebuild themselves in the style of the new age.",
+      "cards": ["new-verb", "locked-door"]
+    },
+    {
+      "id": "train-villager", "name": "Train a villager",
+      "does": "Pay food for one more pair of hands.",
+      "costs": { "food": 5 }, "gains": { "villager": 1 },
+      "choice": "Every villager queued is food that does not go towards the next age or an army.",
+      "feedback": "A new villager walks out of the hall and waits for a job.",
+      "cards": ["visible-progress"]
+    },
+    {
+      "id": "raise-army", "name": "Raise soldiers",
+      "does": "Pay food for soldiers. Later ages give stronger ones.",
+      "needs": { "age": 2 }, "costs": { "food": 12 }, "gains": { "soldier": { "amount": 1, "per": "age" } },
+      "choice": "Spearmen, archers or riders. Each beats one of the others and loses to the third.",
+      "feedback": "The soldiers line up outside the barracks and the army count goes up.",
+      "cards": ["combine-tools"]
+    },
+    {
+      "id": "attack", "name": "Attack",
+      "does": "March on the neighbour. The battle uses up soldiers and may take ground.",
+      "costs": { "soldier": 4 }, "gains": { "ground": { "amount": 1, "chance": 0.6 } },
+      "choice": "Hit the gold miners at the edge, or go for the hall and risk the whole army.",
+      "feedback": "The minimap flashes where the fight is, and the taken ground turns your colour.",
+      "cards": ["many-routes"]
+    }
+  ],
+  "loops": [
+    { "id": "one-minute", "name": "One minute", "scale": "moment", "steps": ["gather", "advance?", "train-villager?", "raise-army?", "attack?"], "repeat": 40 },
+    { "id": "one-match", "name": "One match", "scale": "session", "steps": ["one-minute"],
+      "prompt": "A friend posts a lobby code in the group chat." }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "Each player starts with a hall, 3 {villager} and 4 {food}, out of sight of the others." },
+    { "id": "order", "type": "turn", "text": "Everyone plays at the same time. {raise-army} opens in the second age." },
+    { "id": "housing", "type": "limit", "text": "A town holds 30 {villager}." },
+    { "id": "conquest", "type": "win", "text": "The first player to take 6 {ground} wins.", "when": { "ground": 6 } },
+    { "id": "time", "type": "end", "text": "After 40 {minute} the match ends and the player with the most {ground} wins. If level, the higher {age} wins.", "when": { "minute": { "atMost": 0 } } },
+    { "id": "resign", "type": "care", "text": "A player may resign at any moment and watch the rest. Every match is saved so that both players can see afterwards where it turned." }
+  ],
+  "journey": {
+    "discovery": { "goal": "A friend shows a recording of a walled city falling.", "cards": ["teaser"] },
+    "onboarding": { "goal": "In the first five minutes the player trains a villager and sees the food come in faster.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The player learns a build order, then learns when to leave it.", "cards": ["rising-challenge"] },
+    "endgame": { "goal": "Regular opponents study each other's saved matches.", "cards": ["small-league"] }
+  },
+  "accept": [
+    { "check": "missing-scale", "because": "Each match stands alone. What carries over is the build order in the player's head and the friend they want a rematch with." }
+  ],
+  "tests": [
+    {
+      "id": "booming", "name": "A player who follows the build order",
+      "expect": [
+        { "of": "conquest", "share": [0.9, 1] },
+        { "of": "villager", "amount": [25, 30] }
+      ]
+    },
+    {
+      "id": "no-boom", "name": "What if the town never grew past its first three villagers?",
+      "change": { "villager.cap": 3 },
+      "expect": [
+        { "of": "conquest", "share": [0, 0] },
+        { "of": "time", "share": [1, 1] }
+      ]
+    },
+    {
+      "id": "no-villagers", "name": "A player who never trains a villager",
+      "player": { "avoids": ["train-villager"] },
+      "expect": [
+        { "of": "conquest", "share": [0, 0.05] }
+      ]
+    }
+  ]
+}

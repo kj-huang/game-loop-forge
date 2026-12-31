@@ -1,0 +1,91 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Eagle Roads",
+  "kind": "game",
+  "pitch": "You head a family in an old republic. On the map you tax, recruit and march, and each siege is fought out on the field. Every province you take pays for the next army.",
+  "players": { "who": "People who like a long campaign they can leave and come back to", "min": 1, "max": 1 },
+  "session": "One evening, six turns on the map",
+  "lasts": 12,
+  "drives": { "accomplishment": 7, "ownership": 7, "unpredictability": 5 },
+  "resources": [
+    { "id": "turn", "name": "Turns tonight", "kind": "limit", "start": 6, "resets": true },
+    { "id": "silver", "name": "Silver", "kind": "spend", "start": 10 },
+    { "id": "legion", "name": "Legions", "kind": "spend", "start": 2, "cap": 8, "notes": "The cap is upkeep: the treasury cannot feed more." },
+    { "id": "province", "name": "Provinces", "kind": "progress", "start": 2 },
+    { "id": "glory", "name": "Glory", "kind": "spend" },
+    { "id": "office", "name": "Offices held", "kind": "progress", "start": 1, "notes": "The first is the seat your father left you." }
+  ],
+  "actions": [
+    {
+      "id": "tax", "name": "Collect taxes",
+      "does": "End the turn. Every province pays into the treasury.",
+      "costs": { "turn": 1 }, "gains": { "silver": { "amount": 2, "per": "province" } },
+      "choice": "Tax hard and risk unrest, or tax lightly and let the towns grow.",
+      "feedback": "Coins run along the roads on the map into your capital.",
+      "cards": ["home-base"]
+    },
+    {
+      "id": "recruit", "name": "Recruit a legion",
+      "does": "Pay silver for a new legion in one of your towns.",
+      "costs": { "silver": 14 }, "gains": { "legion": 1 },
+      "choice": "Heavy infantry that holds, or cavalry that wins fast and dies fast.",
+      "feedback": "A new banner stands next to the town.",
+      "cards": ["combine-tools"]
+    },
+    {
+      "id": "siege", "name": "Lay siege",
+      "does": "March on a neighbouring town and fight the battle yourself.",
+      "needs": { "legion": 2 }, "costs": { "silver": 6 },
+      "gains": { "province": { "amount": 1, "chance": 0.55 }, "glory": [1, 2] },
+      "risk": { "chance": 0.3, "lose": { "legion": 1 } },
+      "choice": "Storm the walls today, or starve the town out and lose a season.",
+      "feedback": "The camera drops from the map onto the field, and after the battle the town changes colour or your banner falls.",
+      "cards": ["big-test", "hidden-map"]
+    },
+    {
+      "id": "stand-for-office", "name": "Stand for office",
+      "does": "Spend your glory in the capital to win an office for a member of the family. Each office is harder to win than the last.",
+      "costs": { "glory": { "amount": 6, "per": "office" } }, "gains": { "office": 1 },
+      "choice": "Give the office to your best general, who then has to stay in the capital, or to an heir who needs the name.",
+      "feedback": "The family tree shows the new title, and the other families comment on it.",
+      "cards": ["collection-set"]
+    }
+  ],
+  "loops": [
+    { "id": "one-turn", "name": "One turn", "scale": "moment", "steps": ["tax", "recruit?", "siege?"], "repeat": 6 },
+    { "id": "one-evening", "name": "One evening", "scale": "session", "steps": ["one-turn"],
+      "prompt": "The save opens on the map exactly as it was left, with the town you meant to take next." },
+    { "id": "the-family", "name": "The family's rise", "scale": "long", "steps": ["stand-for-office"],
+      "prompt": "A messenger from the capital says an office falls vacant this year." }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "You start with 2 {province}, 2 {legion}, 10 {silver} and the 1 {office} your father held. The rest of the map is covered until an army or a spy has seen it." },
+    { "id": "order", "type": "turn", "text": "In a turn you may {recruit} and {siege}, and the turn ends when you {tax}. A {siege} needs 2 {legion} in the same army." },
+    { "id": "upkeep", "type": "limit", "text": "The treasury feeds 8 {legion}. A ninth cannot be recruited." },
+    { "id": "republic", "type": "win", "text": "The campaign is won with 20 {province} and 4 {office}.", "when": { "province": 20, "office": 4 } },
+    { "id": "save", "type": "care", "text": "The game saves after every turn and after every battle. Nothing moves on the map while it is closed, and the turn counter tells you when six turns have passed tonight." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The first screen is the map with most of it dark.", "cards": ["teaser"] },
+    "onboarding": { "goal": "An adviser walks the player through one siege that is hard to lose.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The player plans three towns ahead, because each one pays for the next.", "cards": ["visible-progress"] },
+    "endgame": { "goal": "With the campaign won, the player tries a weaker family.", "cards": ["mastery-marks"] }
+  },
+  "tests": [
+    {
+      "id": "steady-consul", "name": "Someone who plays every evening",
+      "expect": [
+        { "of": "republic", "share": [0.9, 1], "first": [5, 9] },
+        { "of": "siege", "first": [1, 1] }
+      ]
+    },
+    {
+      "id": "flat-taxes", "name": "What if new provinces paid nothing, and the treasury got 4 a turn whatever its size?",
+      "change": { "tax.gains.silver": 4 },
+      "expect": [
+        { "of": "republic", "share": [0, 0.6] }
+      ]
+    }
+  ]
+}
