@@ -7,7 +7,7 @@
     "what": "The player chooses a cause, house or team early, and play keeps referring to it.",
     "ruleType": "setup",
     "rule": "Each player picks one side during their first session. The side gives a small, different starting ability." },
-  { "id": "shared-total", "name": "Shared total", "drive": "meaning", "also": ["social"], "phases": ["scaffolding"],
+  { "id": "called-by-name", "name": "Called by name", "drive": "meaning", "also": [], "phases": ["scaffolding"], "what": "The world asks this player, by name, to do the next part, so the calling stays personal.", "ruleType": "turn", "rule": "When a new chapter opens, the request names the player and the one thing only they can do. Refusing costs nothing, and the request can be taken up later." }, { "id": "shared-total", "name": "Shared total", "drive": "meaning", "also": ["social"], "phases": ["scaffolding"],
     "what": "Everyone's play adds to one number that is bigger than any one player.",
     "ruleType": "score",
     "rule": "At the end of a session, add what the player earned to one total that everyone can see. When the total is full, the world changes for all." },
