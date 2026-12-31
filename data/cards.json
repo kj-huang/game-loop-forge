@@ -79,7 +79,7 @@
     "ruleType": "care",
     "rule": "Care makes it grow. Absence pauses it; it never dies or shrinks while the player is away." },
 
-  { "id": "bring-a-friend", "name": "Better with a friend", "drive": "social", "also": [], "phases": ["discovery"],
+  { "id": "someone-already-here", "name": "Someone is already here", "drive": "social", "also": [], "phases": ["onboarding"], "what": "Before the first play, the game shows a trace of another player, so starting feels like joining rather than arriving alone.", "ruleType": "trace", "rule": "The first screen shows one trace left by another player. Looking at it costs nothing, and the player may ignore it." }, { "id": "bring-a-friend", "name": "Better with a friend", "drive": "social", "also": [], "phases": ["discovery"],
     "what": "One thing in the game is more fun with a second person, and possible without one.",
     "ruleType": "turn",
     "rule": "Two players may take a turn together. A single player can do everything that a pair can, more slowly." },
