@@ -40,7 +40,7 @@ node bin/forge.js check my-game.json
 
 ## What it catches
 
-[Lantern Keepers](examples/lantern-keepers.md) is one of the examples here. In its first version a player could carry 40 embers, and lighting the last home cost 44. Every rule read well on paper. The forge played it 200 times and answered:
+[Lantern Keepers](examples/lantern-keepers.md) is one of the examples here. In its first version a player could carry 40 embers, and lighting the tenth home cost 45. Every rule read well on paper. The forge played it 200 times and answered:
 
 ```text
 warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 sessions.
