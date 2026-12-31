@@ -8,7 +8,7 @@
 
 **[直接在瀏覽器試用](https://kj-huang.github.io/game-loop-forge/)**，不必安裝，也不必註冊（介面為英文，設計內容可以用中文填寫）。
 
-[![操作介面：設計裡的每個循環依一輪的長短分組並排，並列出每個循環消耗和產出什麼](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
+[![操作介面的簡短錄影：替遊戲命名、產生第一版設計、並排和以環狀檢視各個循環，再看模擬 200 次遊玩後的結果](docs/playground.gif)](https://kj-huang.github.io/game-loop-forge/)
 
 選一個起始循環，再選最多三個讓人想玩的理由，工具就會寫出第一版可以運作的規則，並列出哪裡自相矛盾、哪裡會卡住，以及哪些事只有你能決定。一份設計可以有任意多個循環，操作介面會顯示它們如何彼此供給。
 

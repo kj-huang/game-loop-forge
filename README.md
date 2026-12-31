@@ -8,7 +8,7 @@ Design the rules and loops of a game from the reasons people play. Then check an
 
 **[Try it in your browser](https://kj-huang.github.io/game-loop-forge/)**. There is nothing to install and no account.
 
-[![The playground: the loops of a design side by side, grouped by how long one round takes, with what each loop takes and gives](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
+[![A short recording of the playground: naming a game, forging a first design, seeing its loops side by side and as rings, then reading what 200 simulated plays found](docs/playground.gif)](https://kj-huang.github.io/game-loop-forge/)
 
 You choose a starter loop and up to three reasons people should want to play. The forge writes a first set of rules that already runs. It then lists what contradicts itself, what runs out, and what only you can decide. A design can have as many loops as the game needs, and the playground shows how they feed each other.
 
