@@ -396,6 +396,30 @@ A good session has an end. Without one, people stop when they are tired, and rem
 
 **Where this comes from:** This project's own rule.
 
+## Different people
+
+These only run when the design has a list of `people`.
+
+### Nothing sets a person apart
+
+`person-like-anyone` · question
+
+The simulation only sees numbers. Without any, this person plays exactly like someone who follows the loops, and the results look as if they said something about them.
+
+**What to do:** Write how they behave in "player", or what is different for them in "change".
+
+**Where this comes from:** This project's own rule.
+
+### A person's numbers have no source
+
+`person-evidence` · question
+
+Numbers that are marked as asked or measured get more trust than a guess. Whoever reads this next has to be able to see why.
+
+**What to do:** Write who you asked, or what was counted and when, in "because". Or set "basis" to "guess", which is fine to start with.
+
+**Where this comes from:** This project's own rule.
+
 ## Nationwide designs
 
 These only run when the design has a `nation` part.

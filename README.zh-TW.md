@@ -82,13 +82,19 @@ warning  The win rule "all-lit" came true in 0% of the simulated plays over 30 s
 node bin/forge.js test examples/lantern-keepers.json
 ```
 
+每個人的處境不同，適用的規則也可以不同。把每一種人寫進 `people`，就能並排比較誰能達成目標、誰會被落下：
+
+```bash
+node bin/forge.js people examples/lantern-keepers.json
+```
+
 調整某個數字之前，也可以先把幾種數值放在一起比較：
 
 ```bash
 node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
 ```
 
-[如何撰寫測試、放進自動化流程，以及搭配 AI 使用](docs/simulation.md)（英文）。
+[如何描述不同的人、撰寫測試、放進自動化流程，以及搭配 AI 使用](docs/simulation.md)（英文）。
 
 ## 設計檔的樣子
 

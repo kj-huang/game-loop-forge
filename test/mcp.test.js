@@ -113,11 +113,18 @@ describe('a running server', { skip: !installed && 'run npm install first' }, ()
 
   test('an AI can test a design, and has to say so when it moves the goalposts', async () => {
     const design = readJson('examples/lantern-keepers.json');
-    assert.match((await call('forge_save_design', { name: 'lantern', design })).text, /Tests:[\s\S]*3 of 3 tests hold/);
-    assert.match((await call('forge_run_tests', { name: 'lantern' })).text, /3 of 3 tests hold/);
+    assert.match((await call('forge_save_design', { name: 'lantern', design })).text, /Tests:[\s\S]*4 of 4 tests hold/);
+    assert.match((await call('forge_run_tests', { name: 'lantern' })).text, /4 of 4 tests hold/);
     const table = (await call('forge_compare_values', { name: 'lantern', field: 'ember.cap', values: [40, 80] })).text;
     assert.match(table, /ember\.cap \| 40 \| 80\nwin "all-lit" \| never \| 100%/);
     assert.ok((await call('forge_compare_values', { name: 'lantern', field: 'nope.cap', values: [1] })).failed);
+
+    const { people } = design;
+    design.people = people.map((person) => (person.id === 'busy-parent' ? { ...person, player: { stopsAfter: 40 } } : person));
+    const recast = await call('forge_save_design', { name: 'lantern', design, replace: true });
+    assert.match(recast.text, /what its tests ask for: "busy-parent" was changed\. Tell the person/);
+    design.people = people;
+    await call('forge_save_design', { name: 'lantern', design, replace: true });
 
     design.resources.find((resource) => resource.id === 'ember').cap = 40;
     const worse = await call('forge_save_design', { name: 'lantern', design, replace: true });

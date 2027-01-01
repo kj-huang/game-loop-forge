@@ -5,8 +5,8 @@ import { createInterface } from 'node:readline/promises';
 import { parseArgs, styleText } from 'node:util';
 import { installedFromNpm, writeMcpServer } from '../src/scaffold.js';
 import {
-  archetypes, cards, checkDesign, compareValues, describeComparison, describePlay, describeTests, drives, explanations,
-  findFileProblems, forge, nationcraft, phases, runTests, suggestTests, writeReport, writeTests,
+  archetypes, cards, checkDesign, compareValues, describeComparison, describePeople, describePerson, describePlay, describeTests, describeTrust, drives, explanations,
+  findFileProblems, forge, nationcraft, phases, playPeople, runTests, suggestPeople, suggestTests, writeReport, writeTests,
 } from '../src/index.js';
 
 // Run from a clone, the command is this file. Installed from npm, it is the package's name.
@@ -18,6 +18,7 @@ const HELP = `Usage: ${SELF} <command>
   check <file>     Look for problems in a design
   play <file>      Simulate the loops and show the amounts over time
   test <file>      Play as the different players in "tests" and say what holds
+  people <file>    Play as everyone in "people" and put the results side by side
   compare <file> <field> <values...>
                    Try several values for one number: compare my-game.json coin.cap 20 40 80
   report <file>    Write the design out as Markdown
@@ -32,6 +33,7 @@ Options
   check    --strict (warnings fail too), --json
   play     --sessions <n> (default: "lasts" in the file, or 30)
   test     --json
+  people   --sessions <n>
   compare  --sessions <n>
   report   --out <file>, --force
   mcp      --force (refresh the forge's files and keep yours)
@@ -116,6 +118,15 @@ function wantedSessions() {
   return sessions;
 }
 
+/** Rows of text with the columns lined up. The first row is the head. */
+function printTable(rows) {
+  const widths = rows[0].map((_, i) => Math.max(...rows.map((row) => columns(row[i]))));
+  rows.forEach((row, n) => {
+    const line = row.map((text, i) => `${text}${' '.repeat(widths[i] - columns(text))}`).join('   ').trimEnd();
+    console.log(n ? line : paint('dim', line));
+  });
+}
+
 const wantedDrives = () => options.drives?.split(',').map((id) => id.trim());
 
 async function askForBrief() {
@@ -198,6 +209,26 @@ const commands = {
     if (tests.some((test) => !test.passed)) process.exitCode = 1;
   },
 
+  people() {
+    const sessions = wantedSessions();
+    const design = readPlayable();
+    if (!design) return;
+    if (!design.people?.length) {
+      console.log('This design has no people yet. These are guesses to start from. Paste them just before the last } of the file,\nput a comma after the line above them, and rewrite them until they are the people you have in mind.\n');
+      console.log(`"people": ${writeTests(suggestPeople(design))}`);
+      return;
+    }
+    const played = playPeople(design, { sessions });
+    printTable(describePeople(design, played));
+    console.log();
+    design.people.forEach((person) => {
+      console.log(`${paint('bold', person.name)} [${person.id}]`);
+      if (person.scenario) console.log(`  ${person.scenario}`);
+      console.log(`  In the simulation: ${describePerson(design, person).join(', ') || 'follows the loops exactly'}.`);
+    });
+    console.log(`\n${describeTrust(played)}`);
+  },
+
   compare() {
     const [field, ...texts] = rest;
     if (!field || !texts.length) throw new UsageError(`Name a file, a field and some values: ${SELF} compare my-game.json coin.cap 20 40 80`);
@@ -218,11 +249,7 @@ const commands = {
       throw new UsageError(error.message);
     }
     const rows = [{ name: field, cells: texts }, ...describeComparison(design, runs)];
-    const widths = [Math.max(...rows.map((row) => columns(row.name))), ...texts.map((_, i) => Math.max(...rows.map((row) => columns(row.cells[i]))))];
-    rows.forEach((row, n) => {
-      const line = [row.name, ...row.cells].map((text, i) => `${text}${' '.repeat(widths[i] - columns(text))}`).join('   ').trimEnd();
-      console.log(n ? line : paint('dim', line));
-    });
+    printTable(rows.map((row) => [row.name, ...row.cells]));
     runs.filter((run) => run.problem).forEach((run) => console.log(`\n${field} cannot be ${JSON.stringify(run.value)}. ${run.problem}`));
     if (runs.some((run) => run.problem)) process.exitCode = 1;
   },

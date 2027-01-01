@@ -2,7 +2,7 @@
 // changes, and compares what happens with what the designer wants.
 
 import { findFileProblems } from './check.js';
-import { changeDesign, endingsOf } from './model.js';
+import { changeDesign, endingsOf, parseStep } from './model.js';
 import { simulate } from './simulate.js';
 
 /** Every test is played with each of these seeds. When they disagree, the result is a close call. */
@@ -32,9 +32,15 @@ function judge(values, [low, high]) {
   return { value, passed, close: values.some((other) => fits(other) !== passed) };
 }
 
-function runTest(design, { id, name, player, change = {}, sessions, stuck = 0, expect = [] }, seeds = SEEDS) {
-  const changed = changeDesign(design, change);
-  const plays = seeds.map((seed) => simulate(changed, { sessions, player, seed, trials: PLAYS_PER_SEED }));
+/** The design and the player as one person meets them. What a test says itself comes on top of the person. */
+function playAs(design, { as, player, change = {} }) {
+  const person = design.people?.find(({ id }) => id === as);
+  return { design: changeDesign(changeDesign(design, person?.change ?? {}), change), player: { ...person?.player, ...player } };
+}
+
+function runTest(design, { id, name, as, player, change, sessions, stuck = 0, expect = [] }, seeds = SEEDS) {
+  const who = playAs(design, { as, player, change });
+  const plays = seeds.map((seed) => simulate(who.design, { sessions, player: who.player, seed, trials: PLAYS_PER_SEED }));
   const results = expect.flatMap((wish) => MEASURES.filter((what) => wish[what]).map((what) => ({
     of: wish.of, measure: what, ...(wish.at && { at: wish.at }), wanted: wish[what],
     ...judge(plays.map((play) => measure(play, wish, what)), wish[what]),
@@ -66,23 +72,55 @@ export function compareValues(design, field, values, { sessions } = {}) {
   });
 }
 
+/**
+ * Plays the design once as it is written, and then as each of its people.
+ * @param {object} design a design without file problems
+ * @returns {{ id: string | null, name: string, basis: string | null, design: object, play: object }[]}
+ *   `design` has this person's changes in it. The first entry is nobody in particular, so its id and basis are null.
+ */
+export function playPeople(design, { sessions } = {}) {
+  const everyone = [{ id: null, name: 'The loops as written', basis: null }, ...(design.people ?? [])];
+  return everyone.map(({ id, name, basis = 'guess' }) => {
+    const who = playAs(design, { as: id });
+    return { id, name, basis, design: who.design, play: simulate(who.design, { sessions, player: who.player, trials: SEEDS.length * PLAYS_PER_SEED }) };
+  });
+}
+
+/** Half of what a typical session holds, for someone who has to leave early. */
+const halfASession = (play) => Math.max(1, Math.round(Object.values(play.actions).reduce((sum, action) => sum + action.perSession, 0) / 2));
+
+/** A few people to start from. Every number in them is a guess, and says so. */
+export function suggestPeople(design) {
+  const scarce = design.resources.find(({ kind, start }) => kind === 'limit' && start >= 2);
+  return [
+    { id: 'in-a-hurry', name: 'Someone in a hurry', scenario: 'Has a few minutes, and often has to leave halfway.', player: { stopsAfter: halfASession(simulate(design)) } },
+    ...(design.loops.some((loop) => loop.steps.some((step) => parseStep(step).optional))
+      ? [{ id: 'forgetful', name: 'Someone who forgets things', scenario: 'Plays while doing something else, and misses what is not asked of them.', player: { skips: 0.3 } }] : []),
+    ...(scarce
+      ? [{ id: 'has-less', name: `Someone with less ${scarce.name}`, scenario: `Starts with half the ${scarce.name} that others have.`, change: { [`${scarce.id}.start`]: Math.floor(scarce.start / 2) } }] : []),
+    ...(design.resources.some((resource) => resource.kind === 'money')
+      ? [{ id: 'paying', name: 'Someone who pays', scenario: 'Would rather spend money than time.', player: { pays: 20 } }] : []),
+  ].map((person) => ({ ...person, basis: 'guess' }));
+}
+
 /** Describes how a design plays now, as tests to edit. The numbers say what happens, not what should. */
 export function suggestTests(design) {
-  const usual = simulate(design);
-  const perSession = Object.values(usual.actions).reduce((sum, action) => sum + action.perSession, 0);
   const players = [
     { id: 'as-written', name: 'Someone who follows the loops exactly' },
-    { id: 'in-a-hurry', name: 'Someone who stops halfway and forgets things', player: { stopsAfter: Math.max(1, Math.round(perSession / 2)), skips: 0.3 } },
-    ...(design.resources.some((resource) => resource.kind === 'money')
-      ? [{ id: 'paying', name: 'Someone who pays', player: { pays: 20 } }] : []),
+    ...(design.people?.length ? design.people.map(({ id, name }) => ({ id, name, as: id })) : [
+      { id: 'in-a-hurry', name: 'Someone who stops halfway and forgets things', player: { stopsAfter: halfASession(simulate(design)), skips: 0.3 } },
+      ...(design.resources.some((resource) => resource.kind === 'money') ? [{ id: 'paying', name: 'Someone who pays', player: { pays: 20 } }] : []),
+    ]),
   ];
   const near = (value, room, most = Infinity) => [Math.max(0, Math.round((value - room) * 20) / 20), Math.min(most, Math.round((value + room) * 20) / 20)];
   const aims = endingsOf(design);
   // Without an ending to aim for, what piles up is the next best thing.
   const piles = aims.length ? [] : design.resources.filter((resource) => resource.kind === 'progress');
   return players.map((person) => {
-    const play = simulate(design, { player: person.player });
-    const expect = aims.map(({ id, ends }) => {
+    const who = playAs(design, person);
+    const play = simulate(who.design, { player: who.player });
+    const expect = aims.map(({ id }) => {
+      const { ends } = who.design.rules.find((rule) => rule.id === id);
       const { share = 0, halfBy, perSession: often } = play.endings[id] ?? {};
       if (ends === 'session') return { of: id, perSession: near(often ?? 0, 0.1) };
       return { of: id, share: near(share, 0.1, 1), ...(halfBy && { first: [Math.max(1, Math.floor(halfBy * 0.8)), Math.ceil(halfBy * 1.2)] }) };

@@ -61,6 +61,21 @@
     "scaffolding": { "goal": "The player starts to care who gets lit next.", "cards": ["shared-total"] },
     "endgame": { "goal": "With the village awake, the player leaves a lantern for someone else to find.", "cards": ["secret"] }
   },
+  "people": [
+    {
+      "id": "busy-parent", "name": "A parent with ten minutes",
+      "scenario": "Plays once the children are asleep and is often called away. They get a short night: three steps before they listen, and a village of six homes.",
+      "player": { "stopsAfter": 4 },
+      "change": { "steps.repeat": 3, "all-lit.when": { "home": 6 } },
+      "basis": "guess"
+    },
+    {
+      "id": "forgetful", "name": "Someone who forgets to listen one night in five",
+      "scenario": "Plays in bed, half asleep, and walks until the light is gone.",
+      "player": { "skips": 0.2 },
+      "basis": "guess"
+    }
+  ],
   "tests": [
     {
       "id": "patient-keeper", "name": "Someone who plays every night to the end",
@@ -71,8 +86,13 @@
     },
     {
       "id": "forgetful-keeper", "name": "Someone who forgets to listen one night in five",
-      "player": { "skips": 0.2 },
+      "as": "forgetful",
       "expect": [{ "of": "all-lit", "share": [0.75, 1] }]
+    },
+    {
+      "id": "short-nights", "name": "A parent who plays the short night",
+      "as": "busy-parent",
+      "expect": [{ "of": "all-lit", "share": [0.7, 1] }]
     },
     {
       "id": "small-pouch", "name": "What if the pouch only held 40 embers, as in the first version?",

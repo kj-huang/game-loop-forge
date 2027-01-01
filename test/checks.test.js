@@ -128,6 +128,8 @@ const cases = {
     find(d.resources, 'light').kind = 'spend';
     d.rules = d.rules.filter((rule) => rule.type !== 'care');
   }, null],
+  'person-like-anyone': [(d) => { d.people = [{ id: 'ana', name: 'Ana', scenario: 'Plays on the train.', player: {} }]; }, 'ana'],
+  'person-evidence': [(d) => { d.people = [{ id: 'ana', name: 'Ana', player: { skips: 0.1 }, basis: 'asked', because: ' ' }]; }, 'ana'],
   'nation-no-way-out': [(d) => { d.nation = nation(); /* its care rule is about something else */ }, null],
   'nation-goals': [(d) => { makeNationwide(d, { goals: ['social-harmony'] }); }, null],
   'nation-conditions': [(d) => { makeNationwide(d, { variables: {} }); }, null],
