@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { text as readAll } from 'node:stream/consumers';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { writeMcpServer } from '../src/scaffold.js';
+import { forgeDependency, installedFromNpm, writeMcpServer } from '../src/scaffold.js';
 import { cleanDesign, readJson } from './helpers.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -19,6 +19,17 @@ test('the folder is ready to install, and its examples hold together', () => {
   const settings = JSON.parse(readFileSync(join(folder, 'package.json')));
   assert.equal(resolve(folder, settings.dependencies['game-loop-forge'].slice('file:'.length)), resolve(root));
   for (const readme of ['README.md', 'README.zh-TW.md']) assert.doesNotMatch(readFileSync(join(folder, readme), 'utf8'), /\{\{/);
+});
+
+test('a forge installed from npm asks npm for itself, because its own folder may be a cache', () => {
+  const version = JSON.parse(readFileSync(join(root, 'package.json'))).version;
+  const cached = join(base, 'cache', 'node_modules', 'game-loop-forge');
+  mkdirSync(cached, { recursive: true });
+  writeFileSync(join(cached, 'package.json'), JSON.stringify({ version }));
+  assert.equal(installedFromNpm(cached), true);
+  assert.equal(installedFromNpm(String.raw`C:\Users\me\AppData\npm-cache\_npx\1a2b\node_modules\game-loop-forge`), true);
+  assert.equal(installedFromNpm(join(base, 'clone', 'game-loop-forge')), false);
+  assert.equal(forgeDependency(join(base, 'mine'), cached), `^${version}`);
 });
 
 test('refreshing the folder keeps what belongs to its owner', () => {

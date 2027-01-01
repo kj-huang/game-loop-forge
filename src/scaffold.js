@@ -6,6 +6,20 @@ import { basename, join, relative, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const template = join(root, 'templates', 'mcp');
 
+/** True when this copy of the forge was installed from npm, which is how `npx game-loop-forge` runs it. */
+export function installedFromNpm(folder = root) {
+  return folder.split(/[\\/]/).includes('node_modules');
+}
+
+/**
+ * What a new server's package.json asks for. A clone is used where it lies. A copy installed from npm
+ * can sit in a cache that is cleared later, so the server asks npm for the same version instead.
+ */
+export function forgeDependency(folder, from = root) {
+  if (installedFromNpm(from)) return `^${JSON.parse(readFileSync(join(from, 'package.json'), 'utf8')).version}`;
+  return `file:${relative(folder, from).replaceAll('\\', '/')}`;
+}
+
 /** Replaced when the folder is refreshed. Everything else in the folder belongs to its owner. */
 const OURS = ['server.js', 'store.js', 'forge-tools.js', 'try.js', 'README.md', 'README.zh-TW.md'];
 const THEIRS = ['my-tools.js', 'my-cards.json'];
@@ -39,7 +53,7 @@ export function writeMcpServer(target) {
       scripts: { start: 'node server.js', try: 'node try.js', refresh: 'game-loop-forge mcp . --force' },
       dependencies: {
         '@modelcontextprotocol/server': '^2.6.0',
-        'game-loop-forge': `file:${relative(folder, root).replaceAll('\\', '/')}`,
+        'game-loop-forge': forgeDependency(folder),
         zod: '^4.2.0',
       },
       devDependencies: { '@modelcontextprotocol/client': '^2.6.0' },

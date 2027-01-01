@@ -2,11 +2,13 @@
 
 [English](README.md) | 繁體中文
 
+[![listed on skills.pub](https://skills.pub/api/claim/badge?repo=kj-huang%2Fgame-loop-forge)](https://skills.pub/en/repo/kj-huang/game-loop-forge)
+
 從「玩家為什麼想玩」出發，設計遊戲的規則與循環，並在動手製作之前先檢查、先模擬。
 
 **[直接在瀏覽器試用](https://kj-huang.github.io/game-loop-forge/)**，不必安裝，也不必註冊（介面為英文，設計內容可以用中文填寫）。
 
-[![操作介面：設計裡的每個循環依一輪的長短分組並排，並列出每個循環消耗和產出什麼](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
+[![操作介面的簡短錄影：替遊戲命名、產生第一版設計、並排和以環狀檢視各個循環，再看模擬 200 次遊玩後的結果](docs/playground.gif)](https://kj-huang.github.io/game-loop-forge/)
 
 選一個起始循環，再選最多三個讓人想玩的理由，工具就會寫出第一版可以運作的規則，並列出哪裡自相矛盾、哪裡會卡住，以及哪些事只有你能決定。一份設計可以有任意多個循環，操作介面會顯示它們如何彼此供給。
 
@@ -16,7 +18,19 @@
 
 打開[線上版](https://kj-huang.github.io/game-loop-forge/)就能使用。在你存成檔案之前，設計只會留在你的瀏覽器裡。
 
-如果想使用命令列，或在自己的電腦上執行，需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 `git clone https://github.com/kj-huang/game-loop-forge.git`），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
+只要有 [Node.js](https://nodejs.org) 22.13 以上版本，一行指令就會問你幾個問題，並寫出第一版設計，不必先下載任何東西：
+
+```bash
+npx game-loop-forge new my-game.json
+```
+
+```bash
+npx game-loop-forge check my-game.json
+```
+
+這一頁的其他指令也可以這樣用：看到 `node bin/forge.js` 的地方，都可以改打 `npx game-loop-forge`。只有用到 `examples/` 裡檔案的指令，需要先下載這個專案。
+
+如果想在自己的電腦上執行遊樂場，或修改 forge 本身，需要 [Node.js](https://nodejs.org) 22.13 以上版本。先下載這個專案（在 GitHub 上按 Code → Download ZIP 再解壓縮，或用 `git clone https://github.com/kj-huang/game-loop-forge.git`），然後在那個資料夾裡開啟終端機。不必再安裝其他套件。
 
 ```bash
 npm start
@@ -103,6 +117,7 @@ node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
 - [格式的每個欄位](docs/format.md)（英文）
 - [機制卡](docs/cards.md)：常見的遊戲機制，每張都附一條可以直接修改的規則（英文）
 - 完整範例（英文）：[夜市桌遊](examples/night-market.md)、[電玩遊戲](examples/lantern-keepers.md)、[即時戰略遊戲](examples/riverholds.md)、[閱讀 App](examples/slow-reader.md)、[全國性計畫](examples/ready-together.md)，以及[幾乎每件事都做錯的遊戲](examples/gem-rush.md)
+- [九款真實遊戲的循環解析](examples/README.md#readings-of-real-games)（英文），從《世紀帝國 II》到《真・三國無雙》：說明每款遊戲的循環如何互相帶動，其中的數字只是示意，並非遊戲本身的數值
 
 ## 為整個國家設計
 

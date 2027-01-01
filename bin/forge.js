@@ -3,13 +3,16 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { parseArgs, styleText } from 'node:util';
-import { writeMcpServer } from '../src/scaffold.js';
+import { installedFromNpm, writeMcpServer } from '../src/scaffold.js';
 import {
   archetypes, cards, checkDesign, compareValues, describeComparison, describePlay, describeTests, drives, explanations,
   findFileProblems, forge, nationcraft, phases, runTests, suggestTests, writeReport, writeTests,
 } from '../src/index.js';
 
-const HELP = `Usage: node bin/forge.js <command>
+// Run from a clone, the command is this file. Installed from npm, it is the package's name.
+const SELF = installedFromNpm() ? 'npx game-loop-forge' : 'node bin/forge.js';
+
+const HELP = `Usage: ${SELF} <command>
 
   new <file>       Answer a few questions and get a first design
   check <file>     Look for problems in a design
@@ -58,7 +61,7 @@ const { values: options, positionals } = (() => {
 const [command, target, ...rest] = positionals;
 
 function readDesign() {
-  if (!target) throw new UsageError(`Name the design file: node bin/forge.js ${command} my-game.json`);
+  if (!target) throw new UsageError(`Name the design file: ${SELF} ${command} my-game.json`);
   if (command !== 'compare' && rest.length) throw new UsageError(`${command} accepts only one file.`);
   let text;
   try {
@@ -139,7 +142,7 @@ async function askForBrief() {
 
 const commands = {
   async new() {
-    if (!target) throw new UsageError('Name the file to create: node bin/forge.js new my-game.json');
+    if (!target) throw new UsageError(`Name the file to create: ${SELF} new my-game.json`);
     if (existsSync(target) && !options.force) throw new UsageError(`${target} already exists. Add --force to replace it.`);
     const enough = options.title && options.starter;
     if (!enough && !process.stdin.isTTY) throw new UsageError('Give at least --title and --starter, or run this in a terminal to be asked.');
@@ -156,7 +159,7 @@ const commands = {
     console.log(`\nWrote ${target}. The loop already runs. Now make it yours:\n`);
     console.log('  1. Rename the resources and actions until they sound like your game.');
     console.log('  2. Rewrite each "choice". If you cannot name a real trade-off, change the action.');
-    console.log(`  3. Run: node bin/forge.js check ${target}\n`);
+    console.log(`  3. Run: ${SELF} check ${target}\n`);
   },
 
   check() {
@@ -197,7 +200,7 @@ const commands = {
 
   compare() {
     const [field, ...texts] = rest;
-    if (!field || !texts.length) throw new UsageError('Name a file, a field and some values: node bin/forge.js compare my-game.json coin.cap 20 40 80');
+    if (!field || !texts.length) throw new UsageError(`Name a file, a field and some values: ${SELF} compare my-game.json coin.cap 20 40 80`);
     const sessions = wantedSessions();
     const values = texts.map((text) => {
       try {
@@ -274,7 +277,7 @@ const commands = {
   },
 
   mcp() {
-    if (!target) throw new UsageError('Name the folder to create: node bin/forge.js mcp ../my-forge');
+    if (!target) throw new UsageError(`Name the folder to create: ${SELF} mcp ../my-forge`);
     if (existsSync(target)) {
       const files = readdirSync(target);
       if (files.length && !files.includes('forge-tools.js')) throw new UsageError(`${target} already has other files in it. Choose a new folder.`);

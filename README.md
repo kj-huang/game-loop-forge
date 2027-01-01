@@ -2,11 +2,13 @@
 
 English | [繁體中文](README.zh-TW.md)
 
+[![listed on skills.pub](https://skills.pub/api/claim/badge?repo=kj-huang%2Fgame-loop-forge)](https://skills.pub/en/repo/kj-huang/game-loop-forge)
+
 Design the rules and loops of a game from the reasons people play. Then check and simulate them before you build anything.
 
 **[Try it in your browser](https://kj-huang.github.io/game-loop-forge/)**. There is nothing to install and no account.
 
-[![The playground: the loops of a design side by side, grouped by how long one round takes, with what each loop takes and gives](docs/playground.png)](https://kj-huang.github.io/game-loop-forge/)
+[![A short recording of the playground: naming a game, forging a first design, seeing its loops side by side and as rings, then reading what 200 simulated plays found](docs/playground.gif)](https://kj-huang.github.io/game-loop-forge/)
 
 You choose a starter loop and up to three reasons people should want to play. The forge writes a first set of rules that already runs. It then lists what contradicts itself, what runs out, and what only you can decide. A design can have as many loops as the game needs, and the playground shows how they feed each other.
 
@@ -16,7 +18,19 @@ You choose a starter loop and up to three reasons people should want to play. Th
 
 The [playground](https://kj-huang.github.io/game-loop-forge/) runs in your browser. Your design stays there until you save it as a file.
 
-To use the command line or run your own copy, you need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with `git clone https://github.com/kj-huang/game-loop-forge.git`. Then open a terminal in that folder. There is nothing else to install.
+With [Node.js](https://nodejs.org) 22.13 or newer, one command asks a few questions and writes a first design. There is nothing to download first:
+
+```bash
+npx game-loop-forge new my-game.json
+```
+
+```bash
+npx game-loop-forge check my-game.json
+```
+
+The other commands on this page work the same way: where it says `node bin/forge.js`, you can type `npx game-loop-forge`. Only the ones that name a file under `examples/` need a copy of this project.
+
+To run your own copy of the playground or change the forge itself, you need [Node.js](https://nodejs.org) 22.13 or newer. Download this project (on GitHub: Code → Download ZIP, then unzip it) or clone it with `git clone https://github.com/kj-huang/game-loop-forge.git`. Then open a terminal in that folder. There is nothing else to install.
 
 ```bash
 npm start
@@ -101,6 +115,7 @@ A design is one JSON file. Resources are what the rules count, actions are what 
 - [Every field of the format](docs/format.md)
 - [The mechanic cards](docs/cards.md): common mechanics, each with a starting rule
 - Finished examples: [a board game](examples/night-market.md), [a video game](examples/lantern-keepers.md), [a real-time strategy game](examples/riverholds.md), [a reading app](examples/slow-reader.md), [a nationwide programme](examples/ready-together.md), and [a game that gets nearly everything wrong](examples/gem-rush.md)
+- [Nine readings of real games](examples/README.md#readings-of-real-games), from Age of Empires II to 真・三國無雙: how the loops of each feed one another, with sketch numbers that are not the games' own
 
 ## Designing for a whole country
 
