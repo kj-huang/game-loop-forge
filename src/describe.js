@@ -98,7 +98,7 @@ export function describeTests(design, tests) {
   return lines;
 }
 
-/** Tests as JSON for a person to read and edit, with each range on one line. */
+/** Tests or people as JSON for a person to read and edit, with each range on one line. */
 export const writeTests = (tests) => JSON.stringify(tests, null, 2).replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]');
 
 export const goalNames = (nation) => (nation.goals ?? []).map((id) => nationcraft.goals.find((goal) => goal.id === id).name);
@@ -106,15 +106,61 @@ export const goalNames = (nation) => (nation.goals ?? []).map((id) => nationcraf
 /** Scored conditions as rows: name, score, what it means, how we know, what the design does. */
 export const conditionRows = (nation) => conditionsOf(nation).map(({ name, score, means, because, so }) => [name, score, means ?? '', because ?? '', so ?? '']);
 
+/** How often an ending comes up, and when, for a cell of a table. */
+function describeEnding(rule, play) {
+  const hit = play.endings[rule.id];
+  if (!hit) return 'never';
+  return rule.ends === 'session' ? `${percent(hit.perSession)} of sessions` : `${percent(hit.share)}, session ${hit.session}`;
+}
+
+const bases = { guess: 'a guess', asked: 'what people said', measured: 'measured' };
+
+/** What the simulation knows about a person, as short phrases. */
+export function describePerson(design, { player = {}, change = {} }) {
+  const { stopsAfter, skips, avoids = [], pays } = player;
+  return [
+    stopsAfter && `stops after ${stopsAfter} action${stopsAfter === 1 ? '' : 's'}`,
+    skips && `skips ${describeOdds(skips)} of the optional steps`,
+    avoids.length && `never does ${avoids.map((id) => `"${nameOf(design, id)}"`).join(' or ')}`,
+    pays !== undefined && `has ${pays} to pay with`,
+    ...Object.entries(change).map(([field, value]) => (value === null ? `no ${field}` : `${field} is ${JSON.stringify(value)}`)),
+  ].filter(Boolean);
+}
+
+/** How the design plays for each of its people, as the rows of a table. The first row is the head. */
+export function describePeople(design, played) {
+  // One person's change can add an ending or take one away.
+  const ids = [...new Set(played.flatMap((person) => endingsOf(person.design).map((rule) => rule.id)))];
+  const endings = design.rules.filter((rule) => ids.includes(rule.id));
+  // Without an ending to aim for, what piles up is the next best thing.
+  const piles = endings.some((rule) => rule.ends !== 'session') ? [] : design.resources.filter((resource) => resource.kind === 'progress');
+  return [
+    ['Who', ...endings.map((rule) => `${rule.type} "${rule.id}"`), ...piles.map(({ name }) => `${name} at the end`), 'Nothing left to do', 'The numbers are'],
+    ...played.map(({ name, basis, play, design: theirs }) => [
+      name,
+      ...endings.map(({ id }) => {
+        const rule = endingsOf(theirs).find((other) => other.id === id);
+        return rule ? describeEnding(rule, play) : '–';
+      }),
+      ...piles.map(({ id }) => String(round(play.atEnd[id]))),
+      percent(play.stuck?.share ?? 0),
+      bases[basis] ?? '–',
+    ]),
+  ];
+}
+
+/** What a table of people can be relied on for. */
+export function describeTrust(played) {
+  const people = played.filter(({ id }) => id);
+  const guessed = people.filter(({ basis }) => basis === 'guess').length;
+  return `${guessed ? `${guessed === people.length ? (guessed === 1 ? 'This person is a guess' : 'All of these people are guesses') : `${guessed} of these ${people.length} people ${guessed === 1 ? 'is a guess' : 'are guesses'}`}. ` : ''}The table shows what the rules do with these numbers. It does not predict what real people will do.`;
+}
+
 /** What the harness found for each value of one field, as the rows of a table. */
 export function describeComparison(design, runs) {
   const good = runs.filter((run) => run.play);
   const row = (name, show) => ({ name, cells: runs.map((run) => (run.play ? show(run) : '–')) });
-  const endings = endingsOf(design).map((rule) => row(`${rule.type} "${rule.id}"`, ({ play }) => {
-    const hit = play.endings[rule.id];
-    if (!hit) return 'never';
-    return rule.ends === 'session' ? `${percent(hit.perSession)} of sessions` : `${percent(hit.share)}, session ${hit.session}`;
-  }));
+  const endings = endingsOf(design).map((rule) => row(`${rule.type} "${rule.id}"`, ({ play }) => describeEnding(rule, play)));
   return [
     ...endings,
     ...design.resources.map(({ id, name }) => row(`${name} at the end`, ({ play }) => String(round(play.atEnd[id])))),

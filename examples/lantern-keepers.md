@@ -150,6 +150,19 @@ The third column counts what is written in the actions and phases. It shows emph
 
 A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.
 
+## Different people
+
+- **A parent with ten minutes**: Plays once the children are asleep and is often called away. They get a short night: three steps before they listen, and a village of six homes. In the simulation: stops after 4 actions, steps.repeat is 3, all-lit.when is {"home":6}.
+- **Someone who forgets to listen one night in five**: Plays in bed, half asleep, and walks until the light is gone. In the simulation: skips 20% of the optional steps.
+
+| Who | win "all-lit" | Nothing left to do | The numbers are |
+| --- | --- | --- | --- |
+| The loops as written | 99.6%, session 22 | 0% | – |
+| A parent with ten minutes | 87.4%, session 23 | 0% | a guess |
+| Someone who forgets to listen one night in five | 91%, session 24 | 0% | a guess |
+
+All of these people are guesses. The table shows what the rules do with these numbers. It does not predict what real people will do.
+
 ## Tests
 
 ### Someone who plays every night to the end: holds
@@ -162,6 +175,11 @@ A prompt, a step the player is able to take, an uncertain result and something k
 ### Someone who forgets to listen one night in five: holds
 
 - The rule "all-lit" comes up in 91.5% of plays, wanted 75% to 100%
+- 0% of plays run out of things to do, wanted none
+
+### A parent who plays the short night: holds
+
+- The rule "all-lit" comes up in 89.5% of plays, wanted 70% to 100%
 - 0% of plays run out of things to do, wanted none
 
 ### What if the pouch only held 40 embers, as in the first version?: holds

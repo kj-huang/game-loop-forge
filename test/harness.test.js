@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkDesign, compareValues, findFileProblems, runTests, suggestTests } from '../src/index.js';
-import { describeResult } from '../src/describe.js';
+import { checkDesign, compareValues, findFileProblems, playPeople, runTests, suggestPeople, suggestTests, writeReport } from '../src/index.js';
+import { describePeople, describePerson, describeResult, describeTrust } from '../src/describe.js';
 import { MEASURES } from '../src/harness.js';
 import { changeDesign } from '../src/model.js';
 import { simulate } from '../src/simulate.js';
@@ -223,4 +223,83 @@ test('a group can only point at a test that exists', () => {
   const design = readJson('examples/ready-together.json');
   design.tests.pop();
   assert.match(findFileProblems(design)[0].message, /"Families with small children" names the test "misses-often"/);
+});
+
+test('every person is played with their own habits and their own rules', () => {
+  const design = shop({ people: [
+    { id: 'tired', name: 'Tired', player: { stopsAfter: 1 } },
+    { id: 'child', name: 'Child', change: { 'dressed.when': { hat: 1 } }, basis: 'asked', because: 'Two of them.' },
+    { id: 'drifter', name: 'Drifter', change: { 'dressed.when': null } },
+  ] });
+  const before = structuredClone(design);
+  assert.deepEqual(findFileProblems(design), []);
+  const played = playPeople(design);
+  assert.deepEqual(design, before);
+  assert.deepEqual(played.map(({ id, basis }) => [id, basis]), [[null, null], ['tired', 'guess'], ['child', 'asked'], ['drifter', 'guess']]);
+  // Three coins a day buy the third hat on day 5. One coin a day never leaves time to buy anything.
+  assert.deepEqual(describePeople(design, played), [
+    ['Who', 'win "dressed"', 'Nothing left to do', 'The numbers are'],
+    ['The loops as written', '100%, session 5', '0%', '–'],
+    ['Tired', 'never', '0%', 'a guess'],
+    ['Child', '100%, session 2', '0%', 'what people said'],
+    ['Drifter', '–', '0%', 'a guess'],
+  ]);
+  assert.match(describeTrust(played), /^2 of these 3 people are guesses\./);
+  assert.doesNotMatch(describeTrust(played.slice(0, 1)), /guess/);
+  assert.match(writeReport(design), /## Different people[\s\S]*\*\*Child\*\*[^\n]*How we know: Two of them\.[\s\S]*\| Tired \| never \|/);
+});
+
+test('without an ending, the table of people shows what piles up', () => {
+  const design = shop({ rules: [], people: [{ id: 'tired', name: 'Tired', player: { stopsAfter: 1 } }] });
+  const [head, asWritten, tired] = describePeople(design, playPeople(design, { sessions: 5 }));
+  assert.equal(head[1], 'Hats at the end');
+  assert.deepEqual([asWritten[1], tired[1]], ['3', '0']);
+});
+
+test('a test can play as someone, and what it says itself comes on top', () => {
+  const people = [{ id: 'child', name: 'Child', player: { avoids: ['buy'] }, change: { 'dressed.when': { hat: 1 } } }];
+  const dressed = (more) => only({ of: 'dressed', share: [1, 1], first: [2, 2] }, more);
+  const play = (more) => runTests(shop({ people, tests: [{ id: 't', name: 'T', as: 'child', expect: [{ of: 'dressed', share: [0, 1] }], ...more }] }))[0].results[0].value;
+  assert.equal(dressed().passed, false, 'three hats take longer');
+  assert.equal(play(), 0, 'the child buys nothing');
+  assert.equal(play({ player: { avoids: [] } }), 1, 'the test has the last word about habits');
+  assert.equal(play({ player: { avoids: [] }, change: { 'dressed.when': { hat: 99 } } }), 0, 'and about numbers');
+  assert.equal(play({ as: undefined, player: {} }), 1);
+});
+
+test('mistakes in people are errors that say where', () => {
+  const ana = { id: 'ana', name: 'Ana' };
+  const broken = {
+    'more than one person called "ana"': { people: [ana, ana] },
+    'The person "ana" avoids "nope"': { people: [{ ...ana, player: { avoids: ['nope'] } }] },
+    'The person "ana" cannot make its change': { people: [{ ...ana, change: { 'nope.cap': 1 } }] },
+    'The person "ana" changes the design in a way that does not work': { people: [{ ...ana, change: { 'night.steps': ['nope'] } }] },
+    'plays as "bob", and "people" has nobody': { people: [ana], tests: [{ id: 't', name: 'T', as: 'bob' }] },
+    'people\\[0\\]\\.basis should be one of guess, asked, measured': { people: [{ ...ana, basis: 'sure' }] },
+  };
+  for (const [says, parts] of Object.entries(broken)) {
+    const messages = findFileProblems({ ...cleanDesign(), ...parts }).map(({ message }) => message);
+    assert.equal(messages.length, 1, says);
+    assert.match(messages[0], new RegExp(says));
+  }
+});
+
+test('a question about a person can be accepted by naming them', () => {
+  const people = [{ id: 'ana', name: 'Ana' }, { id: 'ben', name: 'Ben', change: { 'ember.cap': 60 } }];
+  const { findings, accepted } = checkDesign({ ...cleanDesign(), people, accept: [{ check: 'person-like-anyone', on: 'ana', because: 'She is the yardstick.' }] });
+  assert.deepEqual(findings, []);
+  assert.equal(accepted.length, 1);
+});
+
+test('suggested people fit any design, and are marked as guesses', () => {
+  for (const name of examples) {
+    const { tests, people, nation, ...design } = readJson(`examples/${name}`);
+    const suggested = suggestPeople(design);
+    assert.ok(suggested.length && suggested.every(({ basis }) => basis === 'guess'), name);
+    assert.ok(suggested.every((person) => describePerson(design, person).length), name);
+    assert.deepEqual(findFileProblems({ ...design, people: suggested }), [], name);
+    const withTests = { ...design, people: suggested, tests: suggestTests({ ...design, people: suggested }) };
+    assert.deepEqual(withTests.tests.map((item) => item.as), [undefined, ...suggested.map(({ id }) => id)]);
+    assert.deepEqual(findFileProblems(withTests), [], name);
+  }
 });

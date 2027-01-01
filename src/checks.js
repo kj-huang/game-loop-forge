@@ -529,6 +529,26 @@ export const checks = [
     },
   },
 
+  // People
+  {
+    id: 'person-like-anyone', level: 'question', group: 'people',
+    title: 'Nothing sets a person apart',
+    why: 'The simulation only sees numbers. Without any, this person plays exactly like someone who follows the loops, and the results look as if they said something about them.',
+    fix: 'Write how they behave in "player", or what is different for them in "change".',
+    basis: 'This project\'s own rule.',
+    run: ({ design }) => (design.people ?? []).filter(({ player = {}, change = {} }) => !Object.keys(player).length && !Object.keys(change).length)
+      .map(({ id, name }) => ({ on: id, message: `What does "${name}" do differently, or what is different for them?` })),
+  },
+  {
+    id: 'person-evidence', level: 'question', group: 'people',
+    title: 'A person\'s numbers have no source',
+    why: 'Numbers that are marked as asked or measured get more trust than a guess. Whoever reads this next has to be able to see why.',
+    fix: 'Write who you asked, or what was counted and when, in "because". Or set "basis" to "guess", which is fine to start with.',
+    basis: 'This project\'s own rule.',
+    run: ({ design }) => (design.people ?? []).filter(({ basis, because }) => ['asked', 'measured'].includes(basis) && !because?.trim())
+      .map(({ id, name, basis }) => ({ on: id, message: basis === 'asked' ? `Who told you this about "${name}"?` : `Where were the numbers of "${name}" measured?` })),
+  },
+
   // Nationwide designs. These only run when the file has a "nation" part.
   ...[
     {

@@ -86,15 +86,39 @@ function findIdProblems(design) {
   for (const [phase, { cards = [] }] of Object.entries(design.journey ?? {})) {
     cards.forEach((id) => expect(card, id, 'card', `The ${phase} phase`, phase));
   }
-  const nameable = new Set([...seen, ...drivesById.keys(), ...phases.map((phase) => phase.id), ...nationcraft.variables.map((variable) => variable.id)]);
+  const nameable = new Set([...seen, ...drivesById.keys(), ...phases.map((phase) => phase.id), ...nationcraft.variables.map((variable) => variable.id), ...(design.people ?? []).map((person) => person.id)]);
   for (const entry of design.accept ?? []) {
     expect((id) => checksById.has(id), entry.check, 'check', 'The "accept" list', null);
-    if (entry.on) expect((id) => nameable.has(id), entry.on, 'resource, action, loop, rule, drive, phase or variable', 'The "accept" list', null);
+    if (entry.on) expect((id) => nameable.has(id), entry.on, 'resource, action, loop, rule, drive, phase, variable or person', 'The "accept" list', null);
   }
   return problems;
 }
 
-function findTestProblems({ tests = [], ...design }) {
+/** What goes wrong when a person or a test changes the design, in words that follow its name. Null when nothing does. */
+function findChangeProblem({ nation, people, tests, accept, ...design }, changes) {
+  try {
+    const [first] = findFileProblems(changes.reduce((changed, change = {}) => changeDesign(changed, change), design));
+    return first ? { check: first.check, says: `changes the design in a way that does not work: ${first.message}` } : null;
+  } catch (error) {
+    return { check: 'bad-format', says: `cannot make its change. ${error.message}` };
+  }
+}
+
+const findAvoided = (design, player) => (player?.avoids ?? []).filter((id) => !design.actions.some((action) => action.id === id))
+  .map((id) => ({ check: 'unknown-id', says: `avoids "${id}", and there is no action with that id.` }));
+
+function findPeopleProblems(design) {
+  const { people = [] } = design;
+  const ids = people.map(({ id }) => id);
+  return [
+    ...[...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].map((id) => problem('duplicate-id', null, `"people" has more than one person called "${id}".`)),
+    ...people.flatMap(({ id, player, change }) => [...findAvoided(design, player), findChangeProblem(design, [change])].filter(Boolean)
+      .map(({ check, says }) => problem(check, null, `The person "${id}" ${says}`))),
+  ];
+}
+
+function findTestProblems(design) {
+  const { tests = [], people = [] } = design;
   const problems = [];
   const resources = new Set(design.resources.map(({ id }) => id));
   const actions = new Set(design.actions.map(({ id }) => id));
@@ -106,10 +130,11 @@ function findTestProblems({ tests = [], ...design }) {
   design.nation?.groups?.filter(({ test }) => test && !ids.includes(test)).forEach(({ who, test }) =>
     problems.push(problem('unknown-id', null, `The group "${who}" names the test "${test}", and there is no test with that id.`)));
 
-  for (const { id, player, change = {}, sessions = design.lasts ?? 30, expect = [] } of tests) {
+  for (const { id, as, player, change, sessions = design.lasts ?? 30, expect = [] } of tests) {
     const wrong = (check, message) => problems.push(problem(check, null, `The test "${id}" ${message}`));
-    player?.avoids?.filter((action) => !actions.has(action))
-      .forEach((action) => wrong('unknown-id', `avoids "${action}", and there is no action with that id.`));
+    const person = people.find((someone) => someone.id === as);
+    if (as && !person) wrong('unknown-id', `plays as "${as}", and "people" has nobody with that id.`);
+    findAvoided(design, player).forEach(({ check, says }) => wrong(check, says));
     for (const { of, at, ...wanted } of expect) {
       const isResource = resources.has(of);
       if (!isResource && !actions.has(of) && !endings.has(of)) {
@@ -123,13 +148,8 @@ function findTestProblems({ tests = [], ...design }) {
       if (at && !isResource) wrong('bad-format', `uses "at" with "${of}". Only the amount of a resource has one.`);
       if (at > sessions) wrong('bad-format', `looks at session ${at}, and only ${sessions} are played.`);
     }
-    try {
-      const { nation, ...rest } = design;
-      const [first] = findFileProblems(changeDesign(rest, change));
-      if (first) wrong(first.check, `changes the design in a way that does not work: ${first.message}`);
-    } catch (error) {
-      wrong('bad-format', `cannot make its change. ${error.message}`);
-    }
+    const clash = findChangeProblem(design, [person?.change, change]);
+    if (clash) wrong(clash.check, clash.says);
   }
   return problems;
 }
@@ -144,7 +164,8 @@ export function findFileProblems(design) {
   }
   const cycle = findNestingCycle(design);
   if (cycle) return [problem('loop-in-itself', cycle[0], `${cycle.join(' → ')}`)];
-  return findTestProblems(design);
+  const unclear = findPeopleProblems(design);
+  return unclear.length ? unclear : findTestProblems(design);
 }
 
 /**

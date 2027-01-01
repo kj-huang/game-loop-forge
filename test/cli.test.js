@@ -57,7 +57,7 @@ test('play copes with a design that counts nothing', () => {
 test('test says what holds, and fails a build when something does not', () => {
   const good = run('test', 'examples/lantern-keepers.json');
   assert.equal(good.status, 0, good.stdout);
-  assert.match(good.stdout, /3 of 3 tests hold/);
+  assert.match(good.stdout, /4 of 4 tests hold/);
 
   const file = join(folder, 'tested.json');
   const design = JSON.parse(readFileSync(join(root, 'examples/lantern-keepers.json')));
@@ -75,6 +75,22 @@ test('test says what holds, and fails a build when something does not', () => {
   assert.deepEqual(JSON.parse(run('test', file, '--json').stdout), []);
   assert.match(run('play', file).stdout, /win "all-lit": never/);
   assert.ok(Array.isArray(JSON.parse(`{${none.stdout.slice(none.stdout.indexOf('"tests"'))}}`).tests), 'the suggestion can be pasted');
+});
+
+test('people puts everyone side by side, and suggests some when there are none', () => {
+  const { status, stdout } = run('people', 'examples/lantern-keepers.json', '--sessions', '25');
+  assert.equal(status, 0);
+  assert.match(stdout, /^Who +win "all-lit" +Nothing left to do +The numbers are\nThe loops as written +[\d.]+%, session \d+ +0% +–\nA parent with ten minutes +[\d.]+%, session \d+ +0% +a guess\n/);
+  assert.match(stdout, /A parent with ten minutes \[busy-parent\]\n {2}Plays once[^\n]*\n {2}In the simulation: stops after 4 actions, steps\.repeat is 3/);
+  assert.match(stdout, /All of these people are guesses\./);
+
+  const file = join(folder, 'nobody.json');
+  const { people, tests, ...design } = JSON.parse(readFileSync(join(root, 'examples/lantern-keepers.json')));
+  writeFileSync(file, JSON.stringify(design));
+  const none = run('people', file).stdout;
+  const suggested = JSON.parse(`{${none.slice(none.indexOf('"people"'))}}`);
+  writeFileSync(file, JSON.stringify({ ...design, ...suggested }));
+  assert.match(run('people', file).stdout, /Someone in a hurry +never/);
 });
 
 test('compare puts values side by side', () => {

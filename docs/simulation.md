@@ -31,13 +31,13 @@ Paste them just before the last `}` of the file, put a comma after the line abov
   },
   {
     "id": "forgetful-keeper", "name": "Someone who forgets to listen one night in five",
-    "player": { "skips": 0.2 },
+    "as": "forgetful",
     "expect": [{ "of": "all-lit", "share": [0.75, 1] }]
   }
 ]
 ```
 
-The first one says that half of all players should have lit a home by session five at the latest. At least 90% of plays should be won, and the session by which half of them are won should lie between 15 and 28. Run `test` again, and each line shows what was measured next to what you wanted.
+The first one says that half of all players should have lit a home by session five at the latest. At least 90% of plays should be won, and the session by which half of them are won should lie between 15 and 28. The second one plays as someone described under `people`, which comes next. Run `test` again, and each line shows what was measured next to what you wanted.
 
 [Every field of a test](format.md#tests).
 
@@ -59,6 +59,42 @@ If your game sells something, test a player who pays and one who does not, and w
 
 Every test also fails when a player runs out of things to do. If that is meant to happen, say how often with `stuck`.
 
+## Give people their own scenario
+
+Different people can also play under different rules. Write each of them down under `people`, with their situation, how they behave, and what is different for them. Then put them side by side:
+
+```bash
+node bin/forge.js people my-game.json
+```
+
+If the design has no people yet, this prints a few to start from. All their numbers are guesses, and they say so.
+
+In Lantern Keepers, a night is seven steps into the fog and then a moment to listen. Someone who is called away after four actions never gets to listen, so they never find a voice and never win. A shorter walk alone does not save them either: 30 nights are not enough to light twelve homes that way. With a shorter walk **and** a smaller village they get there:
+
+```json
+"people": [
+  {
+    "id": "busy-parent", "name": "A parent with ten minutes",
+    "scenario": "Plays once the children are asleep and is often called away.",
+    "player": { "stopsAfter": 4 },
+    "change": { "steps.repeat": 3, "all-lit.when": { "home": 6 } },
+    "basis": "guess"
+  }
+]
+```
+
+```text
+Who                         win "all-lit"       Nothing left to do   The numbers are
+The loops as written        99.6%, session 22   0%                   –
+A parent with ten minutes   87.4%, session 23   0%                   a guess
+```
+
+The session is the typical one among the plays that get there. Read it together with the percentage: a small share of lucky plays can look fast.
+
+The last column is there so that nobody mistakes a guess for a finding. Start with guesses. When you have asked people or watched them play, correct the numbers, set `basis` to `asked` or `measured`, and write how you know in `because`.
+
+To hold the design to a result for one of them, name them in a test: `"as": "busy-parent"`. [Every field of a person](format.md#people).
+
 ## Try several values
 
 ```bash
@@ -72,7 +108,7 @@ Light at the end          0        0                 0
 Embers at the end         40       5                 18
 Voices found at the end   10       3                 2
 Homes lit at the end      9        12                12
-Tests that hold           1 of 3   3 of 3            3 of 3
+Tests that hold           2 of 4   4 of 4            4 of 4
 ```
 
 A field is an id and a name, such as `coin.cap`, `walk.gains.ember` or `steps.repeat`. Write a range in quotation marks: `"[1,6]"`. Nothing in the file is changed. The tests are played with less repetition here than by `test`, so take the last row as a quick look.

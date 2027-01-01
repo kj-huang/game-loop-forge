@@ -220,6 +220,24 @@
         }
       }
     },
+    "people": {
+      "description": "The different people who play: their situation, how they behave, and which numbers or rules are different for them. The forge plays the design as each of them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "description": "Who this is, for example \"A parent with ten minutes\".", "type": "string", "minLength": 1 },
+          "scenario": { "description": "Their situation in words: when, where and why they play. For readers. The simulation does not use it.", "type": "string" },
+          "player": { "$ref": "#/$defs/player" },
+          "change": { "description": "What is different for this person: an id and a field, with their value: {\"energy.start\": 5}. Null takes the field away.", "type": "object" },
+          "basis": { "description": "Where the numbers come from. guess: you made them up. asked: people told you. measured: counted from a playtest or play data. Without it they count as a guess.", "enum": ["guess", "asked", "measured"] },
+          "because": { "description": "How you know: who you asked, or what was counted and when.", "type": "string" }
+        }
+      }
+    },
     "tests": {
       "description": "How the design should play out for different players. The harness runs them and says which hold.",
       "type": "array",
@@ -230,17 +248,8 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "name": { "description": "Who plays, or what is different this time.", "type": "string", "minLength": 1 },
-          "player": {
-            "description": "How this player strays from the loops. Leave it out for someone who follows them exactly.",
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "stopsAfter": { "description": "Ends the sitting after this many actions. Long loops still go on.", "type": "integer", "minimum": 1 },
-              "skips": { "description": "The chance of skipping an optional step, 0 to 1.", "$ref": "#/$defs/chance" },
-              "avoids": { "description": "Ids of actions this player never does. A step without ? then ends the round.", "type": "array", "items": { "$ref": "#/$defs/id" } },
-              "pays": { "description": "Real money this player spends in total, for each kind of money. Without it, nobody pays.", "type": "number", "minimum": 0 }
-            }
-          },
+          "as": { "description": "The id of someone in \"people\". The test then plays as them, and \"player\" and \"change\" below come on top.", "$ref": "#/$defs/id" },
+          "player": { "$ref": "#/$defs/player" },
           "change": { "description": "What if a number were different? An id and a field, with the new value: {\"coin.cap\": 40}. Null takes the field away.", "type": "object" },
           "sessions": { "description": "How many sessions to play. Default: \"lasts\", or 30.", "type": "integer", "minimum": 1, "maximum": 365 },
           "stuck": { "description": "The largest share of plays that may run out of things to do, 0 to 1. Default 0.", "$ref": "#/$defs/chance" },
@@ -282,6 +291,17 @@
   "$defs": {
     "id": { "description": "Use lower-case letters, digits and hyphens, and start with a letter.", "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "level": { "type": "number", "minimum": 0, "maximum": 10 },
+    "player": {
+      "description": "How this player strays from the loops. Leave it out for someone who follows them exactly.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stopsAfter": { "description": "Ends the sitting after this many actions. Long loops still go on.", "type": "integer", "minimum": 1 },
+        "skips": { "description": "The chance of skipping an optional step, 0 to 1.", "$ref": "#/$defs/chance" },
+        "avoids": { "description": "Ids of actions this player never does. A step without ? then ends the round.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "pays": { "description": "Real money this player spends in total, for each kind of money. Without it, nobody pays.", "type": "number", "minimum": 0 }
+      }
+    },
     "drive": { "enum": ["meaning", "accomplishment", "creativity", "ownership", "social", "scarcity", "unpredictability", "avoidance"] },
     "card": {
       "type": "object",

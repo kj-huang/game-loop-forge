@@ -20,6 +20,7 @@ Every resource, action, loop, rule and card has an `id`. Ids use lower-case lett
 | `journey` | | What carries the player through each phase. |
 | `ownCards` | | Mechanic cards you wrote yourself. |
 | `accept` | | Checks you have read and decided against. |
+| `people` | | Who plays, in which situation, and what is different for them. |
 | `tests` | | What should happen for different players. |
 | `nation` | | Only for designs meant for a whole country, region or city. |
 
@@ -143,10 +144,32 @@ A card with the id of a built-in card replaces that card in this design.
 ```
 
 - `check` is the id shown after the finding.
-- `on` limits it to one id. Leave it out to accept the check everywhere.
+- `on` limits it to one id, such as that of an action or a person. Leave it out to accept the check everywhere.
 - `because` is for whoever reads this next, including you.
 
 Errors cannot be accepted. When an accepted check no longer applies, the forge tells you so you can delete the entry.
+
+## People
+
+The different people who play, each with their own scenario and, where you want it, their own rules. [How to use them](simulation.md#give-people-their-own-scenario).
+
+```json
+"people": [
+  {
+    "id": "busy-parent", "name": "A parent with ten minutes",
+    "scenario": "Plays once the children are asleep and is often called away.",
+    "player": { "stopsAfter": 4 },
+    "change": { "steps.repeat": 3, "all-lit.when": { "home": 6 } },
+    "basis": "guess"
+  }
+]
+```
+
+- `scenario` is their situation in words: when, where and why they play. It is for readers, and the simulation does not use it.
+- `player` is how they behave. It has the same fields as in a [test](#tests).
+- `change` is what is different for them: a number, a goal, or the steps of a loop. It is written as in a test. It cannot add an action or a loop, so the design has to contain everything that anyone uses.
+- `basis` says where the numbers come from. `guess` means you made them up, `asked` means people told you, and `measured` means they were counted from a playtest or play data. Without it they count as a guess.
+- `because` is how you know: who you asked, or what was counted and when.
 
 ## Tests
 
@@ -162,6 +185,7 @@ What should happen when different people play. [How to use them](simulation.md).
 ]
 ```
 
+- `as` is the id of someone in `people`. The test then plays as them. `player` and `change` in the test come on top, and win where both set the same thing.
 - `player` describes who is playing. Leave it out for someone who follows the loops exactly.
   - `stopsAfter`: the number of actions after which their session ends. `long` loops still go on, as they do when a rule ends a session.
   - `skips`: the chance, from 0 to 1, that they skip a step marked `?`.

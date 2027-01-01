@@ -2,8 +2,8 @@
 
 import { checkDesign } from './check.js';
 import { cardsFor, credit, drives, nationcraft, phases } from './data.js';
-import { conditionRows, describeAmounts, describeLoop, describeOdds, describeResult, goalNames, ruleParts, ruleTypes } from './describe.js';
-import { runTests } from './harness.js';
+import { conditionRows, describeAmounts, describeLoop, describeOdds, describePeople, describePerson, describeResult, describeTrust, goalNames, ruleParts, ruleTypes } from './describe.js';
+import { playPeople, runTests } from './harness.js';
 import { endingsOf } from './model.js';
 
 const cell = (text) => String(text ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
@@ -149,6 +149,18 @@ export function writeReport(design, options) {
       : '- A typical player never ends a session with more that lasts than they began with.',
   );
   add('A prompt, a step the player is able to take, an uncertain result and something kept are the parts that B.J. Fogg and Nir Eyal describe. These numbers are counted from the file and the simulated plays. They do not predict that anyone forms a habit.');
+
+  if (design.people?.length) {
+    const played = playPeople(design);
+    const [head, ...rows] = describePeople(design, played);
+    add('## Different people');
+    add(...design.people.map((person) => {
+      const differs = describePerson(design, person);
+      return `- ${bold(person.name)}${person.scenario ? `: ${person.scenario}` : ''}${differs.length ? ` In the simulation: ${differs.join(', ')}.` : ''}${person.because ? ` How we know: ${person.because}` : ''}`;
+    }));
+    add(table(head, rows));
+    add(describeTrust(played));
+  }
 
   if (tests.length) {
     add('## Tests');

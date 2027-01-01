@@ -80,13 +80,19 @@ Write down what should happen for someone in a hurry, someone who forgets things
 node bin/forge.js test examples/lantern-keepers.json
 ```
 
+People can also differ in their situation and in the rules they play by. Describe each one under `people`, and see who gets there and who is left behind:
+
+```bash
+node bin/forge.js people examples/lantern-keepers.json
+```
+
 You can also try several values for one number before you change it:
 
 ```bash
 node bin/forge.js compare examples/lantern-keepers.json ember.cap 40 60 80
 ```
 
-[How to write tests, run them in a build and use them with an AI](docs/simulation.md).
+[How to describe people, write tests, run them in a build and use them with an AI](docs/simulation.md).
 
 ## How a design looks
 

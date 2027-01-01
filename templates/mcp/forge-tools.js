@@ -26,10 +26,10 @@ function describeFindings({ findings, accepted }, tests) {
     .replaceAll('docs/format.md', 'forge_describe_format');
 }
 
-/** Which targets differ from the saved version. An AI must not move the goalposts without saying so. */
-function changedTests(before = [], after = []) {
-  const old = new Map(before.map((test) => [test.id, test]));
-  const now = new Map(after.map((test) => [test.id, test]));
+/** Which tests, or people that tests play as, differ from the saved version. An AI must not move the goalposts without saying so. */
+function changedEntries(before = [], after = []) {
+  const old = new Map(before.map((entry) => [entry.id, entry]));
+  const now = new Map(after.map((entry) => [entry.id, entry]));
   return [...new Set([...old.keys(), ...now.keys()])].filter((id) => !isDeepStrictEqual(old.get(id), now.get(id)))
     .map((id) => `"${id}" was ${!old.has(id) ? 'added' : now.has(id) ? 'changed' : 'removed'}`);
 }
@@ -41,9 +41,14 @@ function save(store, designName, design, options) {
     return failed(`Not saved, because the design cannot be read.\n${describeFindings(result)}`);
   }
   let moved = [];
+  let recast = [];
   let unread = false;
   try {
-    if (options.replace && store.hasDesign(designName)) moved = changedTests(store.readDesign(designName).tests, design.tests);
+    if (options.replace && store.hasDesign(designName)) {
+      const before = store.readDesign(designName);
+      moved = changedEntries(before.tests, design.tests);
+      recast = changedEntries(before.people, design.people);
+    }
   } catch {
     unread = true; // A damaged file is a good reason to replace it, so it must not get in the way.
   }
@@ -53,6 +58,7 @@ function save(store, designName, design, options) {
     describeFindings(result, design.tests),
     ...(design.tests?.length ? ['', 'Tests:', ...describeTests(design, runTests(design))] : []),
     ...(moved.length ? ['', `The tests themselves are different now: ${moved.join(', ')}. Tell the person.`] : []),
+    ...(recast.length ? ['', `The people in the design are different now, and so is what its tests ask for: ${recast.join(', ')}. Tell the person.`] : []),
     ...(unread ? ['', 'The file it replaced could not be read, so nobody can say whether its tests were the same. Tell the person.'] : []),
   ].join('\n'));
 }
