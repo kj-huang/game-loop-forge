@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 700" role="img" aria-labelledby="title desc">
+  <title id="title">How the loops of Riverholds feed each other</title>
+  <desc id="desc">Flow chart of the loops in Riverholds. Inside one match, workers gather food, wood and gold, and food pays for more workers. Wood builds houses, which give the beds new workers need. Food and gold pay for the next age, which makes soldiers stronger. Soldiers storm keeps for stars. Between matches, stars buy a higher rank, and a higher rank faces stronger keeps.</desc>
+  <style>
+    svg { --bg: #eef1ee; --sheet: #fbfcfa; --ink: #18211f; --soft: #55625e; --line: #8b9893; --grow: #0b6f69; --push: #b13f2a; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #101715; --sheet: #18211f; --ink: #e7eeeb; --soft: #a3b1ac; --line: #6f7d78; --grow: #5fcabf; --push: #f28d74; }
+    }
+    text { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .sheet { fill: var(--sheet); }
+    .box { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.3; }
+    .stock { fill: var(--bg); stroke: var(--ink); stroke-width: 1.3; }
+    .t { font-size: 14px; font-weight: 600; fill: var(--ink); text-anchor: middle; }
+    .s { font-size: 12px; fill: var(--soft); text-anchor: middle; }
+    .h { font-size: 12px; font-weight: 600; fill: var(--ink); letter-spacing: 0.08em; }
+    .d { font-size: 13px; fill: var(--soft); }
+    .l { font-size: 12px; font-weight: 500; fill: var(--soft); paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round; }
+    .lg { fill: var(--grow); }
+    .lp { fill: var(--push); }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .e { fill: none; stroke: var(--line); stroke-width: 1.7; }
+    .g { fill: none; stroke: var(--grow); stroke-width: 2.4; }
+    .p { fill: none; stroke: var(--push); stroke-width: 2.2; stroke-dasharray: 7 5; }
+    .divide { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 6; }
+    .me { fill: var(--line); }
+    .mg { fill: var(--grow); }
+    .mp { fill: var(--push); }
+  </style>
+  <rect class="sheet" width="1440" height="700" rx="14"/>
+  <defs>
+    <marker id="ae" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="10" refX="10" refY="5" orient="auto"><path class="me" d="M0 0 L11 5 L0 10 z"/></marker>
+    <marker id="ag" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="mg" d="M0 0 L12 5.5 L0 11 z"/></marker>
+    <marker id="ap" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="mp" d="M0 0 L12 5.5 L0 11 z"/></marker>
+  </defs>
+
+  <!-- Regions -->
+  <text class="h" x="48" y="92">ONE MATCH</text>
+  <text class="d" x="48" y="114">42 minutes on the clock. Every gathering trip costs one, and the match ends at 0.</text>
+  <line class="divide" x1="1100" y1="64" x2="1100" y2="668"/>
+  <text class="h" x="1124" y="92">BETWEEN MATCHES</text>
+  <text class="d" x="1124" y="114">The ladder</text>
+
+  <!-- Economy loop -->
+  <path class="g" marker-end="url(#ag)" d="M355.2 222.7 A145 145 0 0 1 411.3 307.4"/>
+  <path class="g" marker-end="url(#ag)" d="M411.3 372.6 A145 145 0 0 1 355.2 457.3"/>
+  <path class="g" marker-end="url(#ag)" d="M184.8 457.3 A145 145 0 0 1 129.9 377.5"/>
+  <path class="g" marker-end="url(#ag)" d="M129.9 302.5 A145 145 0 0 1 184.8 222.7"/>
+  <path class="g" marker-end="url(#ag)" d="M340 330 Q292 318 284 222"/>
+  <text class="l lg" x="322" y="286">food</text>
+
+  <rect class="box" x="195" y="171" width="150" height="48" rx="7"/>
+  <text class="t" x="270" y="191">Train a worker</text>
+  <text class="s" x="270" y="208">4 food, 1 bed</text>
+
+  <rect class="box" x="340" y="316" width="150" height="48" rx="7"/>
+  <text class="t" x="415" y="336">Gather food</text>
+  <text class="s" x="415" y="353">+1 to 2 per worker</text>
+
+  <rect class="box" x="195" y="461" width="150" height="48" rx="7"/>
+  <text class="t" x="270" y="481">Cut wood</text>
+  <text class="s" x="270" y="498">+1 per worker</text>
+
+  <rect class="box" x="50" y="308" width="150" height="64" rx="7"/>
+  <text class="t" x="125" y="328">Mine gold</text>
+  <text class="s" x="125" y="345">+1 per worker</text>
+  <text class="s lp" x="125" y="361">raiders take one, 15%</text>
+
+  <text class="t" x="262" y="400">Keep the town working</text>
+  <text class="s" x="262" y="418">twice a round</text>
+  <text class="s lg" x="262" y="436">more workers, more income</text>
+
+  <!-- Stockpile -->
+  <path class="e" marker-end="url(#ae)" d="M392 419 H563"/>
+  <text class="l mid" x="478" y="411">income, every trip</text>
+  <rect class="stock" x="565" y="395" width="150" height="48" rx="24"/>
+  <text class="t" x="640" y="415">Stockpile</text>
+  <text class="s" x="640" y="432">food · wood · gold</text>
+
+  <!-- Housing -->
+  <path class="e" marker-end="url(#ae)" d="M640 395 V276"/>
+  <text class="l" x="650" y="340">wood</text>
+  <rect class="box" x="565" y="226" width="150" height="48" rx="7"/>
+  <text class="t" x="640" y="246">Build a house</text>
+  <text class="s" x="640" y="263">8 wood for 4 beds</text>
+  <path class="g" marker-end="url(#ag)" d="M640 226 V195 H347"/>
+  <text class="l lg mid" x="500" y="187">beds</text>
+
+  <!-- Ages -->
+  <path class="e" marker-end="url(#ae)" d="M640 443 V564"/>
+  <text class="l" x="650" y="508">food, gold</text>
+  <rect class="box" x="540" y="566" width="200" height="48" rx="7"/>
+  <text class="t" x="640" y="586">Advance to the next age</text>
+  <text class="s" x="640" y="603">14 food + 8 gold, × age</text>
+  <path class="g" marker-end="url(#ag)" d="M740 590 H930 V445"/>
+  <text class="l lg mid" x="835" y="582">each group is worth 2 × age</text>
+
+  <!-- Raise and march -->
+  <path class="e" marker-end="url(#ae)" d="M715 419 H828"/>
+  <text class="l mid" x="772" y="411">food, gold, wood</text>
+  <rect class="box" x="830" y="395" width="200" height="48" rx="7"/>
+  <text class="t" x="930" y="415">Raise soldiers</text>
+  <text class="s" x="930" y="432">6 food, 8 gold, 6 wood, 1 bed</text>
+  <path class="e" marker-end="url(#ae)" d="M905 395 V276"/>
+  <text class="l end" x="896" y="340">army</text>
+  <path class="e" marker-end="url(#ae)" d="M955 274 V393"/>
+  <text class="l" x="965" y="340">twice a round</text>
+  <rect class="box" x="855" y="226" width="150" height="48" rx="7"/>
+  <text class="t" x="930" y="246">Storm a keep</text>
+  <text class="s" x="930" y="263">3 army × rank</text>
+
+  <!-- Ladder -->
+  <path class="e" marker-end="url(#ae)" d="M1005 250 H1186"/>
+  <text class="l mid" x="1096" y="242">a star, 7 tries in 10</text>
+  <rect class="box" x="1188" y="226" width="150" height="48" rx="7"/>
+  <text class="t" x="1263" y="246">Move up a rank</text>
+  <text class="s" x="1263" y="263">2 stars × rank</text>
+  <text class="s" x="1263" y="296">after every match,</text>
+  <text class="s" x="1263" y="312">if the stars are there</text>
+  <path class="p" marker-end="url(#ap)" d="M1263 226 V150 H930 V224"/>
+  <text class="l lp mid" x="1096" y="142">a higher rank faces stronger keeps</text>
+
+  <!-- Legend -->
+  <path class="g" d="M48 648 H84"/>
+  <text class="d" x="94" y="652">feeds itself</text>
+  <path class="p" d="M200 648 H236"/>
+  <text class="d" x="246" y="652">pushes back</text>
+  <path class="e" d="M360 648 H396"/>
+  <text class="d" x="406" y="652">is spent or handed on</text>
+</svg>

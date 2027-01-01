@@ -17,6 +17,12 @@ node bin/forge.js test examples/age-of-empires-2.json
 | [Ready Together](ready-together.md) | A nationwide programme | The part for whole countries |
 | [Gem Rush](gem-rush.md) | A pushy mobile game | What the checks say when nearly everything is wrong |
 
+### The loops of Riverholds, drawn
+
+![The loops of Riverholds. Inside one match, workers gather food, wood and gold, and food pays for more workers. Wood builds houses, which give the beds that new workers need. Food and gold pay for the next age, which makes soldiers stronger. Soldiers storm keeps for stars. Between matches, stars buy a higher rank, and a higher rank faces stronger keeps.](riverholds-loops.svg)
+
+The loop on the left is the only part that grows by itself. Everything to its right spends what that loop earns, and the ladder is the one thing that pushes back. The chart is drawn by hand from [the file](riverholds.json), so when a number there changes, [the drawing](riverholds-loops.svg) has to change with it. Every report also has a chart that is generated from its file.
+
 ## Readings of real games
 
 These nine are readings of games that exist. Each file describes how the loops of one game feed each other, in our own words, the way a player might sketch it after many hours with the game. They are analysis, and none of them is the game, a clone of it or anything its makers have seen.
