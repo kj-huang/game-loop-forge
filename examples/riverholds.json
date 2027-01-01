@@ -1,0 +1,164 @@
+{
+  "$schema": "../src/design.schema.json",
+  "format": 1,
+  "title": "Riverholds",
+  "kind": "game",
+  "pitch": "You lead a river town from three workers and a hall to an army at the enemy keep, all in one sitting. Keep everyone busy, choose the moment to advance an age, and march before the other side is ready.",
+  "players": { "who": "Adults who like planning under time pressure, alone against the computer or against friends", "min": 1, "max": 4 },
+  "session": "One match, about 40 minutes",
+  "lasts": 20,
+  "drives": { "accomplishment": 8, "creativity": 7, "scarcity": 6 },
+  "resources": [
+    { "id": "clock", "name": "Minutes left", "kind": "limit", "start": 42, "cap": 42, "resets": true },
+    { "id": "worker", "name": "Workers", "kind": "spend", "start": 3, "cap": 20, "resets": true },
+    { "id": "bed", "name": "Free beds", "kind": "spend", "start": 2, "cap": 8, "resets": true, "notes": "Housing. Workers and soldiers each take one bed." },
+    { "id": "food", "name": "Food", "kind": "spend", "start": 4, "resets": true },
+    { "id": "wood", "name": "Wood", "kind": "spend", "resets": true },
+    { "id": "gold", "name": "Gold", "kind": "spend", "resets": true },
+    { "id": "age", "name": "Age", "kind": "progress", "start": 1, "cap": 4, "resets": true },
+    { "id": "army", "name": "Army", "kind": "spend", "resets": true },
+    { "id": "star", "name": "Stars", "kind": "spend" },
+    { "id": "rank", "name": "Rank", "kind": "progress", "start": 1 }
+  ],
+  "actions": [
+    {
+      "id": "train-worker", "name": "Train a worker",
+      "does": "Pay food at the hall for one more worker, who takes a bed.",
+      "costs": { "food": 4, "bed": 1 }, "gains": { "worker": 1 },
+      "choice": "Food spent on a worker pays back for the rest of the match. The same food is one step closer to the next age.",
+      "feedback": "The worker walks out of the hall and the income number goes up by one.",
+      "cards": ["growing-workforce"]
+    },
+    {
+      "id": "farm", "name": "Gather food",
+      "does": "Send the workers to the fields, the herds and the river.",
+      "costs": { "clock": 1 }, "gains": { "food": { "amount": [1, 2], "per": "worker" } },
+      "choice": "Every worker on food is a worker who is not on wood or gold.",
+      "feedback": "Workers carry sacks to the mill and the food count ticks up with each one."
+    },
+    {
+      "id": "chop", "name": "Cut wood",
+      "does": "Send the workers into the forest.",
+      "costs": { "clock": 1 }, "gains": { "wood": { "amount": 1, "per": "worker" } },
+      "choice": "Cut the trees by the town, which opens the wall, or walk further and keep the cover.",
+      "feedback": "A tree falls with a crack and the edge of the forest moves back."
+    },
+    {
+      "id": "mine", "name": "Mine gold",
+      "does": "Send the workers to a gold seam.",
+      "costs": { "clock": 1 }, "gains": { "gold": { "amount": 1, "per": "worker" } },
+      "risk": { "chance": 0.15, "lose": { "worker": 1 } },
+      "choice": "The seam by the town is safe and small. The one on the hill is rich, and raiders can reach it.",
+      "feedback": "Carts roll in, or the alarm bell rings and a worker is gone.",
+      "cards": ["hidden-map"]
+    },
+    {
+      "id": "build-house", "name": "Build a house",
+      "does": "Pay wood for a house with four beds.",
+      "costs": { "wood": 8 }, "gains": { "bed": 4 },
+      "choice": "A house now keeps the hall training. The same wood is half a stable.",
+      "feedback": "The frame goes up in seconds and the bed count turns from red to white.",
+      "cards": ["room-to-grow"]
+    },
+    {
+      "id": "advance", "name": "Advance to the next age",
+      "does": "Pay a large sum at once. The next age opens stronger soldiers and new buildings.",
+      "costs": { "food": { "amount": 14, "per": "age" }, "gold": { "amount": 8, "per": "age" } }, "gains": { "age": 1 },
+      "choice": "Advance early with a thin town, or grow first and arrive later with more behind you.",
+      "feedback": "Every building changes its look at once, a horn sounds, and the other side is told.",
+      "cards": ["ages"]
+    },
+    {
+      "id": "muster", "name": "Raise soldiers",
+      "does": "Pay for a group of soldiers, who take a bed. A later age makes the group stronger.",
+      "costs": { "food": 6, "gold": 8, "wood": 6, "bed": 1 }, "gains": { "army": { "amount": 2, "per": "age" } },
+      "choice": "Spears, horses or bows. Each beats one of the others and loses to the third, and you have seen only part of the enemy.",
+      "feedback": "The group lines up outside the barracks and the army count goes up.",
+      "cards": ["counters"]
+    },
+    {
+      "id": "attack", "name": "Storm a keep",
+      "does": "March on one of the enemy keeps. Opponents of a higher rank hold stronger keeps.",
+      "costs": { "army": { "amount": 3, "per": "rank" } }, "gains": { "star": { "amount": 1, "chance": 0.7 } },
+      "choice": "Attack now with what you have, or wait one more round while the other side grows too.",
+      "feedback": "The gate breaks and the keep's flag comes down, or the army scatters and walks home.",
+      "cards": ["big-test"]
+    },
+    {
+      "id": "promote", "name": "Move up a rank",
+      "does": "Hand in stars after a match to play at the next rank, against stronger opponents.",
+      "costs": { "star": { "amount": 2, "per": "rank" } }, "gains": { "rank": 1 },
+      "choice": "Move up as soon as you can, or stay one more match where the keeps are weaker.",
+      "feedback": "Your banner gains a stripe and the next opponent's name appears.",
+      "cards": ["small-league"]
+    }
+  ],
+  "loops": [
+    { "id": "economy", "name": "Keep the town working", "scale": "moment", "steps": ["train-worker?", "farm", "chop", "mine"], "repeat": 2 },
+    { "id": "war", "name": "Raise and march", "scale": "moment", "steps": ["muster?", "attack?"], "repeat": 2 },
+    { "id": "match", "name": "One match", "scale": "session", "steps": ["economy", "build-house?", "advance?", "war"], "repeat": 8,
+      "prompt": "The player sits down with forty minutes free. The menu shows the last match's town and the next opponent, and the game sends no messages." },
+    { "id": "ladder", "name": "The ladder", "scale": "long", "steps": ["promote"],
+      "prompt": "The result screen shows how many stars the next rank still needs." }
+  ],
+  "rules": [
+    { "id": "setup", "type": "setup", "text": "Every match starts with a hall, 3 {worker}, 2 {bed}, 4 {food} and the first {age}. The map beyond the town is dark." },
+    { "id": "order", "type": "turn", "text": "Everything happens at once and nobody waits for a turn. While the town works you may {train-worker}, {build-house}, {advance}, {muster} and {attack} whenever you can pay." },
+    { "id": "housing", "type": "limit", "text": "Each worker and each group of soldiers needs a {bed}. A town holds 20 {worker} at most." },
+    { "id": "four-ages", "type": "limit", "text": "There are four ages. To {advance} you pay 14 {food} and 8 {gold} for each {age} you have reached, and nobody skips one.", "from": "ages" },
+    { "id": "three-kinds", "type": "turn", "text": "Spears beat horses, horses beat bows and bows beat spears, each at double strength. A scout shows what the other side has raised.", "from": "counters" },
+    { "id": "time-up", "type": "end", "text": "The match ends when {clock} reaches 0. Whoever took more keeps wins it.", "when": { "clock": { "atMost": 0 } }, "ends": "session" },
+    { "id": "standing", "type": "score", "text": "Your {rank} is your standing. You are matched with opponents of the same rank." },
+    { "id": "fair-loss", "type": "care", "text": "A lost match takes no {star} and no {rank}. A match against the computer can be paused and saved, and every result screen offers to stop for the day." }
+  ],
+  "journey": {
+    "discovery": { "goal": "The first screen is three workers by a river and a dark map. The player sends one of them somewhere before reading anything.", "cards": ["toy-first"] },
+    "onboarding": { "goal": "In the first match the player reaches the second age and sees the whole town change.", "cards": ["first-win"] },
+    "scaffolding": { "goal": "The player starts to plan the first ten minutes before the match begins.", "cards": ["many-routes"] },
+    "endgame": { "goal": "At a rank that holds, the player tries the openings they used to think were wrong.", "cards": ["mastery-marks"] }
+  },
+  "tests": [
+    {
+      "id": "steady-leader", "name": "Someone who keeps the hall training and follows the plan",
+      "expect": [
+        { "of": "advance", "perSession": [2, 3] },
+        { "of": "attack", "perSession": [1.5, 3] },
+        { "of": "rank", "amount": [5, 7] }
+      ]
+    },
+    {
+      "id": "idle-hall", "name": "Someone who forgets the optional things two times in five",
+      "player": { "skips": 0.4 },
+      "expect": [
+        { "of": "train-worker", "perSession": [5, 9] },
+        { "of": "rank", "amount": [3, 5] }
+      ]
+    },
+    {
+      "id": "rusher", "name": "Someone who never advances and attacks with what the first age gives",
+      "player": { "avoids": ["advance"] },
+      "expect": [
+        { "of": "rank", "at": 2, "amount": [2, 3] },
+        { "of": "rank", "amount": [3, 4] }
+      ]
+    },
+    {
+      "id": "builder", "name": "Someone who never attacks",
+      "player": { "avoids": ["attack"] },
+      "expect": [
+        { "of": "army", "amount": [15, 45] },
+        { "of": "rank", "amount": [1, 1] }
+      ]
+    },
+    {
+      "id": "leaves-early", "name": "Someone who has to stop halfway through every match",
+      "player": { "stopsAfter": 30 },
+      "expect": [{ "of": "rank", "amount": [2, 3] }]
+    },
+    {
+      "id": "one-bed-houses", "name": "What if a house held one bed?",
+      "change": { "build-house.gains.bed": 1 },
+      "expect": [{ "of": "train-worker", "perSession": [4, 7] }]
+    }
+  ]
+}

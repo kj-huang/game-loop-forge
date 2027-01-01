@@ -2,7 +2,7 @@
 
 # Mechanic cards
 
-38 common mechanics, each with a starting rule. They are sorted by the Core Drive they lean on most. Sorting them is this project's judgement, and you may see a mechanic differently.
+42 common mechanics, each with a starting rule. They are sorted by the Core Drive they lean on most. Sorting them is this project's judgement, and you may see a mechanic differently.
 
 Use a card by adding its id to `cards` on an action or a phase.
 
@@ -86,6 +86,14 @@ Optional, harder ways to do something the player can already do.
 
 > Each finished challenge opens one stricter version. It awards a mark and no extra power.
 
+### Ages
+
+`ages` · Scaffolding · also Scarcity & Impatience
+
+Progress comes in a few large steps. Each one costs a lot at once and opens a new set of things to make.
+
+> There are four ages. Moving up takes one large payment, and nothing from the next age can be made before it is paid. Each age opens the same new options for every player who reaches it.
+
 ## 3. Empowerment of Creativity & Feedback
 
 People act to try out their own ideas and watch what happens. *Where can two good players do completely different things and both be right?*
@@ -130,6 +138,14 @@ Veterans make levels, cards or challenges for other people.
 
 > A player who has finished the main goal may publish one challenge. They must have beaten it themselves.
 
+### Counters
+
+`counters` · Scaffolding, Endgame · also Unpredictability & Curiosity
+
+Every strong choice loses to another choice, so the best move depends on what the other side picked.
+
+> Sort the units into three kinds. Each kind beats one of the others and loses to the third. A player can find out what the other side is making before they commit.
+
 ## 4. Ownership & Possession
 
 People look after and improve what they feel is theirs. *What would the player be sad to hand to someone else?*
@@ -173,6 +189,14 @@ Single finds are pleasant. A complete set does something.
 A creature, garden or place responds to being looked after.
 
 > Care makes it grow. Absence pauses it; it never dies or shrinks while the player is away.
+
+### Growing workforce
+
+`growing-workforce` · Onboarding, Scaffolding · also Development & Accomplishment
+
+The player pays for helpers, and each helper brings in a little more from then on.
+
+> A helper costs the same every time and adds one to what each round brings in. A lost helper can be replaced at the same price.
 
 ## 5. Social Influence & Relatedness
 
@@ -253,6 +277,14 @@ A few things are hard to get, and everyone knows roughly how hard.
 The rules or goals change for a while, then change again.
 
 > Each season lasts long enough to finish at a relaxed pace. Everything in it comes back later.
+
+### Room to grow
+
+`room-to-grow` · Onboarding, Scaffolding · also Ownership & Possession
+
+A cap the player raises themselves. Growing past it means paying for room first.
+
+> A player can keep five units for each shelter they have built. A shelter can be built at any time.
 
 ## 7. Unpredictability & Curiosity
 

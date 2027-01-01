@@ -1075,6 +1075,7 @@ function show(next) {
 const examples = [
   ['lantern-keepers', 'Lantern Keepers', 'A video game'],
   ['night-market', 'Night Market', 'A board game'],
+  ['riverholds', 'Riverholds', 'A real-time strategy game'],
   ['slow-reader', 'Slow Reader', 'A reading app'],
   ['ready-together', 'Ready Together', 'A nationwide programme'],
   ['gem-rush', 'Gem Rush', 'A bad idea on purpose'],
